@@ -22,21 +22,60 @@
   let activeAlbum = '';
   const cache = new Map();
 
+  const previews = new Map();
+  let observer;
+  let queue = [];
+  let loading = 0;
+
+  async function loadPreview({img, url, signal}) {
+    try {
+      const response = await fetch(url, {credentials:'omit', signal});
+      if (!response.ok) throw Error();
+      const {src} = await response.json();
+      if (!/^data:image\/jpeg;base64,/.test(src)) throw Error();
+      img.src = src;
+      if (previews.size >= 8) previews.delete(previews.keys().next().value);
+      previews.set(url, src);
+    } catch {
+      if (signal.aborted || !img.isConnected) return;
+      img.alt = '照片未載入，可重試讀取相簿。';
+      retry.hidden = false;
+    }
+  }
+
+  function drain() {
+    while (loading < 3 && queue.length) {
+      const job = queue.shift();
+      if (!job.img.isConnected || job.signal.aborted) continue;
+      loading++;
+      loadPreview(job).finally(() => {loading--; drain();});
+    }
+  }
+
   function render(names) {
+    observer?.disconnect();
+    queue = [];
+    const signal = request.signal;
+    observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        const img = entry.target;
+        if (!entry.isIntersecting || !img.isConnected) continue;
+        observer.unobserve(img);
+        queue.push({img, url:img.dataset.preview, signal});
+      }
+      drain();
+    }, {rootMargin:'350px'});
     const fragment = document.createDocumentFragment();
     for (const name of names) {
       const url = new URL(albumUrl());
       url.searchParams.set('photo', name);
       const img = document.createElement('img');
+      img.style.minHeight = '90px';
       img.alt = event.selectedOptions[0].text + '活動照片';
+      img.dataset.preview = url.href;
       fragment.append(img);
-      fetch(url, {credentials:'omit', signal:request.signal})
-        .then(response => response.json())
-        .then(photo => {
-          if (!/^data:image\/(jpeg|png|webp);base64,/.test(photo.src)) throw Error();
-          img.src = photo.src;
-        })
-        .catch(() => {img.alt = '照片未載入，可重試讀取相簿。';});
+      if (previews.has(url.href)) img.src = previews.get(url.href);
+      else observer.observe(img);
     }
     gallery.replaceChildren(fragment);
   }
