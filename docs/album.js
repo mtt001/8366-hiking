@@ -1,0 +1,243 @@
+(() => {
+  const panel = document.querySelector('#pic8366');
+  const event = panel.querySelector('select');
+  const files = panel.querySelector('input');
+  const selection = document.querySelector('#selection');
+  const uploadNote = document.querySelector('#upload-note');
+  const albumNote = document.querySelector('#album-note');
+  const meter = document.querySelector('#transfer');
+  const submit = document.querySelector('#save-photo');
+  const retry = document.querySelector('#retry-album');
+  const gallery = panel.querySelector('.falls-gallery');
+  const backend = panel.dataset.backend;
+  function albumUrl() {
+    if (!backend) return '';
+    const url = new URL(backend);
+    url.searchParams.set('event', event.value);
+    return url.href;
+  }
+  let request;
+  let pending = [];
+  let busy = false;
+  let activeAlbum = '';
+  const cache = new Map();
+
+  const previews = new Map();
+  let observer;
+  let queue = [];
+  let loading = 0;
+
+  async function loadPreview({img, url, signal}) {
+    try {
+      const response = await fetch(url, {credentials:'omit', signal});
+      if (!response.ok) throw Error();
+      const {src} = await response.json();
+      if (!/^data:image\/jpeg;base64,/.test(src)) throw Error();
+      img.src = src;
+      if (previews.size >= 8) previews.delete(previews.keys().next().value);
+      previews.set(url, src);
+    } catch {
+      if (signal.aborted || !img.isConnected) return;
+      img.alt = '照片未載入，可重試讀取相簿。';
+      retry.hidden = false;
+    }
+  }
+
+  function drain() {
+    while (loading < 3 && queue.length) {
+      const job = queue.shift();
+      if (!job.img.isConnected || job.signal.aborted) continue;
+      loading++;
+      loadPreview(job).finally(() => {loading--; drain();});
+    }
+  }
+
+  function render(names) {
+    observer?.disconnect();
+    queue = [];
+    const signal = request.signal;
+    observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        const img = entry.target;
+        if (!entry.isIntersecting || !img.isConnected) continue;
+        observer.unobserve(img);
+        queue.push({img, url:img.dataset.preview, signal});
+      }
+      drain();
+    }, {rootMargin:'350px'});
+    const fragment = document.createDocumentFragment();
+    for (const name of names) {
+      const url = new URL(albumUrl());
+      url.searchParams.set('photo', name);
+      const img = document.createElement('img');
+      img.style.minHeight = '90px';
+      img.alt = event.selectedOptions[0].text + '活動照片';
+      img.dataset.preview = url.href;
+      fragment.append(img);
+      if (previews.has(url.href)) img.src = previews.get(url.href);
+      else observer.observe(img);
+    }
+    gallery.replaceChildren(fragment);
+  }
+  async function refresh() {
+    if (!backend) {
+      albumNote.textContent = '活動相簿正在設定中。';
+      submit.disabled = files.disabled = true;
+      return;
+    }
+    request?.abort();
+    const controller = new AbortController();
+    request = controller;
+    const current = albumUrl();
+    if (activeAlbum !== current) {
+      render(cache.get(current) || []);
+      activeAlbum = current;
+    }
+    retry.hidden = true;
+    albumNote.textContent = cache.has(current) ? '正在確認最新照片…' : '正在讀取活動相簿…';
+    gallery.setAttribute('aria-busy','true');
+    const timer = setTimeout(() => controller.abort(), 20000);
+    try {
+      const response = await fetch(current, {signal:controller.signal});
+      if (!response.ok) throw Error();
+      const {names} = await response.json();
+      if (!Array.isArray(names)) throw Error();
+      if (request !== controller) return;
+      render(names);
+      cache.set(current,names);
+      albumNote.textContent = names.length ? '相簿共 ' + names.length + ' 張照片' : '相簿還沒有照片，可上傳第一張。';
+    } catch {
+      if (request !== controller) return;
+      albumNote.textContent = cache.has(current) ? '連線暫時中斷，顯示上次讀取的相簿。' : '暫時無法讀取相簿。';
+      retry.hidden = false;
+    } finally {
+      clearTimeout(timer);
+      if (request === controller) gallery.setAttribute('aria-busy','false');
+    }
+  }
+
+  async function send(photo, url, position) {
+    meter.hidden = false;
+    meter.removeAttribute('value');
+    uploadNote.textContent = position + ' · 正在準備照片…';
+    const objectUrl = URL.createObjectURL(photo);
+    let encoded;
+    try {
+      const image = new Image();
+      image.src = objectUrl;
+      await image.decode();
+      const scale = Math.min(1, 1600 / Math.max(image.width, image.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(image.width * scale));
+      canvas.height = Math.max(1, Math.round(image.height * scale));
+      const context = canvas.getContext('2d');
+      context.fillStyle = '#fff';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      encoded = canvas.toDataURL('image/jpeg', 0.82).split(',')[1];
+    } catch {
+      throw Error('無法讀取照片，請選擇手機可預覽的圖片。');
+    } finally {
+      URL.revokeObjectURL(objectUrl);
+    }
+    uploadNote.textContent = position + ' · 正在上傳，請保持此頁開啟…';
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 120000);
+    try {
+      const response = await fetch(url, {
+        method:'POST', body:encoded, credentials:'omit', signal:controller.signal
+      });
+      const result = await response.json();
+      if (!response.ok || !/^[a-f0-9]{64}\.jpg$/.test(result.name)) {
+        throw Error(result.error || '相簿暫時無法確認儲存。');
+      }
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  files.onchange = () => {
+    pending = Array.from(files.files);
+    const large = pending.some(file => file.size > 15*1024*1024);
+    submit.disabled = !pending.length || large;
+    submit.textContent = '儲存到活動相簿';
+    uploadNote.textContent = '';
+    selection.textContent = large ? '其中有照片超過 15 MB，請重新選取。' : pending.length ? '已選 '+pending.length+' 張 · '+(pending.reduce((sum,p)=>sum+p.size,0)/1048576).toFixed(1)+' MB' : '';
+  };
+  submit.onclick = async () => {
+    if (busy || !pending.length) return;
+    busy = true;
+    submit.disabled = event.disabled = files.disabled = true;
+    const total = pending.length;
+    const url = albumUrl();
+    try {
+      while (pending.length) {
+        await send(pending[0],url,'第 '+(total-pending.length+1)+' / '+total+' 張');
+        pending.shift();
+      }
+      uploadNote.textContent = '已儲存 '+total+' 張照片到「'+event.selectedOptions[0].text+'」。';
+      files.value = selection.textContent = '';
+      submit.textContent = '儲存到活動相簿';
+    } catch(e) {
+      uploadNote.textContent = e.message+' 已確認 '+(total-pending.length)+' 張，剩餘 '+pending.length+' 張已保留。';
+      submit.textContent = '重試剩餘照片';
+    } finally {
+      busy = event.disabled = files.disabled = false;
+      submit.disabled = !pending.length;
+      meter.hidden = true;
+      refresh();
+    }
+  };
+  retry.onclick = refresh;
+  const tab = document.querySelector('[aria-controls="pic8366"]');
+  event.onchange = () => {
+    history.replaceState(null,'','#photos-'+event.value);
+    uploadNote.textContent = '';
+    refresh();
+    if (typeof updateShare === 'function') updateShare();
+  };
+  tab.addEventListener('click',()=>{if(!panel.hidden && !busy) refresh()});
+  function selectAlbum() {
+    const id = location.hash.slice(1);
+    if (!busy && ['photos-2026-12-02','photos-2026-12-09'].includes(id)) {
+      event.value = id.slice(7);
+      tab.click();
+      panel.scrollIntoView();
+    }
+  }
+  window.addEventListener('hashchange', selectAlbum);
+  document.querySelectorAll('a[href^="#photos-"]').forEach(link => link.addEventListener('click',()=>{if(location.hash===link.hash)selectAlbum()}));
+  selectAlbum();
+})();
+
+(() => {
+  const dialog = document.querySelector('#route-view');
+  if (typeof dialog.showModal !== 'function') return;
+  const sheet = dialog.querySelector('.map-sheet img');
+  const note = document.querySelector('#route-note');
+  let generation = 0;
+  for (const link of document.querySelectorAll('a.map, a.poster')) {
+    link.addEventListener('click', e => {
+      if(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      const id = ++generation;
+      const label = link.getAttribute('aria-label').replace(/^(放大|開啟)/,'');
+      document.querySelector('#route-name').textContent = label;
+      document.querySelector('#open-original').href = link.href;
+      sheet.alt = label;
+      sheet.src = link.querySelector('img').currentSrc || link.querySelector('img').src;
+      note.textContent = '顯示預覽，正在載入完整路線圖…';
+      dialog.showModal();
+      dialog.scrollTop = 0;
+      const full = new Image();
+      full.onload = () => {
+        if(id !== generation) return;
+        sheet.src = full.src;
+        note.textContent = '完整路線圖已載入';
+      };
+      full.onerror = () => { if(id === generation) note.textContent = '完整圖暫時無法載入，可重開原圖。'; };
+      full.src = link.href;
+    });
+  }
+  document.querySelector('#dismiss-map').onclick = () => dialog.close();
+  dialog.addEventListener('close',()=>{generation++});
+})();
