@@ -9,8 +9,13 @@
   const submit = document.querySelector('#save-photo');
   const retry = document.querySelector('#retry-album');
   const gallery = panel.querySelector('.falls-gallery');
-  const backend = location.hostname === '127.0.0.1' ? 'http://127.0.0.1:18367' : (panel.dataset.backend || location.origin);
-  const albumUrl = () => backend + '/albums/' + event.value;
+  const backend = panel.dataset.backend;
+  function albumUrl() {
+    if (!backend) return '';
+    const url = new URL(backend);
+    url.searchParams.set('event', event.value);
+    return url.href;
+  }
   let request;
   let pending = [];
   let busy = false;
@@ -20,18 +25,27 @@
   function render(names) {
     const fragment = document.createDocumentFragment();
     for (const name of names) {
-      const link = document.createElement('a');
-      link.href = albumUrl() + '/' + encodeURIComponent(name);
+      const url = new URL(albumUrl());
+      url.searchParams.set('photo', name);
       const img = document.createElement('img');
       img.alt = event.selectedOptions[0].text + '活動照片';
-      img.loading = 'lazy';
-      img.src = link.href;
-      link.append(img);
-      fragment.append(link);
+      fragment.append(img);
+      fetch(url, {credentials:'omit', signal:request.signal})
+        .then(response => response.json())
+        .then(photo => {
+          if (!/^data:image\/(jpeg|png|webp);base64,/.test(photo.src)) throw Error();
+          img.src = photo.src;
+        })
+        .catch(() => {img.alt = '照片未載入，可重試讀取相簿。';});
     }
     gallery.replaceChildren(fragment);
   }
   async function refresh() {
+    if (!backend) {
+      albumNote.textContent = '活動相簿正在設定中。';
+      submit.disabled = files.disabled = true;
+      return;
+    }
     request?.abort();
     const controller = new AbortController();
     request = controller;
@@ -47,9 +61,10 @@
     try {
       const response = await fetch(current, {signal:controller.signal});
       if (!response.ok) throw Error();
-      const names = await response.json();
+      const {names} = await response.json();
+      if (!Array.isArray(names)) throw Error();
       if (request !== controller) return;
-      if (JSON.stringify(cache.get(current)) !== JSON.stringify(names)) render(names);
+      render(names);
       cache.set(current,names);
       albumNote.textContent = names.length ? '相簿共 ' + names.length + ' 張照片' : '相簿還沒有照片，可上傳第一張。';
     } catch {
@@ -62,34 +77,44 @@
     }
   }
 
-  function send(photo, url, position) {
-    return new Promise((resolve,reject) => {
-      const xhr = new XMLHttpRequest();
-      xhr.open('POST', url);
-      xhr.timeout = 120000;
-      xhr.setRequestHeader('Content-Type','application/octet-stream');
-      meter.hidden = false;
-      meter.removeAttribute('value');
-      uploadNote.textContent = position + ' · 正在連線…';
-      xhr.upload.onprogress = e => {
-        if (e.lengthComputable) {
-          meter.max = e.total;
-          meter.value = e.loaded;
-        }
-        uploadNote.textContent = position + ' · 正在傳送照片…';
-      };
-      xhr.upload.onload = () => {
-        meter.removeAttribute('value');
-        uploadNote.textContent = position + ' · 已送出，正在等候相簿確認儲存…';
-      };
-      xhr.onload = () => {
-        if (xhr.status === 200) return resolve();
-        const errors = {413:'單張照片超過大小限制。',415:'相簿無法讀取這個圖片格式。',429:'相簿忙碌中，請稍後重試。'};
-        reject(Error(errors[xhr.status] || '相簿暫時無法確認儲存。'));
-      };
-      xhr.onerror = xhr.ontimeout = () => reject(Error('連線中斷或等候逾時。'));
-      xhr.send(photo);
-    });
+  async function send(photo, url, position) {
+    meter.hidden = false;
+    meter.removeAttribute('value');
+    uploadNote.textContent = position + ' · 正在準備照片…';
+    const objectUrl = URL.createObjectURL(photo);
+    let encoded;
+    try {
+      const image = new Image();
+      image.src = objectUrl;
+      await image.decode();
+      const scale = Math.min(1, 1600 / Math.max(image.width, image.height));
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(image.width * scale));
+      canvas.height = Math.max(1, Math.round(image.height * scale));
+      const context = canvas.getContext('2d');
+      context.fillStyle = '#fff';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      encoded = canvas.toDataURL('image/jpeg', 0.82).split(',')[1];
+    } catch {
+      throw Error('無法讀取照片，請選擇手機可預覽的圖片。');
+    } finally {
+      URL.revokeObjectURL(objectUrl);
+    }
+    uploadNote.textContent = position + ' · 正在上傳，請保持此頁開啟…';
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 120000);
+    try {
+      const response = await fetch(url, {
+        method:'POST', body:encoded, credentials:'omit', signal:controller.signal
+      });
+      const result = await response.json();
+      if (!response.ok || !/^[a-f0-9]{64}\.jpg$/.test(result.name)) {
+        throw Error(result.error || '相簿暫時無法確認儲存。');
+      }
+    } finally {
+      clearTimeout(timer);
+    }
   }
   files.onchange = () => {
     pending = Array.from(files.files);
