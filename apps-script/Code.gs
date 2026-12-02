@@ -45,7 +45,11 @@ function doGet(e) {
   if (!e.parameter.photo) return json_({names:files.map(file => file.name).sort()});
   const file = files.find(file => file.name === e.parameter.photo);
   if (!file) return json_({error:'找不到照片'});
-  const blob = Drive.Files.get(file.id,{alt:'media'});
+  const download = UrlFetchApp.fetch(
+    'https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(file.id) + '?alt=media',
+    {headers:{Authorization:'Bearer ' + ScriptApp.getOAuthToken()},followRedirects:false}
+  );
+  const blob = download.getBlob();
   return json_({src:'data:image/jpeg;base64,' + Utilities.base64Encode(blob.getBytes())});
 }
 function doPost(e) {

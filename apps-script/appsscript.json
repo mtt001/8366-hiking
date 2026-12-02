@@ -6,5 +6,6 @@
       {"userSymbol": "Drive", "version": "v3", "serviceId": "drive"}
     ]
   },
-  "oauthScopes": ["https://www.googleapis.com/auth/drive.file"]
+  "oauthScopes": ["https://www.googleapis.com/auth/drive.file", "https://www.googleapis.com/auth/script.external_request"],
+  "urlFetchWhitelist": ["https://www.googleapis.com/drive/v3/files/"]
 }
