@@ -39,3 +39,13 @@ body:has(.wordmark) details{padding:3px 10px}body:has(.wordmark) details[open]{b
 #club8366 #album-note{min-height:1.65em;font-size:.95rem}#club8366 #upload-note:empty,#club8366 #selection:empty{display:none}
 @media(max-width:660px){#club8366 #route-view{width:96vw;max-height:94dvh}.viewer-tools{padding:8px 12px}}
 #club8366 #transfer[hidden]{display:none}
+
+#club8366 header:has(.club-name) {
+  display: grid;
+  gap: 2px;
+  align-content: center;
+  height: auto;
+  padding-block: 12px;
+}
+.club-name { font: 700 1.5rem/1.2 Georgia, serif; letter-spacing: 0; }
+.club-description { font-size: .9rem; font-weight: 500; letter-spacing: .03em; }
