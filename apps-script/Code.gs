@@ -45,12 +45,15 @@ function doGet(e) {
   if (!e.parameter.photo) return json_({names:files.map(file => file.name).sort()});
   const file = files.find(file => file.name === e.parameter.photo);
   if (!file) return json_({error:'找不到照片'});
-  const download = UrlFetchApp.fetch(
-    'https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(file.id) + '?alt=media',
-    {headers:{Authorization:'Bearer ' + ScriptApp.getOAuthToken()},followRedirects:false}
-  );
-  const blob = download.getBlob();
-  return json_({src:'data:image/jpeg;base64,' + Utilities.base64Encode(blob.getBytes())});
+  const preview = previewFile_(folder_(e.parameter.event), file.name);
+  if (!preview) return json_({error:'預覽尚未建立'});
+  const data = Drive.Files.get(preview.id,{alt:'media'});
+  return json_({src:data.src});
+}
+function previewFile_(folder, name) {
+  // name comes from a server digest or the folder's validated JPEG listing.
+  const query = "'" + folder + "' in parents and trashed = false and name = '" + name + ".json'";
+  return (Drive.Files.list({q:query,fields:'files(id)',pageSize:1}).files || [])[0];
 }
 function doPost(e) {
   const folder = folder_(e.parameter.event);
@@ -65,6 +68,10 @@ function doPost(e) {
     if (!files.some(file => file.name === name)) {
       if (files.length >= 400) return json_({error:'相簿已滿'});
       Drive.Files.create({name,parents:[folder]},Utilities.newBlob(bytes,'image/jpeg',name));
+    }
+    if (!previewFile_(folder,name)) {
+      const preview = JSON.stringify({src:'data:image/jpeg;base64,' + Utilities.base64Encode(bytes)});
+      Drive.Files.create({name:name+'.json',parents:[folder]},Utilities.newBlob(preview,'application/json',name+'.json'));
     }
     return json_({name});
   } finally { lock.releaseLock(); }
