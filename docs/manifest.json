@@ -1,0 +1,14 @@
+{
+  "name": "8366 Go Hiking!",
+  "short_name": "8366 Hiking",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#145b4c",
+  "theme_color": "#145b4c",
+  "icons": [
+    { "src": "icons/v1/pwa-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/v1/pwa-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/v1/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
