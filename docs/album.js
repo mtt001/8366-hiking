@@ -8,7 +8,7 @@
   const meter = document.querySelector('#transfer');
   const submit = document.querySelector('#save-photo');
   const retry = document.querySelector('#retry-album');
-  const gallery = panel.querySelector('.falls-gallery');
+  const gallery = document.querySelector('#drive-gallery');
   const backend = panel.dataset.backend;
   function albumUrl() {
     if (!backend) return '';
@@ -23,6 +23,38 @@
   const cache = new Map();
 
   const previews = new Map();
+  const highlights = document.querySelector('#outing-highlights');
+  const sourceGallery = document.querySelector('#album-1202 .falls-gallery');
+  for (const link of sourceGallery.children) {
+    const copy = link.cloneNode(true);
+    copy.querySelector('img').loading = 'lazy';
+    highlights.append(copy);
+  }
+
+  // Keep only a few small previews per outing across reloads in this tab.
+  function snapshotKey(url) { return '8366.album.v1.' + url; }
+  function restore(url) {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(snapshotKey(url)));
+      if (!Array.isArray(saved?.names)) return;
+      cache.set(url, saved.names);
+      for (const [key, src] of saved.thumbs) previews.set(key, src);
+    } catch { /* Storage can be disabled. */ }
+  }
+  function remember(url) {
+    const names = cache.get(url);
+    if (!names) return;
+    const thumbs = [...previews].filter(([key]) => key.startsWith(url + '&photo=')).slice(-8);
+    try { sessionStorage.setItem(snapshotKey(url), JSON.stringify({names, thumbs})); } catch {}
+  }
+  function thumbnail(image) {
+    const scale = Math.min(1, 320 / Math.max(image.width, image.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(image.width * scale));
+    canvas.height = Math.max(1, Math.round(image.height * scale));
+    canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL('image/jpeg', 0.68);
+  }
   let observer;
   let queue = [];
   let loading = 0;
@@ -34,8 +66,13 @@
       const {src} = await response.json();
       if (!/^data:image\/jpeg;base64,/.test(src)) throw Error();
       img.src = src;
+      const decoded = new Image();
+      decoded.src = src;
+      await decoded.decode();
+      if (signal.aborted) return;
       if (previews.size >= 8) previews.delete(previews.keys().next().value);
-      previews.set(url, src);
+      previews.set(url, thumbnail(decoded));
+      remember(activeAlbum);
     } catch {
       if (signal.aborted || !img.isConnected) return;
       img.alt = '照片未載入，可重試讀取相簿。';
@@ -89,6 +126,8 @@
     const controller = new AbortController();
     request = controller;
     const current = albumUrl();
+    highlights.hidden = event.value !== '2026-12-02';
+    if (!cache.has(current)) restore(current);
     if (activeAlbum !== current) {
       render(cache.get(current) || []);
       activeAlbum = current;
@@ -103,9 +142,10 @@
       const {names} = await response.json();
       if (!Array.isArray(names)) throw Error();
       if (request !== controller) return;
-      render(names);
       cache.set(current,names);
-      albumNote.textContent = names.length ? '相簿共 ' + names.length + ' 張照片' : '相簿還沒有照片，可上傳第一張。';
+      render(names);
+      remember(current);
+      albumNote.textContent = names.length ? '團友上傳 ' + names.length + ' 張照片' : highlights.hidden ? '相簿還沒有照片，可上傳第一張。' : '活動照片 4 張，可繼續上傳。';
     } catch {
       if (request !== controller) return;
       albumNote.textContent = cache.has(current) ? '連線暫時中斷，顯示上次讀取的相簿。' : '暫時無法讀取相簿。';
