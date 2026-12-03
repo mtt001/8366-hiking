@@ -100,7 +100,7 @@
 .summit .lake-flight{top:56%;left:2%;width:calc(96% - var(--egret-w));animation:lake-pass 36s linear -2s infinite}
 .summit .lake-flight svg{width:var(--egret-w)}
 .summit .lake-return{top:max(51%,80px);animation-name:lake-return}
-/* The returning bird has its own left-facing profile and feather groups. */
+/* Wingbeats use local coordinates so the two directions share the same anatomy. */
 .summit .return-wing{transform-origin:24px 14px;animation:return-wingbeat 1.45s ease-in-out infinite}
 .summit .return-far-wing{animation-delay:-.12s}
 @keyframes return-wingbeat{
@@ -110,7 +110,6 @@
 }
 /* Stacked controls fill the top-right corner on phones: both egret lanes drop just below them so it can reach the edge. */
 @media(max-width:600px){.summit .lake-flight,.summit .lake-return{top:112px}}
-.summit .egret-wing{transform-origin:20px 15px;animation:egret-beat 1.6s ease-in-out infinite alternate}
 .summit .sky-flight{top:15%;left:0;width:100%;z-index:2;animation:eagle-cross 23s linear -5s infinite}
 .summit .sky-flight svg{animation:eagle-bank 9s ease-in-out infinite}
 .summit .far-wing,.summit .near-wing{transform-origin:24px 17px;animation:eagle-beat 6s ease-in-out infinite}
@@ -152,7 +151,6 @@
   86%{transform:translate(9%,-8px);opacity:.75}
   91%,100%{transform:translate(0,-6px);opacity:0}
 }
-@keyframes egret-beat{to{transform:scaleY(-.48)}}
 @keyframes eagle-cross{
   0%{transform:translate(-8%,4px)}
   27%{transform:translate(24%,-5px)}
@@ -183,25 +181,49 @@
   .summit .lake-return{display:none}
 }
 </style><header class="summit"><img class="landscape" src="plans/qixing-lake.jpg" alt="七星山版畫，山腰的小油坑冒著白色蒸氣，前景是小湖與金色芒草"><div class="flight lake-flight" aria-hidden="true"><svg viewBox="0 0 48 25" focusable="false">
-<g id="lake-egret-shape"><path d="m15 17-13 3 1 1 16-2" fill="#454b33"/>
-<path d="M7 16q8-1 13-4 4-2 9 1 3 2 4-1l-1-4q0-3 5-3l4 2-5 2 1 4q0 5-6 5l-8-1q-7 4-16-1Z" fill="#f9f6dc" stroke="#516757" stroke-width=".7"/>
-<path d="m39 6 8 2-8 .5Z" fill="#b38745"/>
-<path class="egret-wing" d="M23 16Q17 4 6 1l4 6-5-2 5 6-4-1q8 8 17 6Z" fill="#fff9e6" stroke="#6a796c" stroke-width=".7"/>
-</g></svg></div><div class="flight lake-flight lake-return" aria-hidden="true"><svg viewBox="0 0 48 25" focusable="false">
+<defs>
+  <linearGradient id="egret-down" x2=".3" y2="1">
+    <stop stop-color="#fffef4"/><stop offset=".46" stop-color="#f5f3e1"/><stop offset="1" stop-color="#aebead"/>
+  </linearGradient>
+  <linearGradient id="egret-quills" x1="1" y1="0" x2=".25" y2="1">
+    <stop stop-color="#fffef3"/><stop offset=".56" stop-color="#f5f2dc"/><stop offset="1" stop-color="#b6c6b2"/>
+  </linearGradient>
+</defs>
+<g transform="translate(48 0) scale(-1 1)">
 <g class="return-wing return-far-wing" stroke-linejoin="round">
-  <path fill="#aab5a5" stroke="#526f61" stroke-width=".45" d="M21 15Q25 10 34 6l8-3-4 4 5-2-5 4 4-1-5 4 3-.4Q34 17 24 17Z"/>
+  <path fill="#aab5a5" stroke="#526f61" stroke-width=".24" d="M21 15Q25 10 34 6l8-3-4 4 5-2-5 4 4-1-5 4 3-.4Q34 17 24 17Z"/>
   <path fill="none" stroke="#edf1dc" stroke-width=".48" d="M24 15q6-2 14-8m-12 9q6-1 12-5"/>
 </g>
 <path fill="#34463b" d="m28 17 15 2.2 4-.25-1.5.7 1 .55-4-.12-15-1.2Zm-.2 1.7 15 2 3-.15-1.4.7-2-.13-15-1.35Z"/>
-<path fill="#f8f6e9" stroke="#536c60" stroke-width=".48" d="M34 17q-5 3-11 2.4-6 .1-9-2.6-2.4-2-.6-4.6 1-1.25-.6-2l-3-.1q-1.8-.45-1.75-1.9.2-1.7 2.5-2.1 4.4.1 5.95 2.1 2.8 2.55.45 5.85 2.9.8 5.45-.95 5.8-2.65 10.4.7l3.55 2Z"/>
-<path fill="#cbd1bd" d="M15 14.6q3.1 1.7 6.55.55 4.9-1.3 10 .75-4 2.6-9.3 2.55-5.45-.15-7.25-3.85Z"/>
+<path fill="url(#egret-down)" stroke="#536c60" stroke-width=".19" d="M34 17q-5 3-11 2.4-6 .1-9-2.6-2.4-2-.6-4.6 1-1.25-.6-2l-3-.1q-1.8-.45-1.75-1.9.2-1.7 2.5-2.1 4.4.1 5.95 2.1 2.8 2.55.45 5.85 2.9.8 5.45-.95 5.8-2.65 10.4.7l3.55 2Z"/>
+<path fill="#b4c3af" opacity=".46" d="M15 14.6q3.1 1.7 6.55.55 4.9-1.3 10 .75-4 2.6-9.3 2.55-5.45-.15-7.25-3.85Z"/>
 <path fill="#564a31" d="m9.4 7.8-8 1.65 8.1.03Z"/>
 <path fill="#c9ae5d" d="m9.65 7.55-3.1.7 2.95.48Z"/>
+<path fill="none" stroke="#b5bda8" stroke-width=".18" stroke-linecap="round" d="M11.5 8.8q3.2.4 3.45 2.8m-.55 1.5q-.6 1.65.8 2.7m.15-6.95q3.1 1.2 1.8 4.8m-4.1-6.8 4 .35m-3.2.24 3.35.55"/>
+<path fill="none" stroke="#e3e6cd" stroke-width=".2" d="m27.5 17.5 10.5.95m-9 0 10 1.25"/>
 <circle cx="10.25" cy="7.55" r=".72" fill="#d6b653"/><circle cx="10.14" cy="7.53" r=".34" fill="#192b26"/>
 <g class="return-wing" stroke-linejoin="round">
-  <path fill="#fffdf1" stroke="#546d60" stroke-width=".5" d="M21 14.5Q25 8 32.5 4l8.6-3-3.1 3.6L45 2l-5.6 4.6 4.4-1.3-4.6 3.4 3.35-.6-5.1 3.25 2.8.05Q33 17 24 17.4Z"/>
-  <path fill="#d4d9c9" d="M23 15.6Q27 12 32 10q-2.1 3 5.5.25-5.9 5.35-13 6.45Z"/>
-  <path fill="none" stroke="#8b9f90" stroke-width=".35" stroke-linecap="round" d="M29 11q4.5-2.4 9-6.4m-8.1 8.3q4.4-2.1 8.7-5.2m-7 6.7q2.7-1.1 5.6-3"/>
+  <path fill="url(#egret-quills)" stroke="#546d60" stroke-width=".2" d="M21 14.5Q25 8 32.5 4l8.6-3-3.1 3.6L45 2l-5.6 4.6 4.4-1.3-4.6 3.4 3.35-.6-5.1 3.25 2.8.05Q33 17 24 17.4Z"/>
+  <path fill="#b4c3af" opacity=".52" d="M23 15.6Q27 12 32 10q-2.1 3 5.5.25-5.9 5.35-13 6.45Z"/>
+  <path fill="none" stroke="#8b9f90" stroke-width=".35" stroke-linecap="round" d="M29 11q4.5-2.4 9-6.4m-8.1 8.3q4.4-2.1 8.7-5.2m-7 6.7q2.7-1.1 5.6-3m-3.4 4q2.4-1.1 4.15-2.1m-7.7.5q1.15-1.1 2.55-1.87"/>
+</g>
+</g></svg></div><div class="flight lake-flight lake-return" aria-hidden="true"><svg viewBox="0 0 48 25" focusable="false">
+<g class="return-wing return-far-wing" stroke-linejoin="round">
+  <path fill="#aab5a5" stroke="#526f61" stroke-width=".24" d="M21 15Q25 10 34 6l8-3-4 4 5-2-5 4 4-1-5 4 3-.4Q34 17 24 17Z"/>
+  <path fill="none" stroke="#edf1dc" stroke-width=".48" d="M24 15q6-2 14-8m-12 9q6-1 12-5"/>
+</g>
+<path fill="#34463b" d="m28 17 15 2.2 4-.25-1.5.7 1 .55-4-.12-15-1.2Zm-.2 1.7 15 2 3-.15-1.4.7-2-.13-15-1.35Z"/>
+<path fill="url(#egret-down)" stroke="#536c60" stroke-width=".19" d="M34 17q-5 3-11 2.4-6 .1-9-2.6-2.4-2-.6-4.6 1-1.25-.6-2l-3-.1q-1.8-.45-1.75-1.9.2-1.7 2.5-2.1 4.4.1 5.95 2.1 2.8 2.55.45 5.85 2.9.8 5.45-.95 5.8-2.65 10.4.7l3.55 2Z"/>
+<path fill="#b4c3af" opacity=".46" d="M15 14.6q3.1 1.7 6.55.55 4.9-1.3 10 .75-4 2.6-9.3 2.55-5.45-.15-7.25-3.85Z"/>
+<path fill="#564a31" d="m9.4 7.8-8 1.65 8.1.03Z"/>
+<path fill="#c9ae5d" d="m9.65 7.55-3.1.7 2.95.48Z"/>
+<path fill="none" stroke="#b5bda8" stroke-width=".18" stroke-linecap="round" d="M11.5 8.8q3.2.4 3.45 2.8m-.55 1.5q-.6 1.65.8 2.7m.15-6.95q3.1 1.2 1.8 4.8m-4.1-6.8 4 .35m-3.2.24 3.35.55"/>
+<path fill="none" stroke="#e3e6cd" stroke-width=".2" d="m27.5 17.5 10.5.95m-9 0 10 1.25"/>
+<circle cx="10.25" cy="7.55" r=".72" fill="#d6b653"/><circle cx="10.14" cy="7.53" r=".34" fill="#192b26"/>
+<g class="return-wing" stroke-linejoin="round">
+  <path fill="url(#egret-quills)" stroke="#546d60" stroke-width=".2" d="M21 14.5Q25 8 32.5 4l8.6-3-3.1 3.6L45 2l-5.6 4.6 4.4-1.3-4.6 3.4 3.35-.6-5.1 3.25 2.8.05Q33 17 24 17.4Z"/>
+  <path fill="#b4c3af" opacity=".52" d="M23 15.6Q27 12 32 10q-2.1 3 5.5.25-5.9 5.35-13 6.45Z"/>
+  <path fill="none" stroke="#8b9f90" stroke-width=".35" stroke-linecap="round" d="M29 11q4.5-2.4 9-6.4m-8.1 8.3q4.4-2.1 8.7-5.2m-7 6.7q2.7-1.1 5.6-3m-3.4 4q2.4-1.1 4.15-2.1m-7.7.5q1.15-1.1 2.55-1.87"/>
 </g>
 </svg></div><div class="flight sky-flight" aria-hidden="true"><svg viewBox="0 0 52 33" focusable="false">
 <path class="far-wing" fill="#505144" d="M25 19Q20 15 15 6L6 1l2 4-5-2 3 4-5-1 6 5q6 5 10 10Z"/>
@@ -230,9 +252,12 @@
 <g fill="none" stroke-linecap="round" stroke-width=".88">
 <path class="wader-leg trailing-leg" stroke="#686248" d="M14 20 L13 25 L14 31 L17 31 M14 31 l2.3 .55 m-2.3 -.55 l-1.2 .2"/>
 <path class="wader-leg" stroke="#393f32" d="M17 20 L16 25 L17 31 L20 31 M17 31 l2.3 .55 m-2.3 -.55 l-1.2 .2"/></g>
-<path fill="url(#shore-plumage)" stroke="#637a66" stroke-width=".7" d="M3 21 Q8 19 10 16 Q16 11 23 15 Q26 20 18 22 Q10 24 3 21 Z"><animate attributeName="d" dur="52s" repeatCount="indefinite" keyTimes="0;.44;.47;.50;.53;.56;.94;.96;.975;.99;1" values="M3 21 Q8 19 10 16 Q16 11 23 15 Q26 20 18 22 Q10 24 3 21 Z;M3 21 Q8 19 10 16 Q16 11 23 15 Q26 20 18 22 Q10 24 3 21 Z;M6 21 Q9 18 12 15 Q17 12 22 15 Q25 20 18 23 Q12 24 6 21 Z;M11 20 Q10 16 14 14 Q19 12 22 16 Q25 21 18 23 Q13 24 11 20 Z;M9 17 Q12 12 18 14 Q23 15 28 21 Q23 24 16 23 Q9 22 9 17 Z;M10 15 Q15 11 22 15 Q26 19 31 21 Q24 24 16 22 Q9 20 10 15 Z;M10 15 Q15 11 22 15 Q26 19 31 21 Q24 24 16 22 Q9 20 10 15 Z;M9 17 Q12 12 18 14 Q23 15 28 21 Q23 24 16 23 Q9 22 9 17 Z;M11 20 Q10 16 14 14 Q19 12 22 16 Q25 21 18 23 Q13 24 11 20 Z;M6 21 Q9 18 12 15 Q17 12 22 15 Q25 20 18 23 Q12 24 6 21 Z;M3 21 Q8 19 10 16 Q16 11 23 15 Q26 20 18 22 Q10 24 3 21 Z"/></path>
-<path fill="#d6dbcb" stroke="#7d907e" stroke-width=".35" d="M6 20 Q13 15 17 16 Q22 16 22 18 Q19 21 15 21 Q10 22 6 20Z">
+<path fill="url(#shore-plumage)" stroke="#637a66" stroke-width=".22" d="M3 21 Q8 19 10 16 Q16 11 23 15 Q26 20 18 22 Q10 24 3 21 Z"><animate attributeName="d" dur="52s" repeatCount="indefinite" keyTimes="0;.44;.47;.50;.53;.56;.94;.96;.975;.99;1" values="M3 21 Q8 19 10 16 Q16 11 23 15 Q26 20 18 22 Q10 24 3 21 Z;M3 21 Q8 19 10 16 Q16 11 23 15 Q26 20 18 22 Q10 24 3 21 Z;M6 21 Q9 18 12 15 Q17 12 22 15 Q25 20 18 23 Q12 24 6 21 Z;M11 20 Q10 16 14 14 Q19 12 22 16 Q25 21 18 23 Q13 24 11 20 Z;M9 17 Q12 12 18 14 Q23 15 28 21 Q23 24 16 23 Q9 22 9 17 Z;M10 15 Q15 11 22 15 Q26 19 31 21 Q24 24 16 22 Q9 20 10 15 Z;M10 15 Q15 11 22 15 Q26 19 31 21 Q24 24 16 22 Q9 20 10 15 Z;M9 17 Q12 12 18 14 Q23 15 28 21 Q23 24 16 23 Q9 22 9 17 Z;M11 20 Q10 16 14 14 Q19 12 22 16 Q25 21 18 23 Q13 24 11 20 Z;M6 21 Q9 18 12 15 Q17 12 22 15 Q25 20 18 23 Q12 24 6 21 Z;M3 21 Q8 19 10 16 Q16 11 23 15 Q26 20 18 22 Q10 24 3 21 Z"/></path>
+<path fill="#a9b9a5" fill-opacity=".53" stroke="#829681" stroke-width=".18" d="M6 20 Q13 15 17 16 Q22 16 22 18 Q19 21 15 21 Q10 22 6 20Z">
   <animate attributeName="d" dur="52s" repeatCount="indefinite" keyTimes="0;.44;.47;.50;.53;.56;.94;.96;.975;.99;1" values="M6 20 Q13 15 17 16 Q22 16 22 18 Q19 21 15 21 Q10 22 6 20Z;M6 20 Q13 15 17 16 Q22 16 22 18 Q19 21 15 21 Q10 22 6 20Z;M6 20 Q13 15 17 16 Q22 16 22 18 Q19 21 15 21 Q10 22 6 20Z;M12 20 Q13 15 17 15 Q21 15 22 18 Q22 21 18 21 Q15 22 12 20Z;M28 20 Q21 15 17 16 Q12 16 12 18 Q15 21 19 21 Q24 22 28 20Z;M28 20 Q21 15 17 16 Q12 16 12 18 Q15 21 19 21 Q24 22 28 20Z;M28 20 Q21 15 17 16 Q12 16 12 18 Q15 21 19 21 Q24 22 28 20Z;M28 20 Q21 15 17 16 Q12 16 12 18 Q15 21 19 21 Q24 22 28 20Z;M12 20 Q13 15 17 15 Q21 15 22 18 Q22 21 18 21 Q15 22 12 20Z;M6 20 Q13 15 17 16 Q22 16 22 18 Q19 21 15 21 Q10 22 6 20Z;M6 20 Q13 15 17 16 Q22 16 22 18 Q19 21 15 21 Q10 22 6 20Z"/>
+</path>
+<path fill="none" stroke="#788f7b" stroke-opacity=".65" stroke-width=".22" stroke-linecap="round" d="M8 20 Q14 19 19 16.7 M10 20.6 Q17 20 21 17.4 M12 21 Q18 20.7 20.8 18.8">
+  <animate attributeName="d" dur="52s" repeatCount="indefinite" keyTimes="0;.44;.47;.50;.53;.56;.94;.96;.975;.99;1" values="M8 20 Q14 19 19 16.7 M10 20.6 Q17 20 21 17.4 M12 21 Q18 20.7 20.8 18.8;M8 20 Q14 19 19 16.7 M10 20.6 Q17 20 21 17.4 M12 21 Q18 20.7 20.8 18.8;M8 20 Q14 19 19 16.7 M10 20.6 Q17 20 21 17.4 M12 21 Q18 20.7 20.8 18.8;M15 20 Q17 18 17.2 16 M15 20.6 Q18 19 18.7 17 M16 21 Q18 20.5 19.5 18.8;M26 20 Q20 19 15 16.7 M24 20.6 Q17 20 13 17.4 M22 21 Q16 20.7 13.2 18.8;M26 20 Q20 19 15 16.7 M24 20.6 Q17 20 13 17.4 M22 21 Q16 20.7 13.2 18.8;M26 20 Q20 19 15 16.7 M24 20.6 Q17 20 13 17.4 M22 21 Q16 20.7 13.2 18.8;M26 20 Q20 19 15 16.7 M24 20.6 Q17 20 13 17.4 M22 21 Q16 20.7 13.2 18.8;M15 20 Q17 18 17.2 16 M15 20.6 Q18 19 18.7 17 M16 21 Q18 20.5 19.5 18.8;M8 20 Q14 19 19 16.7 M10 20.6 Q17 20 21 17.4 M12 21 Q18 20.7 20.8 18.8;M8 20 Q14 19 19 16.7 M10 20.6 Q17 20 21 17.4 M12 21 Q18 20.7 20.8 18.8"/>
 </path>
 <path fill="none" stroke="url(#shore-plumage)" stroke-width="3.6" stroke-linecap="round" d="M19 17 C17 13 26 10 24 7 Q22 3 27 3"><animate attributeName="d" dur="52s" repeatCount="indefinite" keyTimes="0;0.18;0.205;0.226;0.233;0.26;0.4;0.43;0.46;0.49;0.53;0.71;0.735;0.756;0.763;0.79;0.91;0.94;0.96;0.98;1" values="M19 17 C17 13 26 10 24 7 Q22 3 27 3;M19 17 C17 13 26 10 24 7 Q22 3 27 3;M19 17 C20 13 26 15 26 17 Q26 19 28 18;M19 17 C23 15 26 19 26 22 Q26 25 28 25;M19 17 C22 15 25 18 26 20 Q26 22 28 22;M19 17 C17 13 26 10 24 7 Q22 3 27 3;M19 17 C17 13 26 10 24 7 Q22 3 27 3;M18 17 C16 13 23 10 21 7 Q19 3 23 3;M17 17 C15 13 19 10 17 7 Q15 3 17 3;M 16.0 17 C 18.0 13 11.0 10 13.0 7 Q 15.0 3 11.0 3;M 15.0 17 C 17.0 13 8.0 10 10.0 7 Q 12.0 3 7.0 3;M 15.0 17 C 17.0 13 8.0 10 10.0 7 Q 12.0 3 7.0 3;M15 17 C14 13 8 15 8 17 Q8 19 6 18;M15 17 C11 15 8 19 8 22 Q8 25 6 25;M15 17 C12 15 9 18 8 20 Q8 22 6 22;M 15.0 17 C 17.0 13 8.0 10 10.0 7 Q 12.0 3 7.0 3;M 15.0 17 C 17.0 13 8.0 10 10.0 7 Q 12.0 3 7.0 3;M 16.0 17 C 18.0 13 11.0 10 13.0 7 Q 15.0 3 11.0 3;M17 17 C15 13 19 10 17 7 Q15 3 17 3;M18 17 C16 13 23 10 21 7 Q19 3 23 3;M19 17 C17 13 26 10 24 7 Q22 3 27 3"/></path>
 <path fill="#67563a" d="M27 2 L33 4 L27 5 Z"><animate attributeName="d" dur="52s" repeatCount="indefinite" keyTimes="0;0.18;0.205;0.226;0.233;0.26;0.4;0.43;0.46;0.49;0.53;0.71;0.735;0.756;0.763;0.79;0.91;0.94;0.96;0.98;1" values="M27 2 L33 4 L27 5 Z;M27 2 L33 4 L27 5 Z;M28 17 L33 20 L28 19 Z;M28 24 L31 31 L28 26 Z;M28 21 L32 26 L28 23 Z;M27 2 L33 4 L27 5 Z;M27 2 L33 4 L27 5 Z;M23 2 L27 5 L23 5 Z;M16 3 L17 7 L18 3 Z;M 11.0 2 L 7.0 5 L 11.0 5 Z;M 7.0 2 L 1.0 4 L 7.0 5 Z;M 7.0 2 L 1.0 4 L 7.0 5 Z;M6 17 L1 20 L6 19 Z;M6 24 L3 31 L6 26 Z;M6 21 L2 26 L6 23 Z;M 7.0 2 L 1.0 4 L 7.0 5 Z;M 7.0 2 L 1.0 4 L 7.0 5 Z;M 11.0 2 L 7.0 5 L 11.0 5 Z;M16 3 L17 7 L18 3 Z;M23 2 L27 5 L23 5 Z;M27 2 L33 4 L27 5 Z"/></path>
@@ -240,7 +265,22 @@
   <animateTransform attributeName="transform" type="translate" dur="52s" repeatCount="indefinite" keyTimes="0;0.18;0.205;0.226;0.233;0.26;0.4;0.43;0.46;0.49;0.53;0.71;0.735;0.756;0.763;0.79;0.91;0.94;0.96;0.98;1" values="26.35 2.48;26.35 2.48;27.35 17.48;27.35 24.48;27.35 21.48;26.35 2.48;26.35 2.48;22.35 2.48;15.35 3.48;11.65 2.48;7.65 2.48;7.65 2.48;6.65 17.48;6.65 24.48;6.65 21.48;7.65 2.48;7.65 2.48;11.65 2.48;15.35 3.48;22.35 2.48;26.35 2.48"/>
   <circle r=".76" fill="#dbc461"/><circle r=".4" fill="#202c25"/><circle cx="-.13" cy="-.15" r=".13" fill="#fffdf3"/>
 </g>
-</svg></div><svg class="shore-reeds" aria-hidden="true" focusable="false" viewBox="0 0 40 24"><g fill="none" stroke-linecap="round"><path stroke="#899047" stroke-width="1.2" d="M2 24Q7 14 14 10M9 24Q14 10 26 5M18 24Q21 13 36 5M25 24q5-8 13-11"/><path stroke="#d2bd7e" stroke-width="1.6" d="m12 11 6-4m4 0 7-4m4 4 6-4"/></g></svg><div class="imprint"><small>陽明山・七星山與小油坑</small><span class="club-name">8366 Go Hiking!</span><span class="club-description">8366 健行規劃,紀錄</span></div><nav class="hero-links" aria-label="常用功能"><a href="hikingbook.html">歷次健行</a><a href="#photos-2026-12-09">上傳照片</a></nav></header>
+</svg></div><svg class="shore-reeds" aria-hidden="true" focusable="false" viewBox="0 0 40 24">
+  <defs><linearGradient id="reed-blades" x2=".2" y2="1">
+    <stop stop-color="#abba64"/><stop offset="1" stop-color="#3b633c"/>
+  </linearGradient></defs>
+  <g fill="url(#reed-blades)">
+    <path d="M1 24Q6 18 14 14Q8 19 2.4 24ZM7 24Q12 16 22 13Q15 17 8.7 24ZM13 24Q16 16 31 9Q21 16 14.8 24ZM19 24Q26 17 39 14Q28 19 21 24ZM26 24Q30 17 39 15Q33 18 28 24ZM34 24Q34 20 39 18L35.4 24Z"/>
+  </g>
+  <g fill="none" stroke="#a6a65f" stroke-width=".34" stroke-linecap="round">
+    <path d="M5 24Q8 15 15 10Q19 7 23 8M12.2 24Q16 12 26.4 7Q31.2 4 36 4.5M21 24Q24 15 31 12Q35 10 39 10.5"/>
+  </g>
+  <g fill="none" stroke="#e4cd90" stroke-width=".23" stroke-linecap="round">
+    <path d="M14 11q5-4.5 9.5-3m-9.2 2.9q5-3.8 10-1.9m-8.6.6q4.6-3 8.6.1m-6.5-1.5q4.5-1.5 7.1 1.6m-2.8-.5 2.4 1.4"/>
+    <path d="M25.6 7.5q5.2-4.1 10.6-3m-10.2 3q5.7-3.5 11.1-2.4m-8.9 1q5.6-2 9.7-.4m-8 .1q5-1.15 8.4 1m-5.4-1.1q3.4-.35 5.6 1.8"/>
+    <path d="M30.4 12.4q4.8-3.2 9.1-2m-8.6 1.9q4.7-2.8 8.7-1.15m-6.3.1q4.4-1.35 6.3.65"/>
+  </g>
+</svg><div class="imprint"><small>陽明山・七星山與小油坑</small><span class="club-name">8366 Go Hiking!</span><span class="club-description">8366 健行規劃,紀錄</span></div><nav class="hero-links" aria-label="常用功能"><a href="hikingbook.html">歷次健行</a><a href="#photos-2026-12-09">上傳照片</a></nav></header>
 <script>
 (() => {
   const shoreBird = document.querySelector('.shore-walk svg');
