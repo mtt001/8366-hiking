@@ -206,6 +206,7 @@
   if (!window.ResizeObserver || !CSS.supports('offset-path', 'path("M0 0 L1 1")')) return;
   const header = document.querySelector('.summit');
   const eagle = header.querySelector('.sky-flight');
+  const silhouette = eagle.querySelector('svg');
   const links = [...header.querySelectorAll('.hero-links a')];
   function updateRoute() {
     const box = header.getBoundingClientRect();
@@ -216,23 +217,31 @@
     const {width:w, height:h} = box;
     if (!w || !h) return;
     const stacked = upload.y > history.y + 10;
-    const low = Math.min(h - Math.min(h * .1, 22), upload.y + 70);
-    const high = Math.min(16, h * .12);
+    // The SVG banks up to 9 degrees. Include the projected wingspan at full scale.
+    const margin = Math.min(h / 2, (silhouette.clientHeight +
+      silhouette.clientWidth * Math.sin(9 * Math.PI / 180)) / 2 + 2);
+    const high = Math.max(margin, Math.min(16, h * .12));
+    const low = Math.max(high, Math.min(h - margin, upload.y + 70));
+    const point = (x, y) => x + ' ' + Math.max(high, Math.min(low, y));
     const outside = 90;
     const end = w + outside;
-    // Two separate Bézier passes. The pen moves offscreen between laps.
-    const first = `M ${-outside} ${h*.34} C ${w*.22} ${high}, ${w*.38} ${h*.54}, ${w*.56} ${h*.29}
-      S ${history.x-w*.08} ${history.y}, ${history.x} ${history.y}
-      C ${history.x+w*.045} ${history.y}, ${upload.x} ${stacked ? high : low}, ${end} ${stacked ? high : low}`;
-    const second = `M ${-outside} ${high} C ${w*.18} ${high}, ${w*.32} ${h*.51}, ${w*.5} ${h*.38}
-      S ${history.x-w*.04} ${stacked ? upload.y : low}, ${stacked ? w*.74 : history.x} ${stacked ? upload.y : low}
-      C ${upload.x-w*.04} ${stacked ? upload.y : low}, ${upload.x-w*.035} ${upload.y}, ${upload.x} ${upload.y}
-      S ${w*.99} ${high}, ${end} ${high}`;
+    // Keep every cubic control point inside the safe vertical band, including
+    // the reflected tangents at the joins. Each lap still visits its button.
+    const first = `M ${point(-outside, h*.34)}
+      C ${point(w*.22, high)}, ${point(w*.38, h*.54)}, ${point(w*.56, h*.29)}
+      C ${point(w*.74, h*.04)}, ${point(history.x-w*.08, history.y)}, ${point(history.x, history.y)}
+      C ${point(history.x+w*.045, history.y)}, ${point(upload.x, stacked ? high : low)}, ${point(end, stacked ? high : low)}`;
+    const approach = stacked ? upload.y : low;
+    const second = `M ${point(-outside, high)}
+      C ${point(w*.18, high)}, ${point(w*.32, h*.51)}, ${point(w*.5, h*.38)}
+      C ${point(w*.68, h*.25)}, ${point(history.x-w*.04, approach)}, ${point(stacked ? w*.74 : history.x, approach)}
+      C ${point(upload.x-w*.04, approach)}, ${point(upload.x-w*.035, upload.y)}, ${point(upload.x, upload.y)}
+      C ${point(upload.x+w*.035, upload.y)}, ${point(w*.99, high)}, ${point(end, high)}`;
     eagle.style.setProperty('--flight-path', 'path("' + (first + second).replace(/\s+/g, ' ') + '")');
     eagle.classList.add('routed');
   }
   const observer = new ResizeObserver(updateRoute);
-  [header, ...links].forEach(node => observer.observe(node));
+  [header, silhouette, ...links].forEach(node => observer.observe(node));
   updateRoute();
 })();
 </script>
