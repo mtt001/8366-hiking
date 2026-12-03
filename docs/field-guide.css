@@ -13,8 +13,7 @@ body{margin:0;background:var(--paper);font-family:"PingFang TC","Microsoft Jheng
 #club8366 h2{font-size:clamp(21px,2.2vw,30px);margin:26px 0 14px}
 #club8366 article{background:#fffef9;border-radius:12px;padding:clamp(15px,2.2vw,28px)}
 #club8366 .poster img{height:clamp(135px,19vw,220px)}
-#club8366 .quick{margin:14px 0}
-#club8366 .quick a,#club8366 #line-share{display:inline-flex;align-items:center;min-height:44px;margin-right:8px;padding:4px 14px;border-radius:22px;background:#e3ebdf;color:#1d4737;text-decoration:none;font-weight:650}
+#club8366 #line-share{display:inline-flex;align-items:center;min-height:44px;margin-right:8px;padding:4px 14px;border-radius:22px;background:#e3ebdf;color:#1d4737;text-decoration:none;font-weight:650}
 #club8366 .falls-gallery{grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr))}
 #club8366 select,#club8366 input[type=file]{font:inherit;min-height:44px;max-width:100%}
 #club8366 a{color:#215743;text-underline-offset:3px}#club8366 a:focus-visible,#club8366 button:focus-visible{outline:3px solid #b16716;outline-offset:3px}
@@ -27,7 +26,7 @@ body:has(.wordmark) details{padding:3px 10px}body:has(.wordmark) details[open]{b
 #club8366.record .trail-photo{max-height:370px;width:100%;object-fit:cover;object-position:50% 44%}
 #club8366.record h1{font-size:clamp(28px,4vw,49px);line-height:1.35;overflow-wrap:anywhere}
 #club8366.record p{margin:14px 0}#club8366.record p a{display:inline-block;min-height:44px;padding:7px 0}
-#club8366 .quick a[hidden]{display:none}
+#club8366 #line-share[hidden]{display:none}
 .paging{display:flex;align-items:center;justify-content:center;gap:16px;margin:24px 0}.paging button{font:inherit;min-height:44px;padding:6px 18px;background:#fffef9;border:1px solid #acb9a9;color:#1d4737;border-radius:8px}.paging button:disabled{opacity:.45}
 #club8366 #route-view{position:fixed;inset:0;margin:auto;width:min(92vw,780px);max-height:88dvh;padding:0;border:0;border-radius:16px;background:#faf9f3;color:#18392e;box-shadow:0 24px 90px #13291e44;overflow:auto;overscroll-behavior:contain}
 #route-view::backdrop{background:#10251fd6}
