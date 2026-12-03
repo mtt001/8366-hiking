@@ -95,30 +95,31 @@
 /* Each flight lane scales with the landscape; the silhouettes keep their proportions. */
 .summit .flight{position:absolute;pointer-events:none}
 .summit .flight svg{display:block;height:auto;overflow:visible}
-.summit .lake-flight{top:61%;left:9%;width:45%;animation:lake-pass 24s linear -2s infinite}
+.summit .lake-flight{top:56%;left:9%;width:45%;animation:lake-pass 24s linear -2s infinite}
 .summit .lake-flight svg{width:clamp(50px,12vw,112px)}
-.summit .lake-return{animation-name:lake-return}
+.summit .lake-return{top:51%;animation-name:lake-return}
 .summit .lake-return svg{transform:scaleX(-1)}
 .summit .egret-wing{transform-origin:20px 15px;animation:egret-beat 1.6s ease-in-out infinite alternate}
 .summit .sky-flight{top:15%;left:0;width:100%;z-index:2;animation:eagle-cross 23s linear -5s infinite}
 .summit .sky-flight svg{animation:eagle-bank 9s ease-in-out infinite}
 .summit .far-wing,.summit .near-wing{transform-origin:24px 17px;animation:eagle-beat 6s ease-in-out infinite}
 .summit .near-wing{animation-delay:-.08s}
-.summit .shore-walk{bottom:2%;left:39%;width:18%;animation:shore-steps 26s ease-in-out infinite}
+.summit .shore-walk{bottom:1px;left:42%;width:23%;animation:shore-steps 26s ease-in-out infinite}
 .summit .shore-walk svg{width:clamp(26px,5.4vw,54px)}
 .summit .wader-leg{transform-origin:15px 21px;animation:wader-step 1.8s ease-in-out infinite alternate}
 .summit .trailing-leg{animation-direction:alternate-reverse}
-.summit .shore-reeds{position:absolute;pointer-events:none;bottom:1%;left:57%;width:clamp(28px,6vw,60px);height:auto}
+.summit .shore-reeds{position:absolute;pointer-events:none;bottom:0;left:64%;width:clamp(38px,8vw,86px);height:auto}
 
 .summit .sky-flight svg{width:clamp(34px,8vw,80px)}
 @media (pointer:coarse) and (orientation:landscape) and (max-height:540px) and (max-width:1024px){
-  .summit .lake-flight{top:26%;left:47%;width:9%}
+  .summit .lake-flight{top:23%;left:47%;width:9%}
+  .summit .lake-return{top:18%}
   .summit .lake-flight svg{width:60px}
   .summit .sky-flight{top:21%}
   .summit .sky-flight svg{width:46px}
-  .summit .shore-walk{left:56%;width:6%;bottom:2%}
+  .summit .shore-walk{left:56%;width:6%}
   .summit .shore-walk svg{width:28px}
-  .summit .shore-reeds{left:62%;bottom:1%;width:30px}
+  .summit .shore-reeds{left:62%;width:36px}
 }
 @media (pointer:coarse) and (orientation:landscape) and (max-height:540px) and (max-width:600px){
   #club8366 .hero-links{flex-direction:row}
@@ -161,7 +162,7 @@
 }
 @keyframes shore-steps{
   0%,7%,94%,100%{transform:translateX(0)}
-  42%,57%{transform:translateX(100%)}
+  38%,57%{transform:translateX(100%)}
 }
 @keyframes wader-step{from{transform:rotate(-16deg)}to{transform:rotate(18deg)}}
 @media(prefers-reduced-motion:reduce){
