@@ -23,6 +23,13 @@
   const cache = new Map();
 
   const previews = new Map();
+  // SHA-256 filenames of the four published SanDiaoling originals in Drive.
+  const publishedNames = new Set([
+    'c021f051480ace3eeee68e8c3532609393b1403c0d1a34031a0dcd954dd40260.jpg',
+    '247f9c6757d25a56e27f52d359fee03f0844d15269db2a720036fdb4d69cdd6a.jpg',
+    'db9066a890e59fc0649168244d2f40b9bc8eeaeee290b354c3586df685c5fb7d.jpg',
+    '652d5b8733b4ef9f7e610f9f587a63b90bdae673fca41673e3ccc3f634783fd8.jpg',
+  ]);
   const highlights = document.querySelector('#outing-highlights');
   const sourceGallery = document.querySelector('#album-1202 .falls-gallery');
   for (const link of sourceGallery.children) {
@@ -104,6 +111,7 @@
     }, {rootMargin:'350px'});
     const fragment = document.createDocumentFragment();
     for (const name of names) {
+      if (!highlights.hidden && publishedNames.has(name)) continue;
       const url = new URL(albumUrl());
       url.searchParams.set('photo', name);
       const img = document.createElement('img');
@@ -145,7 +153,8 @@
       cache.set(current,names);
       render(names);
       remember(current);
-      albumNote.textContent = names.length ? '團友上傳 ' + names.length + ' 張照片' : highlights.hidden ? '相簿還沒有照片，可上傳第一張。' : '活動照片 4 張，可繼續上傳。';
+      const total = highlights.hidden ? names.length : new Set([...publishedNames, ...names]).size;
+      albumNote.textContent = total ? '相簿共 ' + total + ' 張照片' : '相簿還沒有照片，可上傳第一張。';
     } catch {
       if (request !== controller) return;
       albumNote.textContent = cache.has(current) ? '連線暫時中斷，顯示上次讀取的相簿。' : '暫時無法讀取相簿。';

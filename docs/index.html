@@ -95,7 +95,7 @@ const buttons=root.querySelectorAll('nav button');
 for(const button of buttons) button.onclick=()=>{for(const item of buttons){const selected=item===button;item.setAttribute('aria-expanded',String(selected));document.getElementById(item.getAttribute('aria-controls')).hidden=!selected;}};
 })();
 </script>
-<script src="album.js?v=thumbs-1"></script><script>
+<script src="album.js?v=thumbs-2"></script><script>
 const shareLink=document.getElementById('line-share');
 function updateShare(){if(location.protocol==='https:'&&location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'){shareLink.href='https://social-plugins.line.me/lineit/share?url='+encodeURIComponent(location.href);shareLink.hidden=false}}
 updateShare();window.addEventListener('hashchange',updateShare);
