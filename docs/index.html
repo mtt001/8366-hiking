@@ -70,12 +70,12 @@
 #club8366 .hero-links{position:absolute;top:clamp(10px,3vw,38px);right:clamp(10px,3vw,38px);display:flex;gap:6px;margin:0}
 #club8366 .hero-links a{
   display:grid;place-items:center;min-height:44px;padding:0 12px;border-radius:8px;
-  color:#fff;background:rgba(9,39,33,.5);border:1px solid rgba(235,248,235,.52);
+  color:#fff;background:rgba(9,39,33,.64);border:1px solid rgba(235,248,235,.52);
   font-size:15px;letter-spacing:0;text-decoration:none;text-shadow:0 1px 2px #182d29;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 7px rgba(8,36,29,.28);
 }
 @supports ((-webkit-backdrop-filter:blur(6px)) or (backdrop-filter:blur(6px))){
-  #club8366 .hero-links a{-webkit-backdrop-filter:blur(6px) saturate(1.2);backdrop-filter:blur(6px) saturate(1.2)}
+  #club8366 .hero-links a{background:rgba(9,39,33,.5);-webkit-backdrop-filter:blur(6px) saturate(1.2);backdrop-filter:blur(6px) saturate(1.2)}
 }
 #club8366 .hero-links a:active{transform:translateY(1px);box-shadow:inset 0 1px 2px rgba(0,0,0,.25),0 1px 2px rgba(8,36,29,.2)}
 #club8366 .hero-links a:focus-visible{outline:2px solid white;outline-offset:2px}
@@ -95,10 +95,14 @@
 /* Each flight lane scales with the landscape; the silhouettes keep their proportions. */
 .summit .flight{position:absolute;pointer-events:none}
 .summit .flight svg{display:block;height:auto;overflow:visible}
-.summit .lake-flight{top:56%;left:9%;width:45%;animation:lake-pass 24s linear -2s infinite}
-.summit .lake-flight svg{width:clamp(50px,12vw,112px)}
+.summit{--egret-w:clamp(50px,12vw,112px)}
+/* The lane spans the header: translate(100%) brings the egret's tail edge to 98% of the header. */
+.summit .lake-flight{top:56%;left:2%;width:calc(96% - var(--egret-w));animation:lake-pass 36s linear -2s infinite}
+.summit .lake-flight svg{width:var(--egret-w)}
 .summit .lake-return{top:max(51%,80px);animation-name:lake-return}
 .summit .lake-return svg{transform:scaleX(-1)}
+/* Stacked controls fill the top-right corner on phones: both egret lanes drop just below them so it can reach the edge. */
+@media(max-width:600px){.summit .lake-flight,.summit .lake-return{top:112px}}
 .summit .egret-wing{transform-origin:20px 15px;animation:egret-beat 1.6s ease-in-out infinite alternate}
 .summit .sky-flight{top:15%;left:0;width:100%;z-index:2;animation:eagle-cross 23s linear -5s infinite}
 .summit .sky-flight svg{animation:eagle-bank 9s ease-in-out infinite}
@@ -127,17 +131,19 @@
 }
 @keyframes lake-pass{
   0%{transform:translate(0,0);opacity:0}
-  5%{opacity:1}
-  18%{transform:translate(38%,-7px)}
-  33%{transform:translate(74%,-2px);opacity:1}
-  44%,100%{transform:translate(100%,-5px);opacity:0}
+  4%{transform:translate(9%,-3px);opacity:1}
+  18%{transform:translate(42%,-7px)}
+  32%{transform:translate(80%,-2px);opacity:1}
+  37%{transform:translate(93%,-4px);opacity:.75}
+  42%,100%{transform:translate(100%,-5px);opacity:0}
 }
 @keyframes lake-return{
-  0%,51%{transform:translate(100%,-9px);opacity:0}
-  57%{opacity:1}
-  68%{transform:translate(64%,-2px)}
-  82%{transform:translate(31%,-11px);opacity:1}
-  96%,100%{transform:translate(0,-6px);opacity:0}
+  0%,47%{transform:translate(100%,-7px);opacity:0}
+  52%{transform:translate(91%,-8px);opacity:1}
+  66%{transform:translate(60%,-2px)}
+  80%{transform:translate(24%,-11px);opacity:1}
+  86%{transform:translate(9%,-8px);opacity:.75}
+  91%,100%{transform:translate(0,-6px);opacity:0}
 }
 @keyframes egret-beat{to{transform:scaleY(-.48)}}
 @keyframes eagle-cross{
