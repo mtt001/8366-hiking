@@ -6,7 +6,7 @@
 #club8366 .poster{display:block;margin-top:12px;color:inherit;font-weight:650}#club8366 .poster img{width:100%;height:clamp(125px,24vw,190px);object-fit:cover;object-position:top;border:1px solid var(--line)}#club8366 .poster span{display:block;padding:8px 0}#club8366 .falls-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 20px}#club8366 .falls-gallery img{width:100%;aspect-ratio:4/3;object-fit:cover;margin:0}</style>
 <link rel="stylesheet" href="field-guide.css"><style>
 #club8366 header.summit{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;gap:0;margin:0 calc(-1 * clamp(18px,4vw,60px));padding:0;border:0;background:#173e37;color:white}
-.summit .landscape{display:block;width:100%;height:auto;aspect-ratio:12/5;object-fit:contain}
+#club8366 .summit img.landscape{margin:0;border-radius:0;display:block;width:100%;height:auto;aspect-ratio:12/5;object-fit:contain}
 .summit .imprint{position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:clamp(8px,1.7vw,24px) clamp(12px,3vw,42px);background:radial-gradient(ellipse at top left,rgba(9,42,46,.86),rgba(9,42,46,.48) 28%,transparent 60%);text-shadow:0 1px 3px #133b40}
 #club8366 header.summit .club-name{font-size:clamp(23px,5vw,64px);margin:0}
 #club8366 header.summit small,#club8366 header.summit .club-description{font-size:clamp(11px,1.3vw,16px);line-height:1.2;margin:0}
@@ -17,9 +17,8 @@
 #club8366 .actions{margin:14px 0 0;gap:8px}.actions a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid #a6b5a6;border-radius:7px;text-decoration:none;font-weight:bold}#club8366 .actions a:last-child{background:#214c3e;color:white;border-color:#214c3e}
 #club8366 footer{margin:32px 0;font-size:12px;color:#516554}
 
-@media (max-width:600px){
+@media (max-width: 660px), (pointer: coarse) and (orientation: landscape) and (max-height: 540px) and (max-width: 1024px){
   #club8366 header.summit{height:auto}
-  #club8366 .summit img.landscape{margin:0;border-radius:0}
   #club8366 .summit .imprint{padding:10px 16px;letter-spacing:0}
   #club8366 header.summit .club-name{font-size:clamp(25px,6.7vw,32px)}
   #club8366 .outing{padding:16px;border-radius:0 0 14px 14px}
@@ -31,6 +30,7 @@
   #club8366 .quick{gap:8px;margin:10px 0}
   #club8366 .quick a{margin:0}
   #club8366 #choices{margin:16px 0 10px}
+  #club8366 .routes{grid-template-columns:minmax(0,1fr)}
   #club8366 .routes article{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:4px 12px;padding:14px}
   #club8366 .routes article>:not(.poster){grid-column:1}
   #club8366 .routes article p{font-size:15px;line-height:1.45;margin:0}
