@@ -4,9 +4,44 @@
 #club8366 *{box-sizing:border-box}#club8366 header{display:flex;align-items:center;gap:.65rem;font-weight:750;letter-spacing:.1em;padding-bottom:14px;border-bottom:2px solid var(--ink)}#club8366 header b{background:var(--ink);color:var(--paper);padding:0 8px;font:italic bold 25px Georgia}
 #club8366 .cover{border-bottom:1px solid var(--line);padding:24px 0 19px}#club8366 h1{font:700 clamp(30px,6vw,52px)/1.2 "Songti TC","Noto Serif TC",serif;margin:8px 0 15px;letter-spacing:.02em}#club8366 h2{font-size:20px;margin:18px 0 10px}#club8366 h3{font-size:18px;margin:0}#club8366 p{margin:5px 0}#club8366 .meeting{font-size:18px;font-weight:650}#club8366 .routes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}#club8366 article{padding:16px;border:1px solid var(--line);border-top:4px solid #72947a;border-radius:4px}#club8366 article+article{border-top-color:#b38351}#club8366 nav{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}#club8366 button{font:inherit;font-weight:650;min-height:44px;padding:8px 18px;background:var(--paper);color:var(--ink);border:1px solid var(--ink);border-radius:6px}#club8366 button[aria-expanded=true]{background:var(--ink);color:var(--paper)}#club8366 summary{min-height:44px;padding:7px 0;font-weight:bold}#club8366 [hidden]{display:none}#club8366 img{display:block;max-width:100%;height:auto;border-radius:6px;margin-top:12px}#club8366 input{max-width:100%;font:inherit}#club8366 small{display:block;margin:8px 0}
 #club8366 .poster{display:block;margin-top:12px;color:inherit;font-weight:650}#club8366 .poster img{width:100%;height:clamp(125px,24vw,190px);object-fit:cover;object-position:top;border:1px solid var(--line)}#club8366 .poster span{display:block;padding:8px 0}#club8366 .falls-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 20px}#club8366 .falls-gallery img{width:100%;aspect-ratio:4/3;object-fit:cover;margin:0}</style>
-<link rel="stylesheet" href="field-guide.css"><header><span class="club-name">8366 Go Hiking!</span><span class="club-description">8366 健行規劃,紀錄</span></header>
-<section class="cover"><div class="intro"><strong>下週三出發 · 2026 年 12 月 9 日</strong><h1>走過淡江大橋，<br>搭船回淡水。</h1><p class="meeting">09:00 集合｜紅樹林站 2 號出口</p></div><a class="map" href="plans/1209-walk.jpg" aria-label="放大淡江大橋步行路線圖"><img src="plans/estuary.jpg" alt="淡江大橋兩岸步行路線與渡輪位置"></a></section><nav class="quick" aria-label="快速前往"><a id="line-share" hidden>分享到 LINE</a><a href="hikingbook.html">歷次行程</a><a href="#photos-2026-12-09">上傳活動照片</a></nav>
-<h2>當天有兩種走法</h2>
+<link rel="stylesheet" href="field-guide.css"><style>
+#club8366 header.summit{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;gap:0;margin:0 calc(-1 * clamp(18px,4vw,60px));padding:0;border:0;background:#173e37;color:white}
+.summit .landscape{display:block;width:100%;height:auto;aspect-ratio:12/5;object-fit:contain}
+.summit .imprint{position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:clamp(8px,1.7vw,24px) clamp(12px,3vw,42px);background:radial-gradient(ellipse at top left,rgba(9,42,46,.86),rgba(9,42,46,.48) 28%,transparent 60%);text-shadow:0 1px 3px #133b40}
+#club8366 header.summit .club-name{font-size:clamp(23px,5vw,64px);margin:0}
+#club8366 header.summit small,#club8366 header.summit .club-description{font-size:clamp(11px,1.3vw,16px);line-height:1.2;margin:0}
+#club8366 header.summit + .outing{margin-top:0}
+.summit .club-name{font:italic 700 clamp(36px,6.8vw,80px)/1.05 Georgia,serif}.summit small{font-size:13px;letter-spacing:.13em}.summit .club-description{color:#f0f2df}
+#club8366 .outing{position:relative;margin:-20px 0 0;padding:clamp(16px,3vw,36px);background:#fffef9;border:1px solid #d0dacb;border-top:4px solid #9eae70;border-radius:12px;box-shadow:0 7px 25px #18362810}
+#club8366 .outing h1{font-size:clamp(26px,4.2vw,48px);margin:7px 0}.date{color:#50664e;font-weight:700}.meet{font-size:clamp(15px,2vw,21px)}.meet strong{font-variant-numeric:tabular-nums}
+#club8366 .actions{margin:14px 0 0;gap:8px}.actions a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid #a6b5a6;border-radius:7px;text-decoration:none;font-weight:bold}#club8366 .actions a:last-child{background:#214c3e;color:white;border-color:#214c3e}
+#club8366 footer{margin:32px 0;font-size:12px;color:#516554}
+
+@media (max-width:600px){
+  #club8366 header.summit{height:auto}
+  #club8366 .summit img.landscape{margin:0;border-radius:0}
+  #club8366 .summit .imprint{padding:10px 16px;letter-spacing:0}
+  #club8366 header.summit .club-name{font-size:clamp(25px,6.7vw,32px)}
+  #club8366 .outing{padding:16px;border-radius:0 0 14px 14px}
+  #club8366 .outing h1{font-size:clamp(26px,6.8vw,32px);margin:7px 0 10px}
+  #club8366 .meet{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px;font-size:17px}
+  #club8366 .meet strong{font-size:24px;line-height:1.2}
+  #club8366 .actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr))}
+  #club8366 .actions a{justify-content:center;text-align:center;font-size:15px;padding:6px;min-height:46px}
+  #club8366 .quick{gap:8px;margin:10px 0}
+  #club8366 .quick a{margin:0}
+  #club8366 #choices{margin:16px 0 10px}
+  #club8366 .routes article{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:4px 12px;padding:14px}
+  #club8366 .routes article>:not(.poster){grid-column:1}
+  #club8366 .routes article p{font-size:15px;line-height:1.45;margin:0}
+  #club8366 .routes .poster{grid-column:2;grid-row:1/4;margin:0;align-self:center;text-align:center}
+  #club8366 .routes .poster img{height:64px;margin:0}
+  #club8366 .routes .poster span{padding:4px 0;font-size:13px}
+}
+.outing .date time{display:inline-block;font-size:clamp(26px,6.4vw,34px);line-height:1.15;font-weight:750;color:#18392e;white-space:nowrap}
+</style><header class="summit"><img class="landscape" src="plans/qixing-lake.jpg" alt="七星山版畫，山腰的小油坑冒著白色蒸氣，前景是小湖與金色芒草"><div class="imprint"><small>陽明山・七星山與小油坑</small><span class="club-name">8366 Go Hiking!</span><span class="club-description">8366 健行規劃,紀錄</span></div></header>
+<section class="outing"><p class="date">下次健行　｜　<time datetime="2026-12-09">12/9（三）</time></p><h1>淡江大橋・八里水岸</h1><p class="meet"><strong>09:00</strong> 紅樹林站 2 號出口集合</p><nav class="actions"><a href="#choices">比較 A／B 路線 ↓</a><a href="#photos-2026-12-09">相簿・上傳照片</a></nav></section><nav class="quick" aria-label="快速前往"><a href="hikingbook.html">歷次行程 →</a><a id="line-share" href="https://social-plugins.line.me/lineit/share?url=https%3A%2F%2Fmtt001.github.io%2F8366-hiking%2F">分享到 LINE</a></nav>
+<h2 id="choices">當天有兩種走法</h2>
 <div class="routes"><article><h3>A　全程步行</h3><p>紅樹林 → 淡水河岸 → 淡江大橋 → 八里 → 渡輪回淡水</p><strong>規劃步行約 11.2 公里</strong><a class="poster" href="plans/1209-walk.jpg" aria-label="開啟淡江大橋・八里水岸完整規劃圖"><img decoding="async" src="plans/1209-walk-thumb.jpg" alt="淡江大橋・八里水岸路線圖、分段行程及休息點"><span>查看完整規劃圖 ↗</span></a></article><article><h3>B　輕軌版</h3><p>紅樹林 → 搭淡海輕軌至淡水漁人碼頭 → 步行過淡江大橋 → 八里 → 渡輪回淡水</p><strong>規劃步行約 6 公里</strong><a class="poster" href="plans/1209-rail.jpg" aria-label="開啟輕軌上橋・步行八里完整規劃圖"><img decoding="async" src="plans/1209-rail-thumb.jpg" alt="輕軌上橋・步行八里路線圖、分段行程及休息點"><span>查看完整規劃圖 ↗</span></a></article></div>
 <small>原圖中的發車及抵達時間為行程估算。<a href="https://www.ntmetro.com.tw/basic/?mode=detail&amp;node=911">新北捷運班表調整公告</a> · <a href="https://www.shuf168.com.tw/price01.php">順風航業渡輪票價</a> · <a href="https://www.thb.gov.tw/News_Content_Table.aspx?n=7839&amp;s=303303&amp;sms=13275">公路局橋面通行說明</a>。出發前請確認當天車船與橋面通行情況。</small><section><h2>其他行程規劃</h2><p>草嶺古道 · 規劃中</p></section><nav aria-label="健行活動"><button type="button" aria-controls="old8366" aria-expanded="true">歷次健行</button><button type="button" aria-controls="pic8366" aria-expanded="false">上傳照片</button></nav>
 <section id="old8366"><h2>歷次健行</h2><p><a href="hikingbook.html">瀏覽我的 Hikingbook 行程（235 筆）→</a></p><section id="album-1202"><h3>2026.12.02　三貂嶺健行</h3><details><summary>行前規劃圖與預估路程</summary><p>三貂嶺車站出發，經合谷瀑布、摩天瀑布至枇杷洞瀑布。全程規劃約 6.4 公里，於摩天瀑布視路況決定是否續行。</p><a class="poster" href="plans/1202-falls.jpg" aria-label="開啟三貂嶺三瀑布完整規劃圖"><img decoding="async" src="plans/1202-falls-thumb.jpg" alt="三貂嶺三瀑布路線圖、分段行程及休息點"><span>查看完整規劃圖 ↗</span></a></details><p>實際紀錄：12.94 公里 · 爬升 517 公尺 · <a href="hikes/c41823d7-2214-4143-9f59-dae56cd47265.html">查看 Hikingbook 行程</a></p><small>活動照片 4 張 · 點照片看大圖 · <a href="#photos-2026-12-02">開啟相簿或新增照片</a></small><div class="falls-gallery"><a href="photos/2026-12-02/01.jpg" aria-label="看大圖：四位團友在林間觀景平台合影"><img decoding="async" src="photos/2026-12-02/01-thumb.jpg" loading="lazy" alt="四位團友在林間觀景平台合影"></a><a href="photos/2026-12-02/02.jpg" aria-label="看大圖：水柱從岩棚落入淺潭"><img decoding="async" src="photos/2026-12-02/02-thumb.jpg" loading="lazy" alt="水柱從岩棚落入淺潭"></a><a href="photos/2026-12-02/03.jpg" aria-label="看大圖：從樹林間遠望層疊的瀑布"><img decoding="async" src="photos/2026-12-02/03-thumb.jpg" loading="lazy" alt="從樹林間遠望層疊的瀑布"></a><a href="photos/2026-12-02/04.jpg" aria-label="看大圖：陽光照亮岩壁旁的瀑布與水霧"><img decoding="async" src="photos/2026-12-02/04-thumb.jpg" loading="lazy" alt="陽光照亮岩壁旁的瀑布與水霧"></a></div></section><details><summary>2026.09.09　坪頂古圳</summary><p>五位團友同行，走訪三條古圳。</p><img id="canal8366" loading="lazy" src="plans/0909-canal.jpg" alt="8366 坪頂古圳活動原圖"></details></section>
