@@ -148,6 +148,10 @@
   62%{transform:translate(61%,7px)}
   100%{transform:translate(102%,-3px)}
 }
+@media (prefers-reduced-motion:no-preference){
+  .summit .sky-flight.routed{top:0;width:max-content;offset-path:var(--flight-path);offset-rotate:0deg;animation:eagle-laps 40s linear -3s infinite}
+}
+@keyframes eagle-laps{from{offset-distance:0%}to{offset-distance:100%}}
 @keyframes eagle-bank{
   0%,100%{transform:rotate(-5deg)}
   45%{transform:rotate(9deg) scaleY(.78)}
@@ -191,6 +195,41 @@
 <path fill="#f3efd9" stroke="#737966" stroke-width=".7" d="M3 21q3-1 6-5 6-5 13-2l1 4q-4 5-13 4Z"/>
 <g class="wader-neck"><path fill="#fff9df" stroke="#747a64" stroke-width=".6" d="M17 17q0-4 4-7 3-2 1-4-1-4 3-5 4-1 5 2l-3 2q-2 0-1 2 2 4-2 7l-3 5Z"/><path fill="#b99142" d="m29 2 5 2-6 .2Z"/></g>
 </svg></div><svg class="shore-reeds" aria-hidden="true" focusable="false" viewBox="0 0 40 24"><g fill="none" stroke-linecap="round"><path stroke="#899047" stroke-width="1.2" d="M2 24Q7 14 14 10M9 24Q14 10 26 5M18 24Q21 13 36 5M25 24q5-8 13-11"/><path stroke="#d2bd7e" stroke-width="1.6" d="m12 11 6-4m4 0 7-4m4 4 6-4"/></g></svg><div class="imprint"><small>陽明山・七星山與小油坑</small><span class="club-name">8366 Go Hiking!</span><span class="club-description">8366 健行規劃,紀錄</span></div><nav class="hero-links" aria-label="常用功能"><a href="hikingbook.html">歷次健行</a><a href="#photos-2026-12-09">上傳照片</a></nav></header>
+<script>
+(() => {
+  if (!window.ResizeObserver || !CSS.supports('offset-path', 'path("M0 0 L1 1")')) return;
+  const header = document.querySelector('.summit');
+  const eagle = header.querySelector('.sky-flight');
+  const links = [...header.querySelectorAll('.hero-links a')];
+  function updateRoute() {
+    const box = header.getBoundingClientRect();
+    const [history, upload] = links.map(link => {
+      const rect = link.getBoundingClientRect();
+      return {x:rect.left - box.left + rect.width / 2, y:rect.top - box.top + rect.height / 2};
+    });
+    const {width:w, height:h} = box;
+    if (!w || !h) return;
+    const stacked = upload.y > history.y + 10;
+    const low = Math.min(h - Math.min(h * .1, 22), upload.y + 70);
+    const high = Math.min(16, h * .12);
+    const outside = 90;
+    const end = w + outside;
+    // Two separate Bézier passes. The pen moves offscreen between laps.
+    const first = `M ${-outside} ${h*.34} C ${w*.22} ${high}, ${w*.38} ${h*.54}, ${w*.56} ${h*.29}
+      S ${history.x-w*.08} ${history.y}, ${history.x} ${history.y}
+      C ${history.x+w*.045} ${history.y}, ${upload.x} ${stacked ? high : low}, ${end} ${stacked ? high : low}`;
+    const second = `M ${-outside} ${high} C ${w*.18} ${high}, ${w*.32} ${h*.51}, ${w*.5} ${h*.38}
+      S ${history.x-w*.04} ${stacked ? upload.y : low}, ${stacked ? w*.74 : history.x} ${stacked ? upload.y : low}
+      C ${upload.x-w*.04} ${stacked ? upload.y : low}, ${upload.x-w*.035} ${upload.y}, ${upload.x} ${upload.y}
+      S ${w*.99} ${high}, ${end} ${high}`;
+    eagle.style.setProperty('--flight-path', 'path("' + (first + second).replace(/\s+/g, ' ') + '")');
+    eagle.classList.add('routed');
+  }
+  const observer = new ResizeObserver(updateRoute);
+  [header, ...links].forEach(node => observer.observe(node));
+  updateRoute();
+})();
+</script>
 <section class="outing"><div class="outing-summary"><picture class="outing-art"><source media="(prefers-reduced-motion: reduce)" srcset="plans/1209-icon.svg#still"><img src="plans/1209-icon.svg" width="180" height="164" alt="渡輪滑過淡江大橋下的河面，白鷺鷥飛越橋畔"></picture><p class="date">下次健行　｜　<time datetime="2026-12-09">12/9（三）</time></p><h1>淡江大橋・八里水岸</h1><p class="meet"><strong>09:00</strong> 紅樹林站 2 號出口集合</p></div><nav class="actions"><a href="#choices">比較 A／B 路線 ↓</a><a id="line-share" href="https://social-plugins.line.me/lineit/share?url=https%3A%2F%2Fmtt001.github.io%2F8366-hiking%2F">分享到 LINE</a></nav></section>
 <a class="photo-preview" href="#photos-2026-12-02"><span class="caption"><strong>12/2 三貂嶺健行</strong><span>看活動照片 ↓</span></span><span class="strip" aria-hidden="true"><img src="photos/2026-12-02/01-thumb.jpg" loading="lazy" alt=""><img src="photos/2026-12-02/02-thumb.jpg" loading="lazy" alt=""><img src="photos/2026-12-02/03-thumb.jpg" loading="lazy" alt=""></span></a>
 <h2 id="choices">當天有兩種走法</h2>
