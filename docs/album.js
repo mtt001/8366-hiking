@@ -8,12 +8,12 @@
   const meter = document.querySelector('#transfer');
   const submit = document.querySelector('#save-photo');
   const retry = document.querySelector('#retry-album');
-  const gallery = panel.querySelector('.falls-gallery');
+  const gallery = document.querySelector('#drive-gallery');
   const backend = panel.dataset.backend;
-  function albumUrl() {
+  function albumUrl(date = event.value) {
     if (!backend) return '';
     const url = new URL(backend);
-    url.searchParams.set('event', event.value);
+    url.searchParams.set('event', date);
     return url.href;
   }
   let request;
@@ -23,6 +23,45 @@
   const cache = new Map();
 
   const previews = new Map();
+  // SHA-256 filenames of the four published SanDiaoling originals in Drive.
+  const publishedNames = new Set([
+    'c021f051480ace3eeee68e8c3532609393b1403c0d1a34031a0dcd954dd40260.jpg',
+    '247f9c6757d25a56e27f52d359fee03f0844d15269db2a720036fdb4d69cdd6a.jpg',
+    'db9066a890e59fc0649168244d2f40b9bc8eeaeee290b354c3586df685c5fb7d.jpg',
+    '652d5b8733b4ef9f7e610f9f587a63b90bdae673fca41673e3ccc3f634783fd8.jpg',
+  ]);
+  const highlights = document.querySelector('#outing-highlights');
+  const sourceGallery = document.querySelector('#album-1202 .falls-gallery');
+  for (const link of sourceGallery.children) {
+    const copy = link.cloneNode(true);
+    copy.querySelector('img').loading = 'lazy';
+    highlights.append(copy);
+  }
+
+  // Keep only a few small previews per outing across reloads in this tab.
+  function snapshotKey(url) { return '8366.album.v1.' + url; }
+  function restore(url) {
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(snapshotKey(url)));
+      if (!Array.isArray(saved?.names)) return;
+      cache.set(url, saved.names);
+      for (const [key, src] of saved.thumbs) previews.set(key, src);
+    } catch { /* Storage can be disabled. */ }
+  }
+  function remember(url) {
+    const names = cache.get(url);
+    if (!names) return;
+    const thumbs = [...previews].filter(([key]) => key.startsWith(url + '&photo=')).slice(-8);
+    try { sessionStorage.setItem(snapshotKey(url), JSON.stringify({names, thumbs})); } catch {}
+  }
+  function thumbnail(image) {
+    const scale = Math.min(1, 320 / Math.max(image.width, image.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(image.width * scale));
+    canvas.height = Math.max(1, Math.round(image.height * scale));
+    canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL('image/jpeg', 0.68);
+  }
   let observer;
   let queue = [];
   let loading = 0;
@@ -34,8 +73,13 @@
       const {src} = await response.json();
       if (!/^data:image\/jpeg;base64,/.test(src)) throw Error();
       img.src = src;
+      const decoded = new Image();
+      decoded.src = src;
+      await decoded.decode();
+      if (signal.aborted) return;
       if (previews.size >= 8) previews.delete(previews.keys().next().value);
-      previews.set(url, src);
+      previews.set(url, thumbnail(decoded));
+      remember(activeAlbum);
     } catch {
       if (signal.aborted || !img.isConnected) return;
       img.alt = '照片未載入，可重試讀取相簿。';
@@ -67,6 +111,7 @@
     }, {rootMargin:'350px'});
     const fragment = document.createDocumentFragment();
     for (const name of names) {
+      if (!highlights.hidden && publishedNames.has(name)) continue;
       const url = new URL(albumUrl());
       url.searchParams.set('photo', name);
       const img = document.createElement('img');
@@ -79,6 +124,35 @@
     }
     gallery.replaceChildren(fragment);
   }
+  async function readNames(url, signal) {
+    const response = await fetch(url, {credentials:'omit', signal});
+    if (!response.ok) throw Error();
+    const {names} = await response.json();
+    if (!Array.isArray(names)) throw Error();
+    return names;
+  }
+
+  let warmList;
+  function preloadRecentAlbum() {
+    const connection = navigator.connection;
+    if (request || document.hidden || connection?.saveData || /2g/.test(connection?.effectiveType)) return;
+    const recentLink = document.querySelector('.photo-preview');
+    const url = recentLink && albumUrl(recentLink.hash.slice('#photos-'.length));
+    if (!url) return;
+    for (const img of highlights.querySelectorAll('img')) {
+      img.fetchPriority = 'low';
+      img.loading = 'eager';
+    }
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
+    const names = readNames(url, controller.signal).catch(() => null).finally(() => clearTimeout(timer));
+    warmList = {url, names, started:Date.now()};
+  }
+  window.addEventListener('load', () => {
+    if ('requestIdleCallback' in window) requestIdleCallback(preloadRecentAlbum, {timeout:1500});
+    else setTimeout(preloadRecentAlbum, 300);
+  }, {once:true});
+
   async function refresh() {
     if (!backend) {
       albumNote.textContent = '活動相簿正在設定中。';
@@ -89,6 +163,8 @@
     const controller = new AbortController();
     request = controller;
     const current = albumUrl();
+    highlights.hidden = event.value !== '2026-12-02';
+    if (!cache.has(current)) restore(current);
     if (activeAlbum !== current) {
       render(cache.get(current) || []);
       activeAlbum = current;
@@ -98,14 +174,20 @@
     gallery.setAttribute('aria-busy','true');
     const timer = setTimeout(() => controller.abort(), 20000);
     try {
-      const response = await fetch(current, {signal:controller.signal});
-      if (!response.ok) throw Error();
-      const {names} = await response.json();
-      if (!Array.isArray(names)) throw Error();
+      let names;
+      if (warmList?.url === current && Date.now() - warmList.started < 30000) {
+        const warm = warmList;
+        warmList = null;
+        names = await warm.names;
+      }
+      if (controller.signal.aborted) return;
+      if (!names) names = await readNames(current, controller.signal);
       if (request !== controller) return;
-      render(names);
       cache.set(current,names);
-      albumNote.textContent = names.length ? '相簿共 ' + names.length + ' 張照片' : '相簿還沒有照片，可上傳第一張。';
+      render(names);
+      remember(current);
+      const total = highlights.hidden ? names.length : new Set([...publishedNames, ...names]).size;
+      albumNote.textContent = total ? '相簿共 ' + total + ' 張照片' : '相簿還沒有照片，可上傳第一張。';
     } catch {
       if (request !== controller) return;
       albumNote.textContent = cache.has(current) ? '連線暫時中斷，顯示上次讀取的相簿。' : '暫時無法讀取相簿。';
