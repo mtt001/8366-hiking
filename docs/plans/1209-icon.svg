@@ -3,7 +3,7 @@
   <style>
     .ferry { animation: crossing 13s linear -6s infinite; }
     .hull-and-wake { animation: bob 2.8s ease-in-out infinite alternate; }
-    .egret { animation: flight 19s linear -4s infinite; }
+    .egret { animation: flight 19s linear -12s infinite; }
     .wing { transform-origin: 103px 17px; animation: flap 1.4s ease-in-out infinite alternate; }
     @keyframes crossing {
       0% { transform: translateX(-68px); opacity: 0; }
@@ -41,7 +41,7 @@
   <path d="m6 59 166-5 1 4L7 64Z" fill="#245041"/>
   <path d="m8 59 162-5" fill="none" stroke="#f2e9ce" stroke-width="1.6"/>
   </g>
-  <g transform="translate(0 -12)"><g class="egret" stroke="#708d83" stroke-width=".6" stroke-linejoin="round">
+  <g transform="translate(0 23)"><g class="egret" stroke="#708d83" stroke-width=".6" stroke-linejoin="round">
     <path fill="#fffdf0" d="m90 20 9-4 5-1q3-4 6-3l3 1 6-.5-6 2-3-.4-4 4-6 .9-9 3Z"/>
     <path class="wing" fill="#fffdf0" d="m99 17-10-9 6 1-2-3 5 2 6 8 5-4-5 6Z"/>
   </g>
