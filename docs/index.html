@@ -8,11 +8,10 @@
     if (navigation?.type !== 'reload') return;
     history.replaceState(history.state, '', location.pathname + location.search);
   }
-  const previous = history.scrollRestoration;
   history.scrollRestoration = 'manual';
   window.addEventListener('pageshow', () => {
     window.scrollTo(0, 0);
-    setTimeout(() => { history.scrollRestoration = previous; }, 0);
+    requestAnimationFrame(() => { if (!location.hash) window.scrollTo(0, 0); });
   }, { once: true });
 })();
 </script><style>body{margin:0;background:#faf8ef}</style><main id="club8366" lang="zh-Hant">
