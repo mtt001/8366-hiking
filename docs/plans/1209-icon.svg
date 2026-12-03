@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 108">
+<svg xmlns="http://www.w3.org/2000/svg" id="still" viewBox="0 -18 180 164">
   <title>淡江大橋、渡輪與飛過河口的白鷺鷥</title>
   <style>
     .ferry { animation: crossing 13s linear -6s infinite; }
@@ -18,10 +18,14 @@
       100% { transform: translate(60px,-6px); opacity: 0; }
     }
     @keyframes flap { from { transform: scaleY(1); } to { transform: scaleY(-.45); } }
+    :root:target .ferry,:root:target .hull-and-wake,:root:target .egret,:root:target .wing { animation: none; }
     @media (prefers-reduced-motion: reduce) {
       .ferry,.hull-and-wake,.egret,.wing { animation: none; }
     }
   </style>
+  <path d="M9 66Q0 34 18 11Q37-12 77-14Q123-18 150 6Q171 24 172 64Z" fill="#e8efe8"/>
+  <path d="M12 25q15-6 29-3l-8 2Zm90-22q14-5 32 0l-15 1Z" fill="#fff9e9"/>
+  <g transform="scale(1 1.3)">
   <!-- Pale sky and the broken shoreline of the estuary -->
   <path fill="#e3ede4" d="M10 64Q26 44 48 43Q55 22 84 19Q105 4 131 19Q154 26 161 48L171 66Z"/>
   <circle cx="135" cy="28" r="8" fill="#e8c78d"/>
@@ -36,12 +40,14 @@
   <path d="m55 16 2-4-1 42-3 10Z" fill="#dbdfbc"/>
   <path d="m6 59 166-5 1 4L7 64Z" fill="#245041"/>
   <path d="m8 59 162-5" fill="none" stroke="#f2e9ce" stroke-width="1.6"/>
-  <g class="egret" stroke="#708d83" stroke-width=".6" stroke-linejoin="round">
+  </g>
+  <g transform="translate(0 -12)"><g class="egret" stroke="#708d83" stroke-width=".6" stroke-linejoin="round">
     <path fill="#fffdf0" d="m90 20 9-4 5-1q3-4 6-3l3 1 6-.5-6 2-3-.4-4 4-6 .9-9 3Z"/>
     <path class="wing" fill="#fffdf0" d="m99 17-10-9 6 1-2-3 5 2 6 8 5-4-5 6Z"/>
   </g>
+  </g>
   <!-- White passenger ferry, cabin glazing and trailing wake -->
-  <g class="ferry"><g class="hull-and-wake">
+  <g transform="translate(0 23)"><g class="ferry"><g class="hull-and-wake">
   <g fill="none" stroke="#f8f4df" stroke-linecap="round">
     <path d="m19 83 40 1-17 2 32 1M31 91l39-1m-14 6 25-3" stroke-width="2"/>
   </g>
@@ -51,8 +57,9 @@
   <path d="m91 70 6-.2-1 5-7 .4Zm9-.4 6-.3v5l-7 .4Zm9-.4 8-.3 7 5-15 .4Z" fill="#365d55"/>
   <path d="m72 79 60-2 11-2-5 5-57 6Z" fill="#fff7df"/>
   <path d="m81 86 56-5-7 4-44 4Z" fill="#be955e"/>
-  </g></g>
-  <g fill="none" stroke="#648f87" stroke-width="1.4" stroke-linecap="round">
+  </g></g></g>
+  <path d="M19 125q22 5 46 3t52 2l36-4-19 8-49 7-34-2Z" fill="#d7e7df"/>
+  <g transform="translate(0 25)" fill="none" stroke="#648f87" stroke-width="1.4" stroke-linecap="round">
     <path d="m16 72 19-1m28 4 10-1m62 17 16-2m-68 9 22-2m11-2 13-1"/>
   </g>
 </svg>
