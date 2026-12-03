@@ -10,10 +10,10 @@
   const retry = document.querySelector('#retry-album');
   const gallery = document.querySelector('#drive-gallery');
   const backend = panel.dataset.backend;
-  function albumUrl() {
+  function albumUrl(date = event.value) {
     if (!backend) return '';
     const url = new URL(backend);
-    url.searchParams.set('event', event.value);
+    url.searchParams.set('event', date);
     return url.href;
   }
   let request;
@@ -124,6 +124,35 @@
     }
     gallery.replaceChildren(fragment);
   }
+  async function readNames(url, signal) {
+    const response = await fetch(url, {credentials:'omit', signal});
+    if (!response.ok) throw Error();
+    const {names} = await response.json();
+    if (!Array.isArray(names)) throw Error();
+    return names;
+  }
+
+  let warmList;
+  function preloadRecentAlbum() {
+    const connection = navigator.connection;
+    if (request || document.hidden || connection?.saveData || /2g/.test(connection?.effectiveType)) return;
+    const recentLink = document.querySelector('.photo-preview');
+    const url = recentLink && albumUrl(recentLink.hash.slice('#photos-'.length));
+    if (!url) return;
+    for (const img of highlights.querySelectorAll('img')) {
+      img.fetchPriority = 'low';
+      img.loading = 'eager';
+    }
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 15000);
+    const names = readNames(url, controller.signal).catch(() => null).finally(() => clearTimeout(timer));
+    warmList = {url, names, started:Date.now()};
+  }
+  window.addEventListener('load', () => {
+    if ('requestIdleCallback' in window) requestIdleCallback(preloadRecentAlbum, {timeout:1500});
+    else setTimeout(preloadRecentAlbum, 300);
+  }, {once:true});
+
   async function refresh() {
     if (!backend) {
       albumNote.textContent = '活動相簿正在設定中。';
@@ -145,10 +174,14 @@
     gallery.setAttribute('aria-busy','true');
     const timer = setTimeout(() => controller.abort(), 20000);
     try {
-      const response = await fetch(current, {signal:controller.signal});
-      if (!response.ok) throw Error();
-      const {names} = await response.json();
-      if (!Array.isArray(names)) throw Error();
+      let names;
+      if (warmList?.url === current && Date.now() - warmList.started < 30000) {
+        const warm = warmList;
+        warmList = null;
+        names = await warm.names;
+      }
+      if (controller.signal.aborted) return;
+      if (!names) names = await readNames(current, controller.signal);
       if (request !== controller) return;
       cache.set(current,names);
       render(names);
