@@ -104,10 +104,8 @@
 .summit .sky-flight svg{animation:eagle-bank 9s ease-in-out infinite}
 .summit .far-wing,.summit .near-wing{transform-origin:24px 17px;animation:eagle-beat 6s ease-in-out infinite}
 .summit .near-wing{animation-delay:-.08s}
-.summit .shore-walk{bottom:1px;left:42%;width:23%;animation:shore-steps 26s ease-in-out infinite}
+.summit .shore-walk{bottom:1px;left:42%;width:23%;animation:shore-steps 52s linear infinite}
 .summit .shore-walk svg{width:clamp(26px,5.4vw,54px)}
-.summit .wader-leg{transform-origin:15px 21px;animation:wader-step 1.8s ease-in-out infinite alternate}
-.summit .trailing-leg{animation-direction:alternate-reverse}
 .summit .shore-reeds{position:absolute;pointer-events:none;bottom:0;left:64%;width:clamp(38px,8vw,86px);height:auto}
 
 .summit .sky-flight svg{width:clamp(34px,8vw,80px)}
@@ -161,10 +159,11 @@
   68%,92%{transform:scaleY(.32)}
 }
 @keyframes shore-steps{
-  0%,7%,94%,100%{transform:translateX(0)}
+  0%,4%,94%,100%{transform:translateX(0)}
+  18%,26%{transform:translateX(46%)}
+  71%,79%{transform:translateX(54%)}
   38%,57%{transform:translateX(100%)}
 }
-@keyframes wader-step{from{transform:rotate(-16deg)}to{transform:rotate(18deg)}}
 @media(prefers-reduced-motion:reduce){
   .summit .flight,.summit .flight svg,.summit .flight *{animation:none}
   .summit .sky-flight{left:65%;width:auto}
@@ -184,13 +183,38 @@
 <g fill="none" stroke-linecap="round" stroke-width="1.4">
 <path class="wader-leg trailing-leg" stroke="#686248" d="m14 20-3 5 2 6 3 1"/>
 <path class="wader-leg" stroke="#393f32" d="m16 20 2 5-2 7 4-.4"/></g>
-<path fill="#f3efd9" stroke="#737966" stroke-width=".7" d="M3 21 Q8 19 10 16 Q16 11 23 15 Q26 20 18 22 Q10 24 3 21 Z"><animate attributeName="d" dur="26s" repeatCount="indefinite" keyTimes="0;.44;.47;.50;.53;.56;.94;.96;.975;.99;1" values="M3 21 Q8 19 10 16 Q16 11 23 15 Q26 20 18 22 Q10 24 3 21 Z;M3 21 Q8 19 10 16 Q16 11 23 15 Q26 20 18 22 Q10 24 3 21 Z;M6 21 Q9 18 12 15 Q17 12 22 15 Q25 20 18 23 Q12 24 6 21 Z;M11 20 Q10 16 14 14 Q19 12 22 16 Q25 21 18 23 Q13 24 11 20 Z;M9 17 Q12 12 18 14 Q23 15 28 21 Q23 24 16 23 Q9 22 9 17 Z;M10 15 Q15 11 22 15 Q26 19 31 21 Q24 24 16 22 Q9 20 10 15 Z;M10 15 Q15 11 22 15 Q26 19 31 21 Q24 24 16 22 Q9 20 10 15 Z;M9 17 Q12 12 18 14 Q23 15 28 21 Q23 24 16 23 Q9 22 9 17 Z;M11 20 Q10 16 14 14 Q19 12 22 16 Q25 21 18 23 Q13 24 11 20 Z;M6 21 Q9 18 12 15 Q17 12 22 15 Q25 20 18 23 Q12 24 6 21 Z;M3 21 Q8 19 10 16 Q16 11 23 15 Q26 20 18 22 Q10 24 3 21 Z"/></path>
-<path fill="none" stroke="#fff9df" stroke-width="4" stroke-linecap="round" d="M19 17 C17 13 26 10 24 7 Q22 3 27 3"><animate attributeName="d" dur="26s" repeatCount="indefinite" keyTimes="0;.40;.43;.46;.49;.53;.91;.94;.96;.98;1" values="M19 17 C17 13 26 10 24 7 Q22 3 27 3;M19 17 C17 13 26 10 24 7 Q22 3 27 3;M18 17 C16 13 23 10 21 7 Q19 3 23 3;M17 17 C15 13 19 10 17 7 Q15 3 17 3;M 16.0 17 C 18.0 13 11.0 10 13.0 7 Q 15.0 3 11.0 3;M 15.0 17 C 17.0 13 8.0 10 10.0 7 Q 12.0 3 7.0 3;M 15.0 17 C 17.0 13 8.0 10 10.0 7 Q 12.0 3 7.0 3;M 16.0 17 C 18.0 13 11.0 10 13.0 7 Q 15.0 3 11.0 3;M17 17 C15 13 19 10 17 7 Q15 3 17 3;M18 17 C16 13 23 10 21 7 Q19 3 23 3;M19 17 C17 13 26 10 24 7 Q22 3 27 3"/></path>
-<path fill="#ac8138" d="M27 2 L33 4 L27 5 Z"><animate attributeName="d" dur="26s" repeatCount="indefinite" keyTimes="0;.40;.43;.46;.49;.53;.91;.94;.96;.98;1" values="M27 2 L33 4 L27 5 Z;M27 2 L33 4 L27 5 Z;M23 2 L27 5 L23 5 Z;M16 3 L17 7 L18 3 Z;M 11.0 2 L 7.0 5 L 11.0 5 Z;M 7.0 2 L 1.0 4 L 7.0 5 Z;M 7.0 2 L 1.0 4 L 7.0 5 Z;M 11.0 2 L 7.0 5 L 11.0 5 Z;M16 3 L17 7 L18 3 Z;M23 2 L27 5 L23 5 Z;M27 2 L33 4 L27 5 Z"/></path>
+<path fill="#f3efd9" stroke="#737966" stroke-width=".7" d="M3 21 Q8 19 10 16 Q16 11 23 15 Q26 20 18 22 Q10 24 3 21 Z"><animate attributeName="d" dur="52s" repeatCount="indefinite" keyTimes="0;.44;.47;.50;.53;.56;.94;.96;.975;.99;1" values="M3 21 Q8 19 10 16 Q16 11 23 15 Q26 20 18 22 Q10 24 3 21 Z;M3 21 Q8 19 10 16 Q16 11 23 15 Q26 20 18 22 Q10 24 3 21 Z;M6 21 Q9 18 12 15 Q17 12 22 15 Q25 20 18 23 Q12 24 6 21 Z;M11 20 Q10 16 14 14 Q19 12 22 16 Q25 21 18 23 Q13 24 11 20 Z;M9 17 Q12 12 18 14 Q23 15 28 21 Q23 24 16 23 Q9 22 9 17 Z;M10 15 Q15 11 22 15 Q26 19 31 21 Q24 24 16 22 Q9 20 10 15 Z;M10 15 Q15 11 22 15 Q26 19 31 21 Q24 24 16 22 Q9 20 10 15 Z;M9 17 Q12 12 18 14 Q23 15 28 21 Q23 24 16 23 Q9 22 9 17 Z;M11 20 Q10 16 14 14 Q19 12 22 16 Q25 21 18 23 Q13 24 11 20 Z;M6 21 Q9 18 12 15 Q17 12 22 15 Q25 20 18 23 Q12 24 6 21 Z;M3 21 Q8 19 10 16 Q16 11 23 15 Q26 20 18 22 Q10 24 3 21 Z"/></path>
+<path fill="none" stroke="#fff9df" stroke-width="4" stroke-linecap="round" d="M19 17 C17 13 26 10 24 7 Q22 3 27 3"><animate attributeName="d" dur="52s" repeatCount="indefinite" keyTimes="0;0.18;0.205;0.226;0.233;0.26;0.4;0.43;0.46;0.49;0.53;0.71;0.735;0.756;0.763;0.79;0.91;0.94;0.96;0.98;1" values="M19 17 C17 13 26 10 24 7 Q22 3 27 3;M19 17 C17 13 26 10 24 7 Q22 3 27 3;M19 17 C20 13 26 15 26 17 Q26 19 28 18;M19 17 C23 15 26 19 26 22 Q26 25 28 25;M19 17 C22 15 25 18 26 20 Q26 22 28 22;M19 17 C17 13 26 10 24 7 Q22 3 27 3;M19 17 C17 13 26 10 24 7 Q22 3 27 3;M18 17 C16 13 23 10 21 7 Q19 3 23 3;M17 17 C15 13 19 10 17 7 Q15 3 17 3;M 16.0 17 C 18.0 13 11.0 10 13.0 7 Q 15.0 3 11.0 3;M 15.0 17 C 17.0 13 8.0 10 10.0 7 Q 12.0 3 7.0 3;M 15.0 17 C 17.0 13 8.0 10 10.0 7 Q 12.0 3 7.0 3;M15 17 C14 13 8 15 8 17 Q8 19 6 18;M15 17 C11 15 8 19 8 22 Q8 25 6 25;M15 17 C12 15 9 18 8 20 Q8 22 6 22;M 15.0 17 C 17.0 13 8.0 10 10.0 7 Q 12.0 3 7.0 3;M 15.0 17 C 17.0 13 8.0 10 10.0 7 Q 12.0 3 7.0 3;M 16.0 17 C 18.0 13 11.0 10 13.0 7 Q 15.0 3 11.0 3;M17 17 C15 13 19 10 17 7 Q15 3 17 3;M18 17 C16 13 23 10 21 7 Q19 3 23 3;M19 17 C17 13 26 10 24 7 Q22 3 27 3"/></path>
+<path fill="#ac8138" d="M27 2 L33 4 L27 5 Z"><animate attributeName="d" dur="52s" repeatCount="indefinite" keyTimes="0;0.18;0.205;0.226;0.233;0.26;0.4;0.43;0.46;0.49;0.53;0.71;0.735;0.756;0.763;0.79;0.91;0.94;0.96;0.98;1" values="M27 2 L33 4 L27 5 Z;M27 2 L33 4 L27 5 Z;M28 17 L33 20 L28 19 Z;M28 24 L31 31 L28 26 Z;M28 21 L32 26 L28 23 Z;M27 2 L33 4 L27 5 Z;M27 2 L33 4 L27 5 Z;M23 2 L27 5 L23 5 Z;M16 3 L17 7 L18 3 Z;M 11.0 2 L 7.0 5 L 11.0 5 Z;M 7.0 2 L 1.0 4 L 7.0 5 Z;M 7.0 2 L 1.0 4 L 7.0 5 Z;M6 17 L1 20 L6 19 Z;M6 24 L3 31 L6 26 Z;M6 21 L2 26 L6 23 Z;M 7.0 2 L 1.0 4 L 7.0 5 Z;M 7.0 2 L 1.0 4 L 7.0 5 Z;M 11.0 2 L 7.0 5 L 11.0 5 Z;M16 3 L17 7 L18 3 Z;M23 2 L27 5 L23 5 Z;M27 2 L33 4 L27 5 Z"/></path>
 </svg></div><svg class="shore-reeds" aria-hidden="true" focusable="false" viewBox="0 0 40 24"><g fill="none" stroke-linecap="round"><path stroke="#899047" stroke-width="1.2" d="M2 24Q7 14 14 10M9 24Q14 10 26 5M18 24Q21 13 36 5M25 24q5-8 13-11"/><path stroke="#d2bd7e" stroke-width="1.6" d="m12 11 6-4m4 0 7-4m4 4 6-4"/></g></svg><div class="imprint"><small>陽明山・七星山與小油坑</small><span class="club-name">8366 Go Hiking!</span><span class="club-description">8366 健行規劃,紀錄</span></div><nav class="hero-links" aria-label="常用功能"><a href="hikingbook.html">歷次健行</a><a href="#photos-2026-12-09">上傳照片</a></nav></header>
 <script>
 (() => {
   const shoreBird = document.querySelector('.shore-walk svg');
+  // Each foot stays planted through a feeding pause. On the swing phase
+  // the ankle folds and the toes lift clear of the mud before extending.
+  const walkingIntervals = [[.04,.18,4,1],[.26,.38,4,1],[.57,.71,4,-1],[.79,.94,4,-1]];
+  shoreBird.querySelectorAll('.wader-leg').forEach((leg, index) => {
+    const hip = 14 + index * 3;
+    const stance = `M${hip} 20 L${hip-1} 25 L${hip} 31 L${hip+3} 31`;
+    const frames = new Map([[0, stance], [1, stance]]);
+    for (const [start, end, strides, direction] of walkingIntervals) {
+      for (let step = 0; step <= strides * 4; step++) {
+        const phase = (step + index * 2) % 4;
+        const ankle = hip + direction * [0, 3, 0, -3][phase];
+        const lift = phase === 0 ? 3 : 0;
+        const foot = `M${hip} 20 L${hip-direction*(1+lift)} ${25-lift} L${ankle} ${31-lift} L${ankle+3*direction} ${31-lift}`;
+        frames.set(start + (end-start)*step/(strides*4), step === 0 || step === strides*4 ? stance : foot);
+      }
+    }
+    const gait = document.createElementNS(shoreBird.namespaceURI, 'animate');
+    gait.setAttribute('attributeName','d');
+    gait.setAttribute('dur','52s');
+    gait.setAttribute('repeatCount','indefinite');
+    const keys = [...frames.keys()].sort((a,b) => a-b);
+    gait.setAttribute('keyTimes', keys.join(';'));
+    gait.setAttribute('values',keys.map(key => frames.get(key)).join(';'));
+    leg.appendChild(gait);
+  });
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   function syncShorePose() {
     if (motion.matches) {
