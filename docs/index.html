@@ -96,7 +96,7 @@
 /* Each flight lane scales with the landscape; the silhouettes keep their proportions. */
 .summit .flight{position:absolute;pointer-events:none}
 .summit .flight svg{display:block;height:auto;overflow:visible}
-.summit .lake-flight{top:77%;left:9%;width:45%;animation:lake-pass 24s linear -2s infinite}
+.summit .lake-flight{top:61%;left:9%;width:45%;animation:lake-pass 24s linear -2s infinite}
 .summit .lake-flight svg{width:clamp(50px,12vw,112px)}
 .summit .lake-return{animation-name:lake-return}
 .summit .lake-return svg{transform:scaleX(-1)}
@@ -105,24 +105,24 @@
 .summit .sky-flight svg{animation:eagle-bank 9s ease-in-out infinite}
 .summit .far-wing,.summit .near-wing{transform-origin:24px 17px;animation:eagle-beat 6s ease-in-out infinite}
 .summit .near-wing{animation-delay:-.08s}
-.summit .shore-walk{bottom:12%;left:39%;width:18%;animation:shore-steps 26s ease-in-out infinite}
-.summit .shore-walk svg{width:clamp(26px,5.4vw,54px);animation:wader-turn 26s linear infinite}
+.summit .shore-walk{bottom:2%;left:39%;width:18%;animation:shore-steps 26s ease-in-out infinite}
+.summit .shore-walk svg{width:clamp(26px,5.4vw,54px)}
 .summit .wader-leg{transform-origin:15px 21px;animation:wader-step 1.8s ease-in-out infinite alternate}
 .summit .trailing-leg{animation-direction:alternate-reverse}
-.summit .wader-neck{transform-origin:20px 17px;animation:wader-look 26s ease-in-out infinite}
-.summit .shore-reeds{position:absolute;pointer-events:none;bottom:11%;left:57%;width:clamp(28px,6vw,60px);height:auto}
+.summit .shore-reeds{position:absolute;pointer-events:none;bottom:1%;left:57%;width:clamp(28px,6vw,60px);height:auto}
 
 .summit .sky-flight svg{width:clamp(34px,8vw,80px)}
 @media (pointer:coarse) and (orientation:landscape) and (max-height:540px) and (max-width:1024px){
-  .summit .lake-flight{top:58%;left:47%;width:9%}
+  .summit .lake-flight{top:26%;left:47%;width:9%}
   .summit .lake-flight svg{width:60px}
   .summit .sky-flight{top:21%}
   .summit .sky-flight svg{width:46px}
-  .summit .shore-walk{left:56%;width:6%;bottom:4%}
+  .summit .shore-walk{left:56%;width:6%;bottom:2%}
   .summit .shore-walk svg{width:28px}
-  .summit .shore-reeds{left:62%;bottom:3%;width:30px}
+  .summit .shore-reeds{left:62%;bottom:1%;width:30px}
 }
 @media (pointer:coarse) and (orientation:landscape) and (max-height:540px) and (max-width:600px){
+  #club8366 .hero-links{flex-direction:row}
   .summit .lake-flight{left:52%;width:12%}
   .summit .shore-walk{left:66%;width:7%}
   .summit .shore-reeds{left:73%}
@@ -164,15 +164,7 @@
   0%,7%,94%,100%{transform:translateX(0)}
   42%,57%{transform:translateX(100%)}
 }
-@keyframes wader-turn{
-  0%,46%,100%{transform:scaleX(1)}
-  54%,95%{transform:scaleX(-1)}
-}
 @keyframes wader-step{from{transform:rotate(-16deg)}to{transform:rotate(18deg)}}
-@keyframes wader-look{
-  0%,39%,55%,90%,100%{transform:rotate(0)}
-  45%,48%,94%{transform:rotate(-25deg)}
-}
 @media(prefers-reduced-motion:reduce){
   .summit .flight,.summit .flight svg,.summit .flight *{animation:none}
   .summit .sky-flight{left:65%;width:auto}
@@ -192,11 +184,25 @@
 <g fill="none" stroke-linecap="round" stroke-width="1.4">
 <path class="wader-leg trailing-leg" stroke="#686248" d="m14 20-3 5 2 6 3 1"/>
 <path class="wader-leg" stroke="#393f32" d="m16 20 2 5-2 7 4-.4"/></g>
-<path fill="#f3efd9" stroke="#737966" stroke-width=".7" d="M3 21q3-1 6-5 6-5 13-2l1 4q-4 5-13 4Z"/>
-<g class="wader-neck"><path fill="#fff9df" stroke="#747a64" stroke-width=".6" d="M17 17q0-4 4-7 3-2 1-4-1-4 3-5 4-1 5 2l-3 2q-2 0-1 2 2 4-2 7l-3 5Z"/><path fill="#b99142" d="m29 2 5 2-6 .2Z"/></g>
+<path fill="#f3efd9" stroke="#737966" stroke-width=".7" d="M3 21 Q8 19 10 16 Q16 11 23 15 Q26 20 18 22 Q10 24 3 21 Z"><animate attributeName="d" dur="26s" repeatCount="indefinite" keyTimes="0;.44;.47;.50;.53;.56;.94;.96;.975;.99;1" values="M3 21 Q8 19 10 16 Q16 11 23 15 Q26 20 18 22 Q10 24 3 21 Z;M3 21 Q8 19 10 16 Q16 11 23 15 Q26 20 18 22 Q10 24 3 21 Z;M6 21 Q9 18 12 15 Q17 12 22 15 Q25 20 18 23 Q12 24 6 21 Z;M11 20 Q10 16 14 14 Q19 12 22 16 Q25 21 18 23 Q13 24 11 20 Z;M9 17 Q12 12 18 14 Q23 15 28 21 Q23 24 16 23 Q9 22 9 17 Z;M10 15 Q15 11 22 15 Q26 19 31 21 Q24 24 16 22 Q9 20 10 15 Z;M10 15 Q15 11 22 15 Q26 19 31 21 Q24 24 16 22 Q9 20 10 15 Z;M9 17 Q12 12 18 14 Q23 15 28 21 Q23 24 16 23 Q9 22 9 17 Z;M11 20 Q10 16 14 14 Q19 12 22 16 Q25 21 18 23 Q13 24 11 20 Z;M6 21 Q9 18 12 15 Q17 12 22 15 Q25 20 18 23 Q12 24 6 21 Z;M3 21 Q8 19 10 16 Q16 11 23 15 Q26 20 18 22 Q10 24 3 21 Z"/></path>
+<path fill="none" stroke="#fff9df" stroke-width="4" stroke-linecap="round" d="M19 17 C17 13 26 10 24 7 Q22 3 27 3"><animate attributeName="d" dur="26s" repeatCount="indefinite" keyTimes="0;.40;.43;.46;.49;.53;.91;.94;.96;.98;1" values="M19 17 C17 13 26 10 24 7 Q22 3 27 3;M19 17 C17 13 26 10 24 7 Q22 3 27 3;M18 17 C16 13 23 10 21 7 Q19 3 23 3;M17 17 C15 13 19 10 17 7 Q15 3 17 3;M 16.0 17 C 18.0 13 11.0 10 13.0 7 Q 15.0 3 11.0 3;M 15.0 17 C 17.0 13 8.0 10 10.0 7 Q 12.0 3 7.0 3;M 15.0 17 C 17.0 13 8.0 10 10.0 7 Q 12.0 3 7.0 3;M 16.0 17 C 18.0 13 11.0 10 13.0 7 Q 15.0 3 11.0 3;M17 17 C15 13 19 10 17 7 Q15 3 17 3;M18 17 C16 13 23 10 21 7 Q19 3 23 3;M19 17 C17 13 26 10 24 7 Q22 3 27 3"/></path>
+<path fill="#ac8138" d="M27 2 L33 4 L27 5 Z"><animate attributeName="d" dur="26s" repeatCount="indefinite" keyTimes="0;.40;.43;.46;.49;.53;.91;.94;.96;.98;1" values="M27 2 L33 4 L27 5 Z;M27 2 L33 4 L27 5 Z;M23 2 L27 5 L23 5 Z;M16 3 L17 7 L18 3 Z;M 11.0 2 L 7.0 5 L 11.0 5 Z;M 7.0 2 L 1.0 4 L 7.0 5 Z;M 7.0 2 L 1.0 4 L 7.0 5 Z;M 11.0 2 L 7.0 5 L 11.0 5 Z;M16 3 L17 7 L18 3 Z;M23 2 L27 5 L23 5 Z;M27 2 L33 4 L27 5 Z"/></path>
 </svg></div><svg class="shore-reeds" aria-hidden="true" focusable="false" viewBox="0 0 40 24"><g fill="none" stroke-linecap="round"><path stroke="#899047" stroke-width="1.2" d="M2 24Q7 14 14 10M9 24Q14 10 26 5M18 24Q21 13 36 5M25 24q5-8 13-11"/><path stroke="#d2bd7e" stroke-width="1.6" d="m12 11 6-4m4 0 7-4m4 4 6-4"/></g></svg><div class="imprint"><small>陽明山・七星山與小油坑</small><span class="club-name">8366 Go Hiking!</span><span class="club-description">8366 健行規劃,紀錄</span></div><nav class="hero-links" aria-label="常用功能"><a href="hikingbook.html">歷次健行</a><a href="#photos-2026-12-09">上傳照片</a></nav></header>
 <script>
 (() => {
+  const shoreBird = document.querySelector('.shore-walk svg');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  function syncShorePose() {
+    if (motion.matches) {
+      shoreBird.pauseAnimations();
+      shoreBird.setCurrentTime(0);
+    } else {
+      shoreBird.setCurrentTime(0);
+      shoreBird.unpauseAnimations();
+    }
+  }
+  syncShorePose();
+  motion.addEventListener('change', syncShorePose);
   if (!window.ResizeObserver || !CSS.supports('offset-path', 'path("M0 0 L1 1")')) return;
   const header = document.querySelector('.summit');
   const eagle = header.querySelector('.sky-flight');
