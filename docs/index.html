@@ -66,8 +66,16 @@
 #club8366 .hero-links a:focus-visible{outline:2px solid white;outline-offset:2px}
 #club8366 .actions #line-share{margin:0;justify-content:center;border-radius:7px}
 @media(max-width:600px){#club8366 .hero-links{flex-direction:column;top:6px;right:8px;gap:3px}#club8366 .hero-links a{font-size:14px;padding:0 9px}}
+/* The artwork belongs to this outing; reserve its own column. */
+.outing-summary{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:8px}
+.outing-summary>:not(.outing-art){grid-column:1}
+#club8366 .outing-art{grid-column:2;grid-row:1/4;justify-self:end;width:clamp(76px,20vw,180px);height:auto;margin:0;border-radius:0}
+@media(max-width:400px){
+  #club8366 .outing-art{grid-row:1;width:74px}
+  .outing-summary h1,.outing-summary .meet{grid-column:1/-1}
+}
 </style><header class="summit"><img class="landscape" src="plans/qixing-lake.jpg" alt="七星山版畫，山腰的小油坑冒著白色蒸氣，前景是小湖與金色芒草"><div class="imprint"><small>陽明山・七星山與小油坑</small><span class="club-name">8366 Go Hiking!</span><span class="club-description">8366 健行規劃,紀錄</span></div><nav class="hero-links" aria-label="常用功能"><a href="hikingbook.html">歷次健行</a><a href="#photos-2026-12-09">上傳照片</a></nav></header>
-<section class="outing"><p class="date">下次健行　｜　<time datetime="2026-12-09">12/9（三）</time></p><h1>淡江大橋・八里水岸</h1><p class="meet"><strong>09:00</strong> 紅樹林站 2 號出口集合</p><nav class="actions"><a href="#choices">比較 A／B 路線 ↓</a><a id="line-share" href="https://social-plugins.line.me/lineit/share?url=https%3A%2F%2Fmtt001.github.io%2F8366-hiking%2F">分享到 LINE</a></nav></section>
+<section class="outing"><div class="outing-summary"><img class="outing-art" src="plans/1209-icon.svg" width="180" height="108" alt="小渡輪駛過淡江大橋的單塔斜張橋"><p class="date">下次健行　｜　<time datetime="2026-12-09">12/9（三）</time></p><h1>淡江大橋・八里水岸</h1><p class="meet"><strong>09:00</strong> 紅樹林站 2 號出口集合</p></div><nav class="actions"><a href="#choices">比較 A／B 路線 ↓</a><a id="line-share" href="https://social-plugins.line.me/lineit/share?url=https%3A%2F%2Fmtt001.github.io%2F8366-hiking%2F">分享到 LINE</a></nav></section>
 <a class="photo-preview" href="#photos-2026-12-02"><span class="caption"><strong>12/2 三貂嶺健行</strong><span>看活動照片 ↓</span></span><span class="strip" aria-hidden="true"><img src="photos/2026-12-02/01-thumb.jpg" loading="lazy" alt=""><img src="photos/2026-12-02/02-thumb.jpg" loading="lazy" alt=""><img src="photos/2026-12-02/03-thumb.jpg" loading="lazy" alt=""></span></a>
 <h2 id="choices">當天有兩種走法</h2>
 <div class="routes"><article><h3>A　全程步行</h3><p>紅樹林 → 淡水河岸 → 淡江大橋 → 八里 → 渡輪回淡水</p><strong>規劃步行約 11.2 公里</strong><a class="poster" href="plans/1209-walk.jpg" aria-label="開啟淡江大橋・八里水岸完整規劃圖"><img decoding="async" src="plans/1209-walk-thumb.jpg" alt="淡江大橋・八里水岸路線圖、分段行程及休息點"><span>查看完整規劃圖 ↗</span></a></article><article><h3>B　輕軌版</h3><p>紅樹林 → 搭淡海輕軌至淡水漁人碼頭 → 步行過淡江大橋 → 八里 → 渡輪回淡水</p><strong>規劃步行約 6 公里</strong><a class="poster" href="plans/1209-rail.jpg" aria-label="開啟輕軌上橋・步行八里完整規劃圖"><img decoding="async" src="plans/1209-rail-thumb.jpg" alt="輕軌上橋・步行八里路線圖、分段行程及休息點"><span>查看完整規劃圖 ↗</span></a></article></div>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 108">
+  <title>渡輪駛過淡江大橋</title>
+  <!-- Pale sky and the broken shoreline of the estuary -->
+  <path fill="#e3ede4" d="M10 64Q26 44 48 43Q55 22 84 19Q105 4 131 19Q154 26 161 48L171 66Z"/>
+  <circle cx="135" cy="28" r="8" fill="#e8c78d"/>
+  <path d="m6 66 21-7 14 2 17-5 15 4 22-4 19 4 18-5 27 5 14 6Z" fill="#86aaa1"/>
+  <path d="M9 68q31-4 71 0t92-2l-7 13-27 6-23 9-37 6-38-8-22-9Z" fill="#aecfc7"/>
+  <!-- Single tapered pylon with a short back span and a long cable fan -->
+  <g fill="none" stroke="#426d60" stroke-width="1.35" stroke-linecap="round">
+    <path d="m56 12-44 48m44-40-32 39m31-30L36 59m19-20L46 59"/>
+    <path d="m57 12 110 45M57 19l87 39M57 26l66 32M57 33l45 25M56 40l28 19"/>
+  </g>
+  <path d="m54 10 4-4 2 52 5 12-8 1-3-12-4 12-6 1 8-20Z" fill="#254e42"/>
+  <path d="m55 16 2-4-1 42-3 10Z" fill="#dbdfbc"/>
+  <path d="m6 59 166-5 1 4L7 64Z" fill="#245041"/>
+  <path d="m8 59 162-5" fill="none" stroke="#f2e9ce" stroke-width="1.6"/>
+  <!-- White passenger ferry, cabin glazing and trailing wake -->
+  <g fill="none" stroke="#f8f4df" stroke-linecap="round">
+    <path d="m19 83 40 1-17 2 32 1M31 91l39-1m-14 6 25-3" stroke-width="2"/>
+  </g>
+  <path d="m69 77 12 1 6-12 33-1 13 9 13-1-5 9-13 7-48 1Z" fill="#224a40"/>
+  <path d="m84 77 6-9 28-1 12 8Z" fill="#fcf4d9"/>
+  <path d="m88 65 32-1 4 3-39 2Z" fill="#466b5b"/>
+  <path d="m91 70 6-.2-1 5-7 .4Zm9-.4 6-.3v5l-7 .4Zm9-.4 8-.3 7 5-15 .4Z" fill="#365d55"/>
+  <path d="m72 79 60-2 11-2-5 5-57 6Z" fill="#fff7df"/>
+  <path d="m81 86 56-5-7 4-44 4Z" fill="#be955e"/>
+  <g fill="none" stroke="#648f87" stroke-width="1.4" stroke-linecap="round">
+    <path d="m16 72 19-1m28 4 10-1m62 17 16-2m-68 9 22-2m11-2 13-1"/>
+  </g>
+</svg>
