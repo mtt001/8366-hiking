@@ -97,7 +97,7 @@
 .summit .flight svg{display:block;height:auto;overflow:visible}
 .summit .lake-flight{top:56%;left:9%;width:45%;animation:lake-pass 24s linear -2s infinite}
 .summit .lake-flight svg{width:clamp(50px,12vw,112px)}
-.summit .lake-return{top:51%;animation-name:lake-return}
+.summit .lake-return{top:max(51%,80px);animation-name:lake-return}
 .summit .lake-return svg{transform:scaleX(-1)}
 .summit .egret-wing{transform-origin:20px 15px;animation:egret-beat 1.6s ease-in-out infinite alternate}
 .summit .sky-flight{top:15%;left:0;width:100%;z-index:2;animation:eagle-cross 23s linear -5s infinite}
@@ -123,7 +123,7 @@
 }
 @media (pointer:coarse) and (orientation:landscape) and (max-height:540px) and (max-width:600px){
   #club8366 .hero-links{flex-direction:row}
-  .summit .lake-flight{left:52%;width:12%}
+  .summit .lake-flight{left:52%;width:8%}
   .summit .shore-walk{left:66%;width:7%}
   .summit .shore-reeds{left:73%}
 }
