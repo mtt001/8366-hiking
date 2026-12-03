@@ -28,8 +28,6 @@
   #club8366 .meet strong{font-size:24px;line-height:1.2}
   #club8366 .actions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,135px),1fr))}
   #club8366 .actions a{justify-content:center;text-align:center;font-size:15px;padding:6px;min-height:46px}
-  #club8366 .quick{gap:8px;margin:10px 0}
-  #club8366 .quick a{margin:0}
   #club8366 #choices{margin:16px 0 10px}
   #club8366 .routes{grid-template-columns:minmax(0,1fr)}
   #club8366 .routes article{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:4px 12px;padding:14px}
@@ -42,7 +40,6 @@
   #club8366 .outing p{margin:0}
   #club8366 .outing h1{margin:3px 0}
   #club8366 .actions{margin-top:6px}
-  #club8366 .quick{margin:4px 0;gap:4px}
   #club8366 .photo-preview{display:block;padding-bottom:4px;text-decoration:none}
   .photo-preview .caption{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
   .photo-preview .caption span{font-size:14px}
@@ -56,8 +53,17 @@
 @media (pointer:coarse) and (orientation:landscape) and (max-height:540px) and (max-width:1024px){#club8366 .summit img.landscape{height:90px;object-fit:cover}}
 .outing .date time{display:inline-block;font-size:clamp(26px,6.4vw,34px);line-height:1.15;font-weight:750;color:#18392e;white-space:nowrap}
 #club8366 .hero-links{position:absolute;top:clamp(10px,3vw,38px);right:clamp(10px,3vw,38px);display:flex;gap:6px;margin:0}
-#club8366 .hero-links a{display:grid;place-items:center;min-height:44px;padding:0 12px;border-radius:8px;background:#fffef6;color:#193e32;font-size:15px;letter-spacing:0;text-decoration:none}
-#club8366 .hero-links a:last-child{background:#184536;color:white;border:1px solid #b9ccba}
+#club8366 .hero-links a{
+  display:grid;place-items:center;min-height:44px;padding:0 12px;border-radius:8px;
+  color:#fff;background:rgba(9,39,33,.78);border:1px solid rgba(235,248,235,.52);
+  font-size:15px;letter-spacing:0;text-decoration:none;text-shadow:0 1px 2px #182d29;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 7px rgba(8,36,29,.28);
+}
+@supports ((-webkit-backdrop-filter:blur(6px)) or (backdrop-filter:blur(6px))){
+  #club8366 .hero-links a{background:rgba(9,39,33,.64);-webkit-backdrop-filter:blur(6px) saturate(1.2);backdrop-filter:blur(6px) saturate(1.2)}
+}
+#club8366 .hero-links a:active{transform:translateY(1px);box-shadow:inset 0 1px 2px rgba(0,0,0,.25),0 1px 2px rgba(8,36,29,.2)}
+#club8366 .hero-links a:focus-visible{outline:2px solid white;outline-offset:2px}
 #club8366 .actions #line-share{margin:0;justify-content:center;border-radius:7px}
 @media(max-width:600px){#club8366 .hero-links{flex-direction:column;top:6px;right:8px;gap:3px}#club8366 .hero-links a{font-size:14px;padding:0 9px}}
 </style><header class="summit"><img class="landscape" src="plans/qixing-lake.jpg" alt="七星山版畫，山腰的小油坑冒著白色蒸氣，前景是小湖與金色芒草"><div class="imprint"><small>陽明山・七星山與小油坑</small><span class="club-name">8366 Go Hiking!</span><span class="club-description">8366 健行規劃,紀錄</span></div><nav class="hero-links" aria-label="常用功能"><a href="hikingbook.html">歷次健行</a><a href="#photos-2026-12-09">上傳照片</a></nav></header>
