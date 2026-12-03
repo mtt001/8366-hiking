@@ -18,7 +18,7 @@ body{margin:0;background:var(--paper);font-family:"PingFang TC","Microsoft Jheng
 #club8366 .falls-gallery{grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr))}
 #club8366 select,#club8366 input[type=file]{font:inherit;min-height:44px;max-width:100%}
 #club8366 a{color:#215743;text-underline-offset:3px}#club8366 a:focus-visible,#club8366 button:focus-visible{outline:3px solid #b16716;outline-offset:3px}
-@media(max-width:660px){#club8366 .cover{grid-template-columns:1fr}#club8366 .cover a.map{min-height:0;height:145px}#club8366 .cover a.map img{object-position:50% 50%}#club8366 .routes{grid-template-columns:1fr}#club8366 header{height:54px}#club8366 .falls-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width: 660px), (pointer: coarse) and (orientation: landscape) and (max-height: 540px) and (max-width: 1024px){#club8366 .cover{grid-template-columns:1fr}#club8366 .cover a.map{min-height:0;height:145px}#club8366 .cover a.map img{object-position:50% 50%}#club8366 .routes{grid-template-columns:1fr}#club8366 header{height:54px}#club8366 .falls-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}}
 body:has(.wordmark){max-width:1060px;padding:clamp(20px,4vw,54px);color:#203d33}
 .wordmark{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.12em;padding:12px 0;border-bottom:1px solid #bec9b9}.wordmark b{font:italic bold 28px Georgia;padding:2px 9px;background:#203d33;color:#faf8ef;border-radius:4px}.archive-back{float:right;min-height:44px;padding-top:13px}
 body:has(.wordmark) input,body:has(.wordmark) select{border:1px solid #9daea1;border-radius:7px;background:#fffef9;color:#203d33}
@@ -37,7 +37,7 @@ body:has(.wordmark) details{padding:3px 10px}body:has(.wordmark) details[open]{b
 #club8366 #transfer{display:block;width:min(100%,430px);margin:12px 0;accent-color:#246448}
 #club8366 #save-photo{background:#204c3d;color:white}#club8366 #save-photo:disabled{background:#dce3da;color:#425749;border-color:#afbbaf}
 #club8366 #album-note{min-height:1.65em;font-size:.95rem}#club8366 #upload-note:empty,#club8366 #selection:empty{display:none}
-@media(max-width:660px){#club8366 #route-view{width:96vw;max-height:94dvh}.viewer-tools{padding:8px 12px}}
+@media (max-width: 660px), (pointer: coarse) and (orientation: landscape) and (max-height: 540px) and (max-width: 1024px){#club8366 #route-view{width:96vw;max-height:94dvh}.viewer-tools{padding:8px 12px}}
 #club8366 #transfer[hidden]{display:none}
 
 #club8366 header:has(.club-name) {
