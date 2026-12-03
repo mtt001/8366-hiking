@@ -99,13 +99,23 @@
 .summit .lake-flight{top:77%;left:9%;width:45%;animation:lake-pass 19s ease-in-out infinite}
 .summit .lake-flight svg{width:clamp(25px,6vw,56px)}
 .summit .egret-wing{transform-origin:20px 15px;animation:egret-beat 1.6s ease-in-out infinite alternate}
-.summit .sky-flight{top:10%;left:63%;width:8%;animation:eagle-circle 11s linear infinite}
+.summit .sky-flight{top:15%;left:0;width:100%;z-index:2;animation:eagle-cross 23s linear -5s infinite}
+.summit .sky-flight svg{animation:eagle-bank 9s ease-in-out infinite}
+.summit .far-wing,.summit .near-wing{transform-origin:24px 17px;animation:eagle-beat 6s ease-in-out infinite}
+.summit .near-wing{animation-delay:-.08s}
+.summit .shore-walk{bottom:12%;left:31%;width:13%;animation:shore-steps 30s linear infinite}
+.summit .shore-walk svg{width:clamp(13px,2.7vw,27px)}
+.summit .wader-leg{transform-origin:15px 21px;animation:wader-step 1.8s ease-in-out infinite alternate}
+.summit .trailing-leg{animation-direction:alternate-reverse}
+.summit .wader-neck{transform-origin:20px 17px;animation:wader-nod 7s ease-in-out infinite}
 .summit .sky-flight svg{width:clamp(17px,4vw,40px)}
 @media (pointer:coarse) and (orientation:landscape) and (max-height:540px) and (max-width:1024px){
   .summit .lake-flight{top:68%;left:52%;width:12%}
   .summit .lake-flight svg{width:30px}
-  .summit .sky-flight{top:21%;left:53%;width:8%}
+  .summit .sky-flight{top:21%}
   .summit .sky-flight svg{width:23px}
+  .summit .shore-walk{left:66%;width:7%;bottom:4%}
+  .summit .shore-walk svg{width:14px}
 }
 @keyframes lake-pass{
   0%{transform:translate(0,0);opacity:0}
@@ -115,22 +125,48 @@
   100%{transform:translate(100%,1px);opacity:0}
 }
 @keyframes egret-beat{to{transform:scaleY(-.48)}}
-@keyframes eagle-circle{
-  0%,100%{transform:translate(0,0) rotate(-9deg)}
-  25%{transform:translate(46%,-5px) rotate(4deg) scale(.83)}
-  50%{transform:translate(88%,0) rotate(18deg) scale(.9)}
-  75%{transform:translate(43%,6px) rotate(4deg)}
+@keyframes eagle-cross{
+  0%{transform:translate(-8%,4px)}
+  27%{transform:translate(24%,-5px)}
+  62%{transform:translate(61%,7px)}
+  100%{transform:translate(102%,-3px)}
 }
+@keyframes eagle-bank{
+  0%,100%{transform:rotate(-5deg)}
+  45%{transform:rotate(9deg) scaleY(.78)}
+}
+@keyframes eagle-beat{
+  0%,60%,85%,100%{transform:scaleY(1)}
+  68%,92%{transform:scaleY(.32)}
+}
+@keyframes shore-steps{
+  0%,100%{transform:translateX(0);opacity:0}
+  8%{opacity:1}
+  82%{transform:translateX(95%);opacity:1}
+  95%,99%{transform:translateX(100%);opacity:0}
+}
+@keyframes wader-step{from{transform:rotate(-16deg)}to{transform:rotate(18deg)}}
+@keyframes wader-nod{0%,65%,100%{transform:rotate(0)}80%{transform:rotate(14deg)}}
 @media(prefers-reduced-motion:reduce){
-  .summit .flight,.summit .egret-wing{animation:none}
+  .summit .flight,.summit .flight *{animation:none}
+  .summit .sky-flight{left:65%;width:auto}
 }
 </style><header class="summit"><img class="landscape" src="plans/qixing-lake.jpg" alt="七星山版畫，山腰的小油坑冒著白色蒸氣，前景是小湖與金色芒草"><div class="flight lake-flight" aria-hidden="true"><svg viewBox="0 0 48 25" focusable="false">
 <path d="m15 17-13 3 1 1 16-2" fill="#454b33"/>
 <path d="M7 16q8-1 13-4 4-2 9 1 3 2 4-1l-1-4q0-3 5-3l4 2-5 2 1 4q0 5-6 5l-8-1q-7 4-16-1Z" fill="#f9f6dc" stroke="#516757" stroke-width=".7"/>
 <path d="m39 6 8 2-8 .5Z" fill="#b38745"/>
 <path class="egret-wing" d="M23 16Q17 4 6 1l4 6-5-2 5 6-4-1q8 8 17 6Z" fill="#fff9e6" stroke="#6a796c" stroke-width=".7"/>
-</svg></div><div class="flight sky-flight" aria-hidden="true"><svg viewBox="0 0 40 18" focusable="false">
-<path d="m1 2 6 1-4-3 9 4 6 5 2-3 2 1 1 2 6-5 9-3-3 3 5-1-3 3-8 3-6 4-2 1 2 3-6-1 1-3-7-5-8-3Z" fill="#323d36"/>
+</svg></div><div class="flight sky-flight" aria-hidden="true"><svg viewBox="0 0 52 33" focusable="false">
+<path class="far-wing" fill="#505144" d="M25 19Q20 15 15 6L6 1l2 4-5-2 3 4-5-1 6 5q6 5 10 10Z"/>
+<path fill="#313b34" d="m4 23 12-5q7-4 16-3l6-3q4-1 5 2l4 2-5 1q-4 4-12 5l-10-1-13 6Z"/>
+<path class="near-wing" fill="#273731" d="M22 17q9 0 13 4l8 3 8-1-5 3 5-1-6 3 4 0-8 3-12-4-11-8Z"/>
+<path fill="#bda16b" d="m42 14 5 2-4 2 1-2-3-1Z"/>
+</svg></div><div class="flight shore-walk" aria-hidden="true"><svg viewBox="0 0 34 34" focusable="false">
+<g fill="none" stroke-linecap="round" stroke-width="1.4">
+<path class="wader-leg trailing-leg" stroke="#686248" d="m14 20-3 5 2 6 3 1"/>
+<path class="wader-leg" stroke="#393f32" d="m16 20 2 5-2 7 4-.4"/></g>
+<path fill="#f3efd9" stroke="#737966" stroke-width=".7" d="M3 21q3-1 6-5 6-5 13-2l1 4q-4 5-13 4Z"/>
+<g class="wader-neck"><path fill="#fff9df" stroke="#747a64" stroke-width=".6" d="M17 17q0-4 4-7 3-2 1-4-1-4 3-5 4-1 5 2l-3 2q-2 0-1 2 2 4-2 7l-3 5Z"/><path fill="#b99142" d="m29 2 5 2-6 .2Z"/></g>
 </svg></div><div class="imprint"><small>陽明山・七星山與小油坑</small><span class="club-name">8366 Go Hiking!</span><span class="club-description">8366 健行規劃,紀錄</span></div><nav class="hero-links" aria-label="常用功能"><a href="hikingbook.html">歷次健行</a><a href="#photos-2026-12-09">上傳照片</a></nav></header>
 <section class="outing"><div class="outing-summary"><picture class="outing-art"><source media="(prefers-reduced-motion: reduce)" srcset="plans/1209-icon.svg#still"><img src="plans/1209-icon.svg" width="180" height="164" alt="渡輪滑過淡江大橋下的河面，白鷺鷥飛越橋畔"></picture><p class="date">下次健行　｜　<time datetime="2026-12-09">12/9（三）</time></p><h1>淡江大橋・八里水岸</h1><p class="meet"><strong>09:00</strong> 紅樹林站 2 號出口集合</p></div><nav class="actions"><a href="#choices">比較 A／B 路線 ↓</a><a id="line-share" href="https://social-plugins.line.me/lineit/share?url=https%3A%2F%2Fmtt001.github.io%2F8366-hiking%2F">分享到 LINE</a></nav></section>
 <a class="photo-preview" href="#photos-2026-12-02"><span class="caption"><strong>12/2 三貂嶺健行</strong><span>看活動照片 ↓</span></span><span class="strip" aria-hidden="true"><img src="photos/2026-12-02/01-thumb.jpg" loading="lazy" alt=""><img src="photos/2026-12-02/02-thumb.jpg" loading="lazy" alt=""><img src="photos/2026-12-02/03-thumb.jpg" loading="lazy" alt=""></span></a>
