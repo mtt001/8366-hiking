@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" id="still" viewBox="0 -18 180 164">
-  <title>草嶺古道埡口的「雄鎮蠻煙」碑、涼亭、遠方的龜山島、三隻盤旋的老鷹、隨風擺動的芒草，以及草原上帶著小牛的水牛</title>
+  <title>草嶺古道埡口的「雄鎮蠻煙」碑與虎字碑、涼亭、遠方的龜山島、三隻盤旋的老鷹、隨風擺動的芒草，以及草原上帶著小牛的水牛</title>
   <style>
     .sway { animation: sway 3.4s ease-in-out infinite alternate; }
     .sway.b { animation-duration: 2.7s; animation-delay: -1.2s; }
@@ -92,6 +92,11 @@
     </g></g>
     <!-- Near slope, the carved boulder and its footing stones -->
     <path d="M0 104Q48 88 98 99Q140 90 180 100v46H0Z" fill="#5f9566"/>
+    <!-- The smaller Tiger stele stands to the left, set back from the boulder -->
+    <path d="M40 126q-3-15 2-24q5-9 13-8q9 1 11 11q2 11 0 21Z" fill="#b4b09d"/>
+    <path d="M40 126q-3-15 2-24q3-5 7-7q-4 8-3 17q0 8 2 14Z" fill="#95927f"/>
+    <path d="M52 95q6-1 10 4q-5-2-10-4Z" fill="#cfcbb8"/>
+    <text x="55.500" y="117.500" text-anchor="middle" font-family="'Kaiti TC','BiauKai','DFKai-SB','Songti TC',serif" font-weight="700" font-size="14" fill="#7a2d22">虎</text>
     <path d="M70 126q-5-22 8-36q13-15 36-14q24 0 34 16q8 16 3 34Z" fill="#bdb9a7"/>
     <path d="M70 126q-5-22 8-36q6-7 14-10q-9 12-8 26q1 12 6 20Z" fill="#9c9987"/>
     <path d="M100 77q18-3 34 5q-14-2-25 0q-6 1-9-5Z" fill="#d6d2c0"/>
@@ -101,9 +106,9 @@
     <path d="M62 128q5-6 12-3q5-4 10 1q5 2 4 6H60Z" fill="#a8a593"/>
     <path d="M140 127q5-5 11-2q6 0 6 6h-20Z" fill="#a8a593"/>
     <!-- Silvergrass in the foreground -->
-    <g transform="translate(22 142)"><g class="sway"><use href="#stem"/><use href="#stem" transform="translate(7 2) rotate(11) scale(.85)"/></g></g>
-    <g transform="translate(40 146) scale(1.15)"><g class="sway b"><use href="#stem"/><use href="#stem" transform="translate(-6 0) rotate(-12) scale(.8)"/></g></g>
-    <g transform="translate(58 144) scale(.8)"><g class="sway c"><use href="#stem"/></g></g>
+    <g transform="translate(16 140) scale(.9)"><g class="sway"><use href="#stem"/><use href="#stem" transform="translate(7 2) rotate(11) scale(.85)"/></g></g>
+    <g transform="translate(31 147) scale(1.05)"><g class="sway b"><use href="#stem"/><use href="#stem" transform="translate(-6 0) rotate(-12) scale(.8)"/></g></g>
+    <g transform="translate(70 148) scale(.7)"><g class="sway c"><use href="#stem"/></g></g>
     <g transform="translate(150 144) scale(1.1)"><g class="sway c"><use href="#stem"/><use href="#stem" transform="translate(8 0) rotate(13) scale(.82)"/></g></g>
     <g transform="translate(162 148) scale(.9)"><g class="sway"><use href="#stem" transform="rotate(-8)"/></g></g>
     <g transform="translate(166 132) scale(.75)"><g class="sway b"><use href="#stem" transform="rotate(-10)"/></g></g>
