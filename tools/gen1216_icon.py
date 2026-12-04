@@ -4,7 +4,9 @@
 Herd keyframes are computed so legs move only while the buffalo walk, and heads
 nod while walking and drop to the grass during the two grazing stops.
 """
+import re
 import sys
+from pathlib import Path
 
 T = 50.0  # seconds for one herd crossing
 # Herd x offsets (local units) at keyframe percents: walk, stop, walk, stop, walk.
@@ -131,7 +133,20 @@ TIGER_FILLS = [
 ]
 
 
+TRACED = Path(__file__).with_name('tiger_glyph_traced.svg')
+
+
 def tiger_glyph():
+    """Use the 虎 traced from the owner's photo (potrace) when it is there; else the hand-drawn one."""
+    if TRACED.exists():
+        paths = re.findall(r'<path d="([^"]+)"', TRACED.read_text(encoding='utf-8'))
+        d = ' '.join(' '.join(p.split()) for p in paths)
+        # Trace box is 228 x 450 photo pixels (potrace units x10, y flipped); fit it to the 20 x 44 glyph box.
+        sx, sy = 20 / 228, 44 / 450
+        out = []
+        for color, dx in (('#cfcbba', .45), ('#3a352c', 0)):
+            out.append(f'        <path transform="translate({dx} {450 * sy + dx:.3f}) scale({.1 * sx:.5f} {-.1 * sy:.5f})" d="{d}" fill="{color}"/>')
+        return '\n'.join(out)
     out = []
     for color, dx in (('#cfcbba', .45), ('#3a352c', 0)):
         g = f'translate({dx} {dx})' if dx else ''
