@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="still" viewBox="0 -18 180 164">
+  <title>草嶺古道埡口的「雄鎮蠻煙」碑、涼亭、隨風擺動的芒草，以及草原上帶著小牛的水牛</title>
+  <style>
+    .sway { animation: sway 3.4s ease-in-out infinite alternate; }
+    .sway.b { animation-duration: 2.7s; animation-delay: -1.2s; }
+    .sway.c { animation-duration: 4.1s; animation-delay: -2.3s; }
+    .herd { animation: graze 46s linear -9s infinite; }
+    .step { animation: step 1.1s ease-in-out infinite alternate; }
+    .step.back { animation-direction: alternate-reverse; }
+    .tail { animation: swish 1.9s ease-in-out infinite alternate; }
+    .cloud { animation: drift 38s linear -14s infinite; }
+    @keyframes sway { from { transform: rotate(-5deg); } to { transform: rotate(7deg); } }
+    @keyframes graze { from { transform: translateX(-96px); } to { transform: translateX(124px); } }
+    @keyframes step { from { transform: rotate(-11deg); } to { transform: rotate(11deg); } }
+    @keyframes swish { from { transform: rotate(-9deg); } to { transform: rotate(14deg); } }
+    @keyframes drift { from { transform: translateX(-70px); } to { transform: translateX(150px); } }
+    :root:target .sway,:root:target .herd,:root:target .step,:root:target .tail,:root:target .cloud { animation: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .sway,.herd,.step,.tail,.cloud { animation: none; }
+    }
+  </style>
+  <defs>
+    <clipPath id="frame"><path d="M10 68Q0 30 20 8Q40-14 80-15Q126-18 152 6Q174 26 172 68Q172 108 152 126Q122 146 80 144Q36 142 18 118Q8 98 10 68Z"/></clipPath>
+    <!-- One silvergrass stem: stalk, two blades and a pale plume. The base sits at 0,0. -->
+    <g id="stem">
+      <path d="M0 0Q-2-18 3-34" fill="none" stroke="#557a45" stroke-width="1.3" stroke-linecap="round"/>
+      <path d="M0 0q-9-8-12-20q7 8 12 20Zm0-2q8-7 13-18q-9 7-13 18Z" fill="#5d8a55"/>
+      <path d="M3-34q-1-12 11-20q0 6-4 11q5-3 9-2q-7 3-10 8q-3 4-6 3Z" fill="#f6ecd2" stroke="#d6c59c" stroke-width=".35" stroke-linejoin="round"/>
+    </g>
+    <!-- Water buffalo facing right; hooves rest on y=0. -->
+    <g id="buffalo">
+      <path class="tail" style="transform-origin:-11px -11px" d="M-11-11q-4 3-3 9" fill="none" stroke="#3b3a36" stroke-width="1.1" stroke-linecap="round"/>
+      <g fill="#3b3a36">
+        <path class="step" style="transform-origin:-7px -7px" d="M-8.4-7h2.8L-6 0h-2Z"/>
+        <path class="step back" style="transform-origin:6px -7px" d="M4.6-7h2.8L7 0H5Z"/>
+      </g>
+      <g fill="#4a4944">
+        <path class="step back" style="transform-origin:-4px -7px" d="M-5.4-7h2.8L-3 0h-2Z"/>
+        <path class="step" style="transform-origin:9px -7px" d="M7.6-7h2.8L10 0H8Z"/>
+        <path d="M-12-9q0-6 8-6.5q8-1 14 .5q4 1 4 6q-1 4-6 4.5q-9 1-15-.5q-5-1-5-4Z"/>
+        <path d="M11-14q3-4 7-2q4 2 3 6q-1 3-5 3q-4-1-6-4Z"/>
+      </g>
+      <path d="M14-15.5q-4-.6-5.4-4.6M17.6-15.6q3.6-.4 4.6-4.4" fill="none" stroke="#d8d2bd" stroke-width="1" stroke-linecap="round"/>
+      <circle cx="18.2" cy="-12.4" r=".7" fill="#f6ecd2"/>
+    </g>
+  </defs>
+  <g clip-path="url(#frame)">
+    <!-- Sky, low sun and the Pacific with Guishan Island on the horizon -->
+    <path d="M0-18h180v164H0Z" fill="#e3ede4"/>
+    <circle cx="142" cy="14" r="9" fill="#e8c78d"/>
+    <g class="cloud"><path d="M20 12q4-6 11-4q5-5 12 0q7 0 8 5q-16 3-31-1Z" fill="#fffdf0" opacity=".85"/></g>
+    <path d="M0 40h180v40H0Z" fill="#aecfc7"/>
+    <path d="M116 40q5-6 12-5q4-6 10-1q7 1 10 6Z" fill="#86aaa1"/>
+    <path d="M60 46h22m30 4h18m-70 6h14" fill="none" stroke="#f2f6ea" stroke-width=".8" stroke-linecap="round" opacity=".8"/>
+    <!-- Far ridge with the pass pavilion -->
+    <path d="M0 62Q28 44 58 53Q92 40 126 56Q152 50 180 60v86H0Z" fill="#9dbf9a"/>
+    <g transform="translate(0 1.6)">
+      <path d="M31 51h22v2.4H31Z" fill="#c9c3ac"/>
+      <path d="M33.5 43v8m8.5-8v8m8.5-8v8" fill="none" stroke="#f2e9ce" stroke-width="1.5"/>
+      <path d="M27 43.6 42 32l15 11.6Z" fill="#8a4b34"/>
+      <path d="M27 43.6h30" fill="none" stroke="#5c2f22" stroke-width="1.2" stroke-linecap="round"/>
+      <path d="M42 32v-3" fill="none" stroke="#5c2f22" stroke-width="1" stroke-linecap="round"/>
+    </g>
+    <!-- Meadow where the herd crosses -->
+    <path d="M0 80Q40 64 86 73Q130 62 180 76v70H0Z" fill="#7fae7c"/>
+    <path d="M12 84q8-3 16 0m30-6q7-2 13 0m64-3q7-2 14 0" fill="none" stroke="#6a9a69" stroke-width="1" stroke-linecap="round"/>
+    <g transform="translate(56 81) scale(.9)"><g class="herd">
+      <use href="#buffalo"/>
+      <use href="#buffalo" transform="translate(-21 1.5) scale(.58)"/>
+    </g></g>
+    <!-- Near slope, the carved boulder and its footing stones -->
+    <path d="M0 104Q48 88 98 99Q140 90 180 100v46H0Z" fill="#5f9566"/>
+    <path d="M70 126q-5-22 8-36q13-15 36-14q24 0 34 16q8 16 3 34Z" fill="#bdb9a7"/>
+    <path d="M70 126q-5-22 8-36q6-7 14-10q-9 12-8 26q1 12 6 20Z" fill="#9c9987"/>
+    <path d="M100 77q18-3 34 5q-14-2-25 0q-6 1-9-5Z" fill="#d6d2c0"/>
+    <path d="M84 90q5-4 9-2m46 2q5 3 6 8m-63 20q3 2 8 1" fill="none" stroke="#8b8876" stroke-width=".7" stroke-linecap="round"/>
+    <path d="M132 84q7 1 11 7q-6-2-11-7Zm-52 30q4 4 3 9q-4-3-3-9Z" fill="#7f9c68"/>
+    <text x="114.5" y="109" text-anchor="middle" font-family="'Songti TC','Noto Serif TC','PMingLiU',serif" font-weight="700" font-size="13.5" letter-spacing=".6" fill="#7a2d22">煙蠻鎮雄</text>
+    <path d="M62 128q5-6 12-3q5-4 10 1q5 2 4 6H60Z" fill="#a8a593"/>
+    <path d="M140 127q5-5 11-2q6 0 6 6h-20Z" fill="#a8a593"/>
+    <!-- Silvergrass in the foreground -->
+    <g transform="translate(22 142)"><g class="sway"><use href="#stem"/><use href="#stem" transform="translate(7 2) rotate(11) scale(.85)"/></g></g>
+    <g transform="translate(40 146) scale(1.15)"><g class="sway b"><use href="#stem"/><use href="#stem" transform="translate(-6 0) rotate(-12) scale(.8)"/></g></g>
+    <g transform="translate(58 144) scale(.8)"><g class="sway c"><use href="#stem"/></g></g>
+    <g transform="translate(150 144) scale(1.1)"><g class="sway c"><use href="#stem"/><use href="#stem" transform="translate(8 0) rotate(13) scale(.82)"/></g></g>
+    <g transform="translate(162 148) scale(.9)"><g class="sway"><use href="#stem" transform="rotate(-8)"/></g></g>
+    <g transform="translate(166 132) scale(.75)"><g class="sway b"><use href="#stem" transform="rotate(-10)"/></g></g>
+    <path d="M8 146q30-10 60-4t50-2t54 2v6H8Z" fill="#4f8459"/>
+  </g>
+</svg>
