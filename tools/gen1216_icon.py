@@ -112,21 +112,35 @@ def buffalo(prefix, horns, color, far, belly):
         </g></g>'''
 
 
-# Cursive 虎 as on the Caoling Tiger stele: two dabs at the top, a long left stroke
-# with a hooked foot, and a looping right stroke that ends in a long tail. Box 20 x 44.
-TIGER = [
-    ('M8.6 3.4Q11 1.6 14.4 2.6', 1.9),
-    ('M10.6 .6Q10.2 3.4 10.8 6', 1.7),
-    ('M5.8 9Q4.4 20 5.2 31Q5.6 37 3.4 41.4Q2.4 42.6 1.6 41.6', 2.3),
-    ('M8.6 9.4Q16.6 8.2 16.2 13.6Q15.8 18.4 9.8 19.6Q16.4 20.4 16 26.4Q15.6 31.4 11.4 31.6Q8.6 31.4 9 28.8Q9.6 26.4 13 27.4Q16 28.6 15.2 35Q14.6 39.6 13.4 43.2', 2.3),
-    ('M8.8 9.6Q8.4 14 9.8 19.6', 1.4),
+# Cursive 虎 as carved on the Caoling Tiger stele (from the owner's photo): a thick hooked
+# head stroke with a crescent at its left end, a long tapering stem down the middle,
+# nested arcs that ring the stem on both sides, and small notches on the lower stem.
+# Box 20 x 44. Each mark is drawn twice: a pale offset copy reads as the lit edge of the cut.
+TIGER_STROKES = [
+    ('M5.6 2.2Q10.4 .4 16.4 1.4Q19 2.6 17.6 5Q16.2 7.4 12.8 7.6', 2.6),   # head hook
+    ('M10.4 9Q1.4 9.8 1.4 19Q1.6 28.4 10.2 29.2', 2),               # outer left arc
+    ('M10.4 12.4Q4.8 13 4.8 19Q4.8 25 10.2 25.8', 1.5),            # inner left arc
+    ('M13.8 14Q19.2 14.6 19.2 21Q19.2 27.2 13.8 27.8', 1.8),         # outer right ring
+    ('M13.8 17.2Q16.4 17.6 16.4 21Q16.4 24.2 13.8 24.6', 1.3),           # inner right ring
+    ('M7 17.6l1.4 1.4l-1.4 1.4', .8),                                    # small mark at left
+    ('M9.4 30h-1.6M9.6 34.2h-1.4M9.6 38h-1.2M14.4 31.6h1.4M14.4 35.6h1.2', 1.2),  # notches
+]
+TIGER_FILLS = [
+    'M4.6 .8A3.2 3.2 0 0 0 4.6 7.2A4.4 4.4 0 0 1 4.6 .8Z',                # crescent
+    'M10.1 5.6L13.7 5.6Q14 24 13.6 40.6Q12.6 44.2 11.4 40.8Q10.6 24 10.1 5.6Z',  # stem
 ]
 
 
 def tiger_glyph():
-    return '\n'.join(
-        f'        <path d="{d}" fill="none" stroke="#3a352c" stroke-width="{w + .5}" stroke-linecap="round" stroke-linejoin="round"/>'
-        for d, w in TIGER)
+    out = []
+    for color, dx in (('#cfcbba', .45), ('#3a352c', 0)):
+        g = f'translate({dx} {dx})' if dx else ''
+        out.append(f'        <g{f' transform="{g}"' if g else ''}>')
+        out += [f'          <path d="{d}" fill="{color}"/>' for d in TIGER_FILLS]
+        out += [f'          <path d="{d}" fill="none" stroke="{color}" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round"/>'
+                for d, w in TIGER_STROKES]
+        out.append('        </g>')
+    return '\n'.join(out)
 
 
 WHALE = """    <!-- Surprise: now and then a whale blows off Guishan Island, then shows its tail -->
