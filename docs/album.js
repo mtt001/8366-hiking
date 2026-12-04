@@ -6,6 +6,29 @@
   const uploadNote = document.querySelector('#upload-note');
   const albumNote = document.querySelector('#album-note');
   const meter = document.querySelector('#transfer');
+  const uploadList = document.querySelector('#upload-list');
+  const rows = new Map();
+  function mark(photo, state, text) {
+    const row = rows.get(photo);
+    if (!row) return;
+    row.dataset.state = state;
+    row.querySelector('span').textContent = text;
+  }
+  function listPhotos(photos) {
+    for (const row of rows.values()) URL.revokeObjectURL(row.querySelector('img').src);
+    rows.clear();
+    uploadList.replaceChildren();
+    photos.forEach((photo, index) => {
+      const row = document.createElement('li');
+      const img = document.createElement('img');
+      img.alt = '第 ' + (index + 1) + ' 張';
+      img.src = URL.createObjectURL(photo);
+      row.append(img, document.createElement('span'));
+      rows.set(photo, row);
+      uploadList.append(row);
+      mark(photo, 'waiting', '等待中');
+    });
+  }
   const submit = document.querySelector('#save-photo');
   const retry = document.querySelector('#retry-album');
   const gallery = document.querySelector('#drive-gallery');
@@ -198,9 +221,10 @@
     }
   }
 
-  async function send(photo, url, position) {
+  async function send(photo, url, position, done) {
     meter.hidden = false;
-    meter.removeAttribute('value');
+    meter.value = done + 0.1;
+    mark(photo, 'sending', '準備中…');
     uploadNote.textContent = position + ' · 正在準備照片…';
     const objectUrl = URL.createObjectURL(photo);
     let encoded;
@@ -222,6 +246,8 @@
     } finally {
       URL.revokeObjectURL(objectUrl);
     }
+    meter.value = done + 0.3;
+    mark(photo, 'sending', '上傳中…');
     uploadNote.textContent = position + ' · 正在上傳，請保持此頁開啟…';
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 120000);
@@ -239,6 +265,7 @@
   }
   files.onchange = () => {
     pending = Array.from(files.files);
+    listPhotos(pending.length <= 30 ? pending : []);
     const large = pending.some(file => file.size > 15*1024*1024);
     submit.disabled = !pending.length || large;
     submit.textContent = '儲存到活動相簿';
@@ -253,13 +280,18 @@
     const url = albumUrl();
     try {
       while (pending.length) {
-        await send(pending[0],url,'第 '+(total-pending.length+1)+' / '+total+' 張');
+        const done = total - pending.length;
+        meter.max = total;
+        await send(pending[0],url,'第 '+(done+1)+' / '+total+' 張',done);
+        mark(pending[0], 'done', '✓ 已儲存');
+        meter.value = done + 1;
         pending.shift();
       }
       uploadNote.textContent = '已儲存 '+total+' 張照片到「'+event.selectedOptions[0].text+'」。';
       files.value = selection.textContent = '';
       submit.textContent = '儲存到活動相簿';
     } catch(e) {
+      mark(pending[0], 'failed', '未完成');
       uploadNote.textContent = e.message+' 已確認 '+(total-pending.length)+' 張，剩餘 '+pending.length+' 張已保留。';
       submit.textContent = '重試剩餘照片';
     } finally {
@@ -297,29 +329,38 @@
   const sheet = dialog.querySelector('.map-sheet img');
   const note = document.querySelector('#route-note');
   let generation = 0;
-  for (const link of document.querySelectorAll('a.map, a.poster')) {
+  for (const link of document.querySelectorAll('a.map, a.poster, .falls-gallery a')) {
     link.addEventListener('click', e => {
       if(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
       const id = ++generation;
-      const label = link.getAttribute('aria-label').replace(/^(放大|開啟)/,'');
+      const label = link.getAttribute('aria-label').replace(/^(放大|開啟|看大圖：)/,'');
       document.querySelector('#route-name').textContent = label;
       document.querySelector('#open-original').href = link.href;
       sheet.alt = label;
+      sheet.classList.remove('zoomed');
       sheet.src = link.querySelector('img').currentSrc || link.querySelector('img').src;
-      note.textContent = '顯示預覽，正在載入完整路線圖…';
+      note.textContent = '顯示預覽，正在載入完整圖…';
       dialog.showModal();
       dialog.scrollTop = 0;
       const full = new Image();
       full.onload = () => {
         if(id !== generation) return;
         sheet.src = full.src;
-        note.textContent = '完整路線圖已載入';
+        note.textContent = '完整圖已載入 · 點圖可放大';
       };
       full.onerror = () => { if(id === generation) note.textContent = '完整圖暫時無法載入，可重開原圖。'; };
       full.src = link.href;
     });
   }
+  sheet.addEventListener('click', e => {
+    const box = sheet.parentElement, x = e.offsetX / sheet.clientWidth, y = e.offsetY / sheet.clientHeight;
+    const zoomed = sheet.classList.toggle('zoomed');
+    if (zoomed) {
+      box.scrollLeft = x * sheet.clientWidth - box.clientWidth / 2;
+      dialog.scrollTop = sheet.offsetTop + y * sheet.clientHeight - dialog.clientHeight / 2;
+    }
+  });
   document.querySelector('#dismiss-map').onclick = () => dialog.close();
   dialog.addEventListener('close',()=>{generation++});
 })();
