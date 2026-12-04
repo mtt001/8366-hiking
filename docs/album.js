@@ -339,6 +339,7 @@
       document.querySelector('#open-original').href = link.href;
       sheet.alt = label;
       sheet.classList.remove('zoomed');
+      dialog.classList.toggle('art', link.classList.contains('art-peek'));
       sheet.src = link.querySelector('img').currentSrc || link.querySelector('img').src;
       note.textContent = '顯示預覽，正在載入完整圖…';
       dialog.showModal();
@@ -347,7 +348,7 @@
       full.onload = () => {
         if(id !== generation) return;
         sheet.src = full.src;
-        note.textContent = '完整圖已載入 · 點圖可放大';
+        note.textContent = link.dataset.note || '完整圖已載入 · 點圖可放大';
       };
       full.onerror = () => { if(id === generation) note.textContent = '完整圖暫時無法載入，可重開原圖。'; };
       full.src = link.href;

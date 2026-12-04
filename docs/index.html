@@ -20,7 +20,8 @@
 #club8366 *{box-sizing:border-box}#club8366 header{display:flex;align-items:center;gap:.65rem;font-weight:750;letter-spacing:.1em;padding-bottom:14px;border-bottom:2px solid var(--ink)}#club8366 header b{background:var(--ink);color:var(--paper);padding:0 8px;font:italic bold 25px Georgia}
 #club8366 .cover{border-bottom:1px solid var(--line);padding:24px 0 19px}#club8366 h1{font:700 clamp(30px,6vw,52px)/1.2 "Songti TC","Noto Serif TC",serif;margin:8px 0 15px;letter-spacing:.02em}#club8366 h2{font-size:20px;margin:18px 0 10px}#club8366 h3{font-size:18px;margin:0}#club8366 p{margin:5px 0}#club8366 .meeting{font-size:18px;font-weight:650}#club8366 .routes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}#club8366 article{padding:16px;border:1px solid var(--line);border-top:4px solid #72947a;border-radius:4px}#club8366 article+article{border-top-color:#b38351}#club8366 nav{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}#club8366 button{font:inherit;font-weight:650;min-height:44px;padding:8px 18px;background:var(--paper);color:var(--ink);border:1px solid var(--ink);border-radius:6px}#club8366 button[aria-expanded=true]{background:var(--ink);color:var(--paper)}#club8366 summary{min-height:44px;padding:7px 0;font-weight:bold}#club8366 [hidden]{display:none}#club8366 img{display:block;max-width:100%;height:auto;border-radius:6px;margin-top:12px}#club8366 input{max-width:100%;font:inherit}#club8366 small{display:block;margin:8px 0}
 #club8366 .poster{display:block;margin-top:12px;color:inherit;font-weight:650}#club8366 .poster img{width:100%;height:clamp(125px,24vw,190px);object-fit:cover;object-position:top;border:1px solid var(--line)}#club8366 .poster span{display:block;padding:8px 0}#club8366 .falls-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0 20px}#club8366 .falls-gallery img{width:100%;aspect-ratio:4/3;object-fit:cover;margin:0}</style>
-<link rel="stylesheet" href="field-guide.css?v=dark-1"><style>
+<link rel="stylesheet" href="field-guide.css?v=dark-2"><style>
+#club8366 .plan-intro-row{display:flex;align-items:center;gap:12px;justify-content:space-between}#club8366 .art-peek{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px;min-width:72px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:inherit;font-size:13px;text-decoration:none}#club8366 .art-peek img{width:64px;height:58px;margin:0;border-radius:7px;object-fit:cover}#club8366 .art-peek span{text-decoration:underline}#route-view.art .map-sheet img{width:auto;max-width:100%;max-height:78vh;margin:0 auto;pointer-events:none}
 #club8366 header.summit{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;gap:0;margin:0 calc(-1 * clamp(18px,4vw,60px));padding:0;border:0;background:#173e37;color:white}
 #club8366 .summit img.landscape{margin:0;border-radius:0;display:block;width:100%;height:auto;aspect-ratio:12/5;object-fit:contain}
 .summit .imprint{position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:clamp(8px,1.7vw,24px) clamp(12px,3vw,42px);background:radial-gradient(ellipse at top left,rgba(9,42,46,.86),rgba(9,42,46,.48) 28%,transparent 60%);text-shadow:0 1px 3px #133b40}
@@ -466,7 +467,23 @@ upcoming.forEach((plan,index)=>{
 });
 marker.replaceWith(...upcoming);
 })();
-</script><script src="album.js?v=progress-1"></script><script>
+</script><script>
+// A later plan with its own animated picture gets a small thumbnail that opens it in the viewer.
+(()=>{
+for(const plan of document.querySelectorAll('#club8366 section.plan')){
+  const intro=plan.querySelector('.plan-intro');
+  if(!intro||!plan.dataset.art) continue;
+  {
+    const phone=matchMedia('(max-width: 660px)').matches,still=matchMedia('(prefers-reduced-motion: reduce)').matches?'#still':'';
+    const peek=Object.assign(document.createElement('a'),{className:'map art-peek',href:((phone&&plan.dataset.artTall)||plan.dataset.art)+still});
+    peek.setAttribute('aria-label','看大圖：'+plan.dataset.title+'動畫');peek.dataset.note='點右上角關閉 · 小心有驚喜';
+    peek.append(Object.assign(document.createElement('img'),{src:plan.dataset.art+still,alt:'',width:64,height:58}),Object.assign(document.createElement('span'),{textContent:'點開看'}));
+    const row=document.createElement('div');row.className='plan-intro-row';intro.before(row);row.append(intro,peek);
+  }
+
+}
+})();
+</script><script src="album.js?v=art-peek-1"></script><script>
 const shareLink=document.getElementById('line-share');
 function updateShare(){if(location.protocol==='https:'&&location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'){shareLink.href='https://social-plugins.line.me/lineit/share?url='+encodeURIComponent(location.href);shareLink.hidden=false}}
 updateShare();window.addEventListener('hashchange',updateShare);
