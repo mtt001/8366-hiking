@@ -1,4 +1,4 @@
-:root{color-scheme:light;--forest:#163e33;--moss:#516957;--paper:#faf9f3}
+:root{color-scheme:light dark;--forest:#163e33;--moss:#516957;--paper:#faf9f3}
 html{scroll-padding-top:18px}
 body{margin:0;background:var(--paper);font-family:"PingFang TC","Microsoft JhengHei",sans-serif}
 #club8366{--ink:#18392e;--paper:#faf9f3;--line:#cbd1c3;max-width:1240px;margin:auto;padding:0 clamp(18px,4vw,60px) 48px}
@@ -48,3 +48,41 @@ body:has(.wordmark) details{padding:3px 10px}body:has(.wordmark) details[open]{b
 }
 .club-name { font: 700 1.5rem/1.2 Georgia, serif; letter-spacing: 0; }
 .club-description { font-size: .9rem; font-weight: 500; letter-spacing: .03em; }
+
+/* Hikingbook list: totals for whatever the filters show */
+#stats{margin:6px 0 18px;padding:12px 14px;border:1px solid #c6cbbb;border-radius:10px;background:#fffef9}
+#stats .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px 14px;margin:0}
+#stats .tiles div{margin:0}#stats dt{font-size:13px;opacity:.8}#stats dd{margin:0;font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+#stats .best{margin:10px 0 4px;font-size:14px;line-height:1.5}
+#stats .years{display:grid;grid-template-columns:auto 1fr auto;gap:3px 8px;align-items:center;margin:10px 0 0;font-size:13px;font-variant-numeric:tabular-nums}
+#stats .bar{height:10px;border-radius:5px;background:#0001;overflow:hidden}#stats .bar i{display:block;height:100%;background:#3f7d5f;border-radius:5px}
+#stats small{color:#4a6457}
+
+/* Dark mode follows the phone or computer setting. Light colors above stay the default.
+   ":root" raises specificity over the pages' own inline styles, which load after this file. */
+@media (prefers-color-scheme: dark){
+  :root{--paper:#18221e}
+  :root body,:root body:has(.wordmark){background:#18221e;color:#e2ece0}
+  :root #club8366{--paper:#18221e;--ink:#e2ece0;--line:#3d5048}
+  :root #club8366 a,:root body:has(.wordmark) a{color:#9fd6b8}
+  :root #club8366 .outing{background:#22302b;border-color:#3d5048;border-top-color:#8fa36a;box-shadow:none}
+  :root #club8366 .outing .date time{color:#eef5ec}
+  :root #club8366 .date,:root #club8366 footer{color:#a8bfae}
+  :root #club8366 article{background:#22302b;border-color:#3d5048}
+  :root #club8366 .actions a,:root #club8366 .plan-links a{background:#22302b;border-color:#5b6f63;color:#d9ead8}
+  :root #club8366 .actions a:last-child{background:#2f6a52;border-color:#2f6a52;color:#fff}
+  :root #club8366 #line-share{background:#2a3a34;color:#d9ead8}
+  :root #club8366 #upload-list li{background:#22302b;border-color:#3d5048}
+  :root #club8366 #save-photo:disabled{background:#2a3a34;color:#a8bfae;border-color:#3d5048}
+  :root #club8366 #route-view,:root .viewer-tools{background:#1d2925;color:#e2ece0;border-color:#3d5048}
+  :root #club8366 select,:root #club8366 input,:root body:has(.wordmark) input,:root body:has(.wordmark) select{background:#22302b;color:#e2ece0;border-color:#5b6f63}
+  :root body:has(.wordmark) details{border-color:#3d5048}
+  :root body:has(.wordmark) details[open]{background:#22302b}
+  :root body:has(.wordmark) summary small{color:#a8bfae}
+  :root .wordmark{border-color:#3d5048}
+  :root .wordmark b{background:#e2ece0;color:#18221e}
+  :root .paging button{background:#22302b;color:#d9ead8;border-color:#5b6f63}
+  :root #stats{background:#22302b;border-color:#3d5048}
+  :root #stats .bar i{background:#6fae8a}
+  :root #stats small{color:#a8bfae}
+}
