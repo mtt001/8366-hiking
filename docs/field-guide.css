@@ -83,6 +83,9 @@ body:has(.wordmark) details{padding:3px 10px}body:has(.wordmark) details[open]{b
   :root .wordmark b{background:#e2ece0;color:#18221e}
   :root .paging button{background:#22302b;color:#d9ead8;border-color:#5b6f63}
   :root #club8366 .art-peek{background:#22302b;border-color:#5b6f63}
+  :root #club8366 .later-plans{background:#27241d;border-top-color:#a8794a}
+  :root #club8366 .later-plan>.plan-intro-row,:root #club8366 .later-plan>.plan-intro{background:#3a3326;border-left-color:#c99a64}
+  :root #club8366 .later-plan+.later-plan{border-top-color:#5a4c36}
   :root #stats{background:#22302b;border-color:#3d5048}
   :root #stats .bar i{background:#6fae8a}
   :root #stats small{color:#a8bfae}
