@@ -129,7 +129,129 @@ def tiger_glyph():
         for d, w in TIGER)
 
 
-def main(out):
+WHALE = """    <!-- Surprise: now and then a whale blows off Guishan Island, then shows its tail -->
+    <g transform="translate(66 46.6)"><g class="spout">
+      <path d="M0 0Q-1.6-4 -3.4-6.4Q-1.4-5.6 -.6-8.6Q0-5.8 .6-8.6Q1.4-5.6 3.4-6.4Q1.6-4 0 0Z" fill="#fbfdf8" stroke="#a9c3c4" stroke-width=".3"/>
+    </g></g>
+    <g transform="translate(71 46.6)" clip-path="url(#waterline)"><g class="fluke">
+      <path d="M-.8 2Q-.6-2.6 0-4.4Q.6-2.6 .8 2ZM0-4.4Q-3-5.4 -5.6-7.6Q-3-7.6 0-5.6Q3-7.6 5.6-7.6Q3-5.4 0-4.4Z" fill="#3e5761"/>
+    </g></g>
+    <g transform="translate(71 46.8)"><path class="ripple" d="M-4 0h8" stroke="#f2f6ea" stroke-width=".7" stroke-linecap="round"/></g>
+"""
+
+# The trail climbs from the railway at the coast to the pass, behind the steles.
+TRAIL = [(150, 212), (114, 198), (134, 184), (98, 171), (116, 160), (90, 151)]
+HIKE_T = 40.0
+
+
+def trail_path():
+    return 'M' + ' '.join(f"{fmt(x)} {fmt(y)}" for x, y in TRAIL)
+
+
+def trail_steps():
+    """Short stone-step bars across the trail every few units, perpendicular to each leg."""
+    import math
+    out = []
+    for (x1, y1), (x2, y2) in zip(TRAIL, TRAIL[1:]):
+        L = math.hypot(x2 - x1, y2 - y1)
+        ux, uy = (x2 - x1) / L, (y2 - y1) / L
+        px, py = -uy, ux
+        d = 2.5
+        while d < L - 1.5:
+            cx, cy = x1 + ux * d, y1 + uy * d
+            w = 3.2 - (212 - cy) / 61 * 1.2
+            out.append(f"M{fmt(cx - px * w)} {fmt(cy - py * w)}L{fmt(cx + px * w)} {fmt(cy + py * w)}")
+            d += 3.6
+    return ''.join(out)
+
+
+def hike_keyframes():
+    import math
+    lens = [math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(TRAIL, TRAIL[1:])]
+    total, walk = sum(lens), 62.0
+    def k(y):  # farther up the slope is smaller
+        return 1 - (212 - y) / 61 * .32
+    def tf(x, y, face):
+        sc = k(y)
+        return f"translate({fmt(x)}px,{fmt(y)}px) scale({fmt(face * sc)},{fmt(sc)})"
+    pts, t = [], 0.0
+    face = lambda a, b: -1 if b[0] < a[0] else 1
+    x0, y0 = TRAIL[0]
+    rows = [(0, tf(x0, y0, face(TRAIL[0], TRAIL[1])), 0)]
+    rows.append((2.5, tf(*TRAIL[0], face(TRAIL[0], TRAIL[1])), 1))
+    for i, L in enumerate(lens):
+        a, b = TRAIL[i], TRAIL[i + 1]
+        t1 = 2.5 + (t + L) / total * (walk - 2.5)
+        t += L
+        f = face(a, b)
+        rows.append((t1 - .25, tf(*b, f), 1))
+        if i + 1 < len(lens):
+            rows.append((t1 + .25, tf(*b, face(b, TRAIL[i + 2])), 1))
+    rows.append((walk + 1.5, rows[-1][1], 0))
+    rows.append((100, rows[-1][1], 0))
+    body = ' '.join(f"{fmt(p)}% {{ transform: {tr}; opacity: {o}; }}" for p, tr, o in rows)
+    return f"    @keyframes hike {{ {body} }}\n"
+
+
+def hiker(i, jacket, dark, delay):
+    wave = ' class="wave"' if i == 0 else ''
+    return f"""      <g class="hiker" style="animation-delay:{fmt(delay)}s">
+        <g transform="translate(0 -6)"><path class="stride" d="M0 0L.4 6" stroke="#2e3a4a" stroke-width="1.3" stroke-linecap="round"/><path class="stride back" d="M0 0L-.4 6" stroke="#26303d" stroke-width="1.3" stroke-linecap="round"/></g>
+        <path d="M-3.6-11.6h2.6l.2 5.4h-3Z" fill="#8a5a2b"/>
+        <path d="M-1.6-11.8h3.6l.7 6h-5Z" fill="{jacket}"/>
+        <g transform="translate(.8 -10.8)"><path{wave} d="M0 0L.9 3.6" stroke="{dark}" stroke-width="1.2" stroke-linecap="round"/></g>
+        <circle cx=".4" cy="-13.4" r="1.6" fill="#e8c29b"/>
+        <path d="M-1.6-14.2q2-2.6 4.2 0h.9v.6h-5.8Z" fill="#3b5b3a"/>
+      </g>
+"""
+
+
+def tall_bottom():
+    grass = ''.join(
+        f'    <g transform="translate({x} {y}) scale({sc})"><g class="sway{c}"><use href="#stem"/></g></g>\n'
+        for x, y, sc, c in [(22, 204, .62, ' b'), (168, 196, .7, ''), (62, 214, .55, ' c'),
+                            (176, 172, .55, ' b'), (8, 176, .6, ' c'), (136, 210, .5, '')])
+    cars = ''
+    for n in range(3):
+        x = n * 23
+        nose = ('<path d="M0-.6L.6-6.6Q1.2-9.4 4.4-9.6H22V-.6Z" fill="#eef1ec"/>'
+                '<path d="M1.5-6.4L2.3-8.5H4.7V-6.4Z" fill="#33495a"/>') if n == 0 else \
+               '<path d="M0-.6V-9.6H22V-.6Z" fill="#eef1ec"/>'
+        cars += (f'<g transform="translate({x} 0)">{nose}'
+                 f'<path d="M{6 if n == 0 else 1.5}-8H20.6V-5.8H{6 if n == 0 else 1.5}Z" fill="#33495a"/>'
+                 f'<path d="M.3-4.4H22V-2.8H.3Z" fill="#2d5ea8"/>'
+                 f'<circle cx="4" cy="-.2" r=".9" fill="#30302c"/><circle cx="18" cy="-.2" r=".9" fill="#30302c"/></g>')
+    return f"""    <!-- Below the pass: the stone-step trail down to the coast, where the train runs along the sea -->
+    <path d="M0 140H180V240H0Z" fill="#5f9566"/>
+    <path d="M0 176q40-6 70 0t60-2 50 2v64H0Z" fill="#679c6b"/>
+    <path d="{trail_path()}" fill="none" stroke="#cbbb90" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="{trail_steps()}" fill="none" stroke="#a6966e" stroke-width=".8" stroke-linecap="round"/>
+{grass}    <g>
+{hiker(0, '#c8472f', '#8f2f1f', -2.6)}{hiker(1, '#e39a2d', '#a8691a', -1.3)}{hiker(2, '#2f6fae', '#21507f', 0)}    </g>
+    <path d="M0 212.6h180v6H0Z" fill="#9a9483"/>
+    <path d="M0 213.4h180M0 216.6h180" stroke="#5b5a55" stroke-width=".6"/>
+    <path d="{''.join(f'M{x} 212.8v4.4' for x in range(2, 180, 4))}" stroke="#7b6b55" stroke-width=".9"/>
+    <g transform="translate(0 216.8)"><g class="train">{cars}</g></g>
+    <path d="M0 220Q90 216 180 220V228H0Z" fill="#e6d8b0"/>
+    <path d="M0 225Q90 221 180 225V240H0Z" fill="#9cc7c2"/>
+    <g class="surf"><path d="M10 228q6-2 12 0m30 2q6-2 12 0m30-3q6-2 12 0m30 2q6-2 12 0" fill="none" stroke="#f4f8f0" stroke-width=".8" stroke-linecap="round"/></g>
+"""
+
+
+FRAME = "M10 68Q0 30 20 8Q40-14 80-15Q126-18 152 6Q174 26 172 68Q172 108 152 126Q122 146 80 144Q36 142 18 118Q8 98 10 68Z"
+FRAME_TALL = "M10 70Q2-30 14-70Q26-98 90-99Q154-98 166-70Q178-30 171 70Q178 170 164 212Q150 238 90 239Q30 238 16 212Q2 170 10 70Z"
+SUN = '<circle cx="146" cy="12" r="9" fill="#e8c78d"/>'
+SUN_TALL = '<circle cx="138" cy="-64" r="11" fill="#e8c78d"/><circle cx="138" cy="-64" r="15" fill="#e8c78d" opacity=".25"/>'
+CLOUD2 = '<g class="cloud c2"><path d="M30-34q5-7 13-5q6-6 14 0q8 0 9 6q-19 3-36-1Z" fill="#fffdf0" opacity=".8"/></g>'
+
+
+def eagles(tall):
+    if tall:
+        return eagle(1, 84, -52, 22, 16, False, .95, 0, 0) + eagle(2, 124, -24, 15, 12, True, .72, 0, 0) + eagle(3, 56, -6, 20, 21, False, .6, 0, 0)
+    return eagle(1, 82, 4, 17, 16, False, .78, 0, 0) + eagle(2, 120, 16, 11, 12, True, .6, 0, 0) + eagle(3, 58, 18, 21, 21, False, .5, 0, 0)
+
+
+def main(out, tall=False):
     css = []
     css.append(keyframes('herd', HERD, lambda v: f"translateX({fmt(v)}px)"))
     css.append(keyframes('leg-a', swing(1.2, 13)))
@@ -143,10 +265,13 @@ def main(out):
     css.append(keyframes('cow-head', head(STOPS, []), neck))
     css.append(keyframes('calf-head', head(STOPS[1:], STOPS[:1], 6), neck))
     anim = ['.herd', '.cow-a', '.cow-b', '.calf-a', '.calf-b', '.cow-head', '.calf-head',
-            '.cow-tail', '.calf-tail', '.sway', '.cloud', '.orbit', '.drift', '.wings']
+            '.cow-tail', '.calf-tail', '.sway', '.cloud', '.orbit', '.drift', '.wings',
+            '.spout', '.fluke', '.ripple', '.hiker', '.stride', '.wave', '.train', '.surf']
+    if tall:
+        css.append(hike_keyframes())
     still = ','.join(':root:target ' + a for a in anim)
     reduced = ','.join(anim)
-    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" id="still" viewBox="0 -18 180 164">
+    svg = f'''<svg xmlns="http://www.w3.org/2000/svg" id="still" viewBox="{'0 -100 180 340' if tall else '0 -18 180 164'}">
   <title>草嶺古道埡口的虎字碑與「雄鎮蠻煙」碑、涼亭、遠方的龜山島、三隻盤旋的老鷹、隨風擺動的芒草，以及在草原上邊走邊吃草的水牛母子</title>
   <style>
     .herd {{ animation: herd {fmt(T)}s ease-in-out -6s infinite; }}
@@ -171,11 +296,28 @@ def main(out):
     .wings {{ animation: flap 9s ease-in-out infinite; }}
     .w2 {{ animation-duration: 7s; animation-delay: -3s; }}
     .w3 {{ animation-duration: 13s; animation-delay: -6s; }}
+    .spout {{ animation: spout 26s ease-out -14s infinite; }}
+    .fluke {{ animation: fluke 26s ease-in-out -14s infinite; }}
+    .ripple {{ animation: ripple 26s ease-out -14s infinite; }}
+    .hiker {{ animation: hike {fmt(HIKE_T)}s linear infinite; }}
+    .stride {{ animation: stride .5s ease-in-out infinite alternate; }}
+    .stride.back {{ animation-direction: alternate-reverse; }}
+    .wave {{ animation: wave {fmt(HIKE_T)}s ease-in-out -2.6s infinite; }}
+    .train {{ animation: train 34s linear -28s infinite; }}
+    .surf {{ animation: surf 5s ease-in-out infinite alternate; }}
+    .cloud.c2 {{ animation-duration: 52s; animation-delay: -30s; }}
 {''.join(css)}    @keyframes swish {{ from {{ transform: rotate(-8deg); }} to {{ transform: rotate(15deg); }} }}
     @keyframes sway {{ from {{ transform: rotate(-5deg); }} to {{ transform: rotate(7deg); }} }}
     @keyframes cloud {{ from {{ transform: translateX(-70px); }} to {{ transform: translateX(150px); }} }}
     @keyframes orbit {{ from {{ transform: rotate(0deg); }} to {{ transform: rotate(360deg); }} }}
     @keyframes drift {{ from {{ transform: translate(-9px,2px); }} to {{ transform: translate(9px,-2px); }} }}
+    @keyframes spout {{ 0%,60% {{ opacity: 0; transform: scale(.3,0); }} 63% {{ opacity: 1; transform: scale(1,1); }} 68% {{ opacity: .8; transform: scale(1.25,1.1); }} 73%,100% {{ opacity: 0; transform: scale(1.5,1.2); }} }}
+    @keyframes fluke {{ 0%,74% {{ transform: translateY(8px); }} 78% {{ transform: translateY(.6px) rotate(-4deg); }} 83% {{ transform: translateY(-.8px) rotate(5deg); }} 88%,100% {{ transform: translateY(8px); }} }}
+    @keyframes ripple {{ 0%,76% {{ opacity: 0; transform: scaleX(.4); }} 80% {{ opacity: 1; transform: scaleX(1); }} 92%,100% {{ opacity: 0; transform: scaleX(1.8); }} }}
+    @keyframes stride {{ from {{ transform: rotate(-24deg); }} to {{ transform: rotate(24deg); }} }}
+    @keyframes wave {{ 0%,28% {{ transform: rotate(0); }} 30% {{ transform: rotate(-155deg); }} 31.5% {{ transform: rotate(-120deg); }} 33% {{ transform: rotate(-155deg); }} 34.5% {{ transform: rotate(-120deg); }} 36%,100% {{ transform: rotate(0); }} }}
+    @keyframes train {{ 0% {{ transform: translateX(190px); }} 15% {{ transform: translateX(-80px); }} 15.01%,100% {{ transform: translateX(-80px); }} }}
+    @keyframes surf {{ from {{ transform: translateX(-3px); }} to {{ transform: translateX(3px); }} }}
     @keyframes flap {{ 0%,82%,100% {{ transform: scaleX(1); }} 85.5% {{ transform: scaleX(.62); }} 89% {{ transform: scaleX(1.03); }} 92.5% {{ transform: scaleX(.62); }} 96% {{ transform: scaleX(1); }} }}
     {still} {{ animation: none; }}
     @media (prefers-reduced-motion: reduce) {{
@@ -183,7 +325,9 @@ def main(out):
     }}
   </style>
   <defs>
-    <clipPath id="frame"><path d="M10 68Q0 30 20 8Q40-14 80-15Q126-18 152 6Q174 26 172 68Q172 108 152 126Q122 146 80 144Q36 142 18 118Q8 98 10 68Z"/></clipPath>
+    <clipPath id="frame"><path d="{FRAME_TALL if tall else FRAME}"/></clipPath>
+    <clipPath id="waterline"><path d="M-9-14h18v14h-18Z"/></clipPath>
+    <linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="0" y1="-100" x2="0" y2="30"><stop offset="0" stop-color="#c6dde6"/><stop offset="1" stop-color="#e3ede4"/></linearGradient>
     <!-- One silvergrass stem: stalk, two blades and a pale plume. The base sits at 0,0. -->
     <g id="stem">
       <path d="M0 0Q-2-18 3-34" fill="none" stroke="#557a45" stroke-width="1.3" stroke-linecap="round"/>
@@ -193,15 +337,17 @@ def main(out):
   </defs>
   <g clip-path="url(#frame)">
     <!-- Sky, low sun and a slow cloud -->
-    <path d="M0-18h180v164H0Z" fill="#e3ede4"/>
-    <circle cx="146" cy="12" r="9" fill="#e8c78d"/>
+    <path d="M0-100h180v340H0Z" fill="url(#sky)"/>
+    {SUN_TALL if tall else SUN}
     <g class="cloud"><path d="M20 12q4-6 11-4q5-5 12 0q7 0 8 5q-16 3-31-1Z" fill="#fffdf0" opacity=".85"/></g>
+    {CLOUD2 if tall else ''}
     <!-- Three black kites riding thermals: each circles on a tilted orbit that drifts with the wind -->
-{eagle(1, 82, 4, 17, 16, False, .78, 0, 0)}{eagle(2, 120, 16, 11, 12, True, .6, 0, 0)}{eagle(3, 58, 18, 21, 21, False, .5, 0, 0)}    <!-- Sea and Guishan Island: tail on the left, the twin-humped shell, a dip at the neck and the raised head -->
+{eagles(tall)}    <!-- Sea and Guishan Island: tail on the left, the twin-humped shell, a dip at the neck and the raised head -->
     <path d="M0 40h180v40H0Z" fill="#aecfc7"/>
     <path d="M100 40q5-.4 9-2.6q3-6.4 8-8.8q3.5-1.6 6 .6q3.5-2.2 6.5.6q3.5 3.4 5 7.8q1.5 1 3-.6q1.5-3.4 5-3.8q4-.2 5 3.2q.8 2.2 2.5 3.6Z" fill="#7da39a"/>
     <path d="M111 36.5q4-5.5 8.5-6.5q-3 3-4 7Zm29.5-1q2-2.5 5-2.2q-2.5 1-3.5 3.2Z" fill="#96b8ae"/>
     <path d="M70 46h12m40 6h16m-80 3h14" fill="none" stroke="#f2f6ea" stroke-width=".8" stroke-linecap="round" opacity=".8"/>
+{WHALE}
     <!-- Far ridge with the pass pavilion, which stands right behind the Tiger stele -->
     <path d="M0 62Q28 46 58 53Q92 40 126 56Q152 50 180 60v86H0Z" fill="#9dbf9a"/>
     <g transform="translate(0 2)">
@@ -220,6 +366,7 @@ def main(out):
     </g></g>
     <!-- Near slope -->
     <path d="M0 104Q48 90 98 100Q140 92 180 102v44H0Z" fill="#5f9566"/>
+{tall_bottom() if tall else ''}
     <!-- 雄鎮蠻煙: a long, low boulder with a flat sloping top, a recessed panel read right to left, and lichen -->
     <path d="M70 130Q66 113 75 104Q85 95 104 94L150 95Q166 97 172 108Q176 121 170 134H72Z" fill="#b7b2a1"/>
     <path d="M76 104Q86 97 104 96.4L150 97.4Q162 99 168 106Q150 101.6 104 101Q88 101 76 104Z" fill="#cfcabb"/>
@@ -263,4 +410,7 @@ def main(out):
 
 
 if __name__ == '__main__':
+    # Usage: gen1216_icon.py docs/plans/1216-icon.svg docs/plans/1216-icon-tall.svg
     main(sys.argv[1])
+    if len(sys.argv) > 2:
+        main(sys.argv[2], tall=True)

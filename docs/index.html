@@ -115,6 +115,12 @@
   #club8366 .outing-art{grid-row:1;width:56px}
   #club8366 .outing-summary h1,#club8366 .outing-summary .meet{grid-column:1/-1}
 }
+@media(max-width:660px){
+  #club8366 .outing-summary.has-tall{grid-template-columns:minmax(0,1fr) clamp(92px,27vw,150px)}
+  #club8366 .outing-summary.has-tall h1,#club8366 .outing-summary.has-tall .meet{grid-column:1}
+  #club8366 .has-tall .outing-art{grid-row:1/4;width:100%;align-self:stretch;position:relative;min-height:150px}
+  #club8366 .has-tall .outing-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+}
 #club8366 #outing-highlights{grid-template-columns:repeat(4,minmax(0,1fr))}
 /* Each flight lane scales with the landscape; the silhouettes keep their proportions. */
 .summit .flight{position:absolute;pointer-events:none}
@@ -395,7 +401,7 @@
 <div class="routes"><article><h3>A　全程步行</h3><p>紅樹林 → 淡水河岸 → 淡江大橋 → 八里 → 渡輪回淡水</p><strong>規劃步行約 11.2 公里</strong><a class="poster" href="plans/1209-walk.jpg" aria-label="開啟淡江大橋・八里水岸完整規劃圖"><img decoding="async" src="plans/1209-walk-thumb.jpg" alt="淡江大橋・八里水岸路線圖、分段行程及休息點"><span>查看完整規劃圖 ↗</span></a></article><article><h3>B　輕軌版</h3><p>紅樹林 → 搭淡海輕軌至淡水漁人碼頭 → 步行過淡江大橋 → 八里 → 渡輪回淡水</p><strong>規劃步行約 6 公里</strong><a class="poster" href="plans/1209-rail.jpg?v=0912" aria-label="開啟輕軌上橋・步行八里完整規劃圖"><img decoding="async" src="plans/1209-rail-thumb.jpg?v=0912" alt="輕軌上橋・步行八里路線圖、分段行程及休息點"><span>查看完整規劃圖 ↗</span></a></article></div>
 <small>原圖中的發車及抵達時間為行程估算。出發前請確認當天車船與橋面通行情況。</small>
 <nav class="plan-links" aria-label="12/9 參考資料"><a href="https://www.ntmetro.com.tw/basic/?mode=detail&amp;node=911">新北捷運班表公告</a><a href="https://www.shuf168.com.tw/price01.php">渡輪票價</a><a href="https://www.thb.gov.tw/News_Content_Table.aspx?n=7839&amp;s=303303&amp;sms=13275">橋面通行說明</a></nav></section>
-<section id="caoling-2026-12-16" class="plan" aria-labelledby="caoling-title" data-date="2026-12-16" data-label="12/16（三）" data-title="草嶺古道・福隆進大里出" data-meet="&lt;strong&gt;07:50&lt;/strong&gt; 臺北搭台鐵 4152 第 3 車廂，09:18 到福隆" data-compare="比較方案 1／2 ↓" data-art="plans/1216-icon.svg?v=4" data-art-alt="草嶺古道埡口的虎字碑與雄鎮蠻煙碑，涼亭在後方稜線上，遠方是龜山島，三隻老鷹盤旋，芒草隨風擺動，水牛帶著小牛邊走邊吃草" data-ics="plans/2026-12-16.ics" data-nav="https://www.google.com/maps/dir/?api=1&amp;destination=%E8%87%BA%E5%8C%97%E8%BB%8A%E7%AB%99&amp;travelmode=transit" data-nav-label="導航到臺北車站">
+<section id="caoling-2026-12-16" class="plan" aria-labelledby="caoling-title" data-date="2026-12-16" data-label="12/16（三）" data-title="草嶺古道・福隆進大里出" data-meet="&lt;strong&gt;07:50&lt;/strong&gt; 臺北搭台鐵 4152 第 3 車廂，09:18 到福隆" data-compare="比較方案 1／2 ↓" data-art="plans/1216-icon.svg?v=5" data-art-tall="plans/1216-icon-tall.svg?v=1" data-art-alt="草嶺古道埡口的虎字碑與雄鎮蠻煙碑，涼亭在後方稜線上，遠方是龜山島，三隻老鷹盤旋，芒草隨風擺動，水牛帶著小牛邊走邊吃草；手機上還有登山客走上古道、火車沿海駛過，偶爾有鯨魚在龜山島外噴水" data-ics="plans/2026-12-16.ics" data-nav="https://www.google.com/maps/dir/?api=1&amp;destination=%E8%87%BA%E5%8C%97%E8%BB%8A%E7%AB%99&amp;travelmode=transit" data-nav-label="導航到臺北車站">
 <h2 id="caoling-title">其他行程規劃</h2>
 <p class="plan-intro"><strong>草嶺古道・福隆進大里出</strong> · <time datetime="2026-12-16">12/16（三）</time> · 規劃中 · 台鐵 4152 09:18 抵達福隆</p>
 <div class="routes"><article><h3>方案 1　幸福巴士雙玉線</h3><p>福隆車站 → 步行到福隆加油站 → 搭雙玉線到遠望坑親水公園 → 古道 → 大里</p><strong>規劃步行約 7 公里</strong><a class="poster" href="plans/1216-caoling-bus.webp" aria-label="開啟 12/16 草嶺古道方案 1 幸福巴士完整規劃圖"><img decoding="async" loading="lazy" src="plans/1216-caoling-bus-thumb.webp" alt="12/16 草嶺古道方案 1：雙玉線幸福巴士路線圖、分段時間與台鐵班次"><span>查看完整規劃圖 ↗</span></a></article><article><h3>方案 2　全程步行</h3><p>福隆車站 → 台 2 線 → 遠望坑 → 古道 → 大里</p><strong>規劃步行約 10.2 公里</strong><a class="poster" href="plans/1216-caoling.webp?v=plan2" aria-label="開啟 12/16 草嶺古道方案 2 全程步行完整規劃圖"><img decoding="async" loading="lazy" src="plans/1216-caoling-thumb.webp?v=plan2" alt="12/16 草嶺古道方案 2：全程步行地圖、分段時間與台鐵班次"><span>查看完整規劃圖 ↗</span></a></article></div>
@@ -443,7 +449,16 @@ time.dateTime=next.dataset.date;time.textContent=next.dataset.label;
 card.querySelector('h1').textContent=next.dataset.title;card.querySelector('.meet').innerHTML=next.dataset.meet;
 compare.textContent=next.dataset.compare;compare.href='#'+next.id;
 cal.href=next.dataset.ics;go.href=next.dataset.nav;go.textContent=next.dataset.navLabel;
-if(next.dataset.art){const img=art.querySelector('img');img.src=next.dataset.art;if(next.dataset.artAlt) img.alt=next.dataset.artAlt;art.querySelector('source').srcset=next.dataset.art+'#still'} else art.hidden=true;
+if(next.dataset.art){
+  const img=art.querySelector('img'),source=(media,srcset)=>Object.assign(document.createElement('source'),{media,srcset});
+  art.querySelectorAll('source').forEach(s=>s.remove());
+  img.src=next.dataset.art;if(next.dataset.artAlt) img.alt=next.dataset.artAlt;
+  // Phones get a tall version that fills the art column beside the date, title and meeting time.
+  const tall=next.dataset.artTall,phone='(max-width: 660px)';
+  if(tall) img.before(source(phone+' and (prefers-reduced-motion: reduce)',tall+'#still'),source(phone,tall));
+  img.before(source('(prefers-reduced-motion: reduce)',next.dataset.art+'#still'));
+  card.querySelector('.outing-summary').classList.toggle('has-tall',!!tall);
+} else art.hidden=true;
 upcoming.forEach((plan,index)=>{
   const heading=plan.querySelector('h2');
   if(index===0){heading.textContent='當天有兩種走法';plan.querySelector('.plan-intro')?.remove()}

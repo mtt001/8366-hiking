@@ -23,6 +23,16 @@
     .wings { animation: flap 9s ease-in-out infinite; }
     .w2 { animation-duration: 7s; animation-delay: -3s; }
     .w3 { animation-duration: 13s; animation-delay: -6s; }
+    .spout { animation: spout 26s ease-out -14s infinite; }
+    .fluke { animation: fluke 26s ease-in-out -14s infinite; }
+    .ripple { animation: ripple 26s ease-out -14s infinite; }
+    .hiker { animation: hike 40s linear infinite; }
+    .stride { animation: stride .5s ease-in-out infinite alternate; }
+    .stride.back { animation-direction: alternate-reverse; }
+    .wave { animation: wave 40s ease-in-out -2.6s infinite; }
+    .train { animation: train 34s linear -28s infinite; }
+    .surf { animation: surf 5s ease-in-out infinite alternate; }
+    .cloud.c2 { animation-duration: 52s; animation-delay: -30s; }
     @keyframes herd { 0% { transform: translateX(-121px); } 38.2% { transform: translateX(0px); } 50.2% { transform: translateX(0px); } 66.4% { transform: translateX(50px); } 78.4% { transform: translateX(50px); } 100% { transform: translateX(117px); } }
     @keyframes leg-a { 0% { transform: rotate(0deg); } 0.6% { transform: rotate(13deg); } 1.8% { transform: rotate(-13deg); } 3% { transform: rotate(13deg); } 4.2% { transform: rotate(-13deg); } 5.4% { transform: rotate(13deg); } 6.6% { transform: rotate(-13deg); } 7.8% { transform: rotate(13deg); } 9% { transform: rotate(-13deg); } 10.2% { transform: rotate(13deg); } 11.4% { transform: rotate(-13deg); } 12.6% { transform: rotate(13deg); } 13.8% { transform: rotate(-13deg); } 15% { transform: rotate(13deg); } 16.2% { transform: rotate(-13deg); } 17.4% { transform: rotate(13deg); } 18.6% { transform: rotate(-13deg); } 19.8% { transform: rotate(13deg); } 21% { transform: rotate(-13deg); } 22.2% { transform: rotate(13deg); } 23.4% { transform: rotate(-13deg); } 24.6% { transform: rotate(13deg); } 25.8% { transform: rotate(-13deg); } 27% { transform: rotate(13deg); } 28.2% { transform: rotate(-13deg); } 29.4% { transform: rotate(13deg); } 30.6% { transform: rotate(-13deg); } 31.8% { transform: rotate(13deg); } 33% { transform: rotate(-13deg); } 34.2% { transform: rotate(13deg); } 35.4% { transform: rotate(-13deg); } 36.6% { transform: rotate(13deg); } 38.2% { transform: rotate(0deg); } 50.2% { transform: rotate(0deg); } 50.8% { transform: rotate(13deg); } 52% { transform: rotate(-13deg); } 53.2% { transform: rotate(13deg); } 54.4% { transform: rotate(-13deg); } 55.6% { transform: rotate(13deg); } 56.8% { transform: rotate(-13deg); } 58% { transform: rotate(13deg); } 59.2% { transform: rotate(-13deg); } 60.4% { transform: rotate(13deg); } 61.6% { transform: rotate(-13deg); } 62.8% { transform: rotate(13deg); } 64% { transform: rotate(-13deg); } 65.2% { transform: rotate(13deg); } 66.4% { transform: rotate(0deg); } 78.4% { transform: rotate(0deg); } 79% { transform: rotate(13deg); } 80.2% { transform: rotate(-13deg); } 81.4% { transform: rotate(13deg); } 82.6% { transform: rotate(-13deg); } 83.8% { transform: rotate(13deg); } 85% { transform: rotate(-13deg); } 86.2% { transform: rotate(13deg); } 87.4% { transform: rotate(-13deg); } 88.6% { transform: rotate(13deg); } 89.8% { transform: rotate(-13deg); } 91% { transform: rotate(13deg); } 92.2% { transform: rotate(-13deg); } 93.4% { transform: rotate(13deg); } 94.6% { transform: rotate(-13deg); } 95.8% { transform: rotate(13deg); } 97% { transform: rotate(-13deg); } 98.2% { transform: rotate(13deg); } 100% { transform: rotate(0deg); } }
     @keyframes leg-b { 0% { transform: rotate(0deg); } 0.6% { transform: rotate(-13deg); } 1.8% { transform: rotate(13deg); } 3% { transform: rotate(-13deg); } 4.2% { transform: rotate(13deg); } 5.4% { transform: rotate(-13deg); } 6.6% { transform: rotate(13deg); } 7.8% { transform: rotate(-13deg); } 9% { transform: rotate(13deg); } 10.2% { transform: rotate(-13deg); } 11.4% { transform: rotate(13deg); } 12.6% { transform: rotate(-13deg); } 13.8% { transform: rotate(13deg); } 15% { transform: rotate(-13deg); } 16.2% { transform: rotate(13deg); } 17.4% { transform: rotate(-13deg); } 18.6% { transform: rotate(13deg); } 19.8% { transform: rotate(-13deg); } 21% { transform: rotate(13deg); } 22.2% { transform: rotate(-13deg); } 23.4% { transform: rotate(13deg); } 24.6% { transform: rotate(-13deg); } 25.8% { transform: rotate(13deg); } 27% { transform: rotate(-13deg); } 28.2% { transform: rotate(13deg); } 29.4% { transform: rotate(-13deg); } 30.6% { transform: rotate(13deg); } 31.8% { transform: rotate(-13deg); } 33% { transform: rotate(13deg); } 34.2% { transform: rotate(-13deg); } 35.4% { transform: rotate(13deg); } 36.6% { transform: rotate(-13deg); } 38.2% { transform: rotate(0deg); } 50.2% { transform: rotate(0deg); } 50.8% { transform: rotate(-13deg); } 52% { transform: rotate(13deg); } 53.2% { transform: rotate(-13deg); } 54.4% { transform: rotate(13deg); } 55.6% { transform: rotate(-13deg); } 56.8% { transform: rotate(13deg); } 58% { transform: rotate(-13deg); } 59.2% { transform: rotate(13deg); } 60.4% { transform: rotate(-13deg); } 61.6% { transform: rotate(13deg); } 62.8% { transform: rotate(-13deg); } 64% { transform: rotate(13deg); } 65.2% { transform: rotate(-13deg); } 66.4% { transform: rotate(0deg); } 78.4% { transform: rotate(0deg); } 79% { transform: rotate(-13deg); } 80.2% { transform: rotate(13deg); } 81.4% { transform: rotate(-13deg); } 82.6% { transform: rotate(13deg); } 83.8% { transform: rotate(-13deg); } 85% { transform: rotate(13deg); } 86.2% { transform: rotate(-13deg); } 87.4% { transform: rotate(13deg); } 88.6% { transform: rotate(-13deg); } 89.8% { transform: rotate(13deg); } 91% { transform: rotate(-13deg); } 92.2% { transform: rotate(13deg); } 93.4% { transform: rotate(-13deg); } 94.6% { transform: rotate(13deg); } 95.8% { transform: rotate(-13deg); } 97% { transform: rotate(13deg); } 98.2% { transform: rotate(-13deg); } 100% { transform: rotate(0deg); } }
@@ -35,14 +45,23 @@
     @keyframes cloud { from { transform: translateX(-70px); } to { transform: translateX(150px); } }
     @keyframes orbit { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     @keyframes drift { from { transform: translate(-9px,2px); } to { transform: translate(9px,-2px); } }
+    @keyframes spout { 0%,60% { opacity: 0; transform: scale(.3,0); } 63% { opacity: 1; transform: scale(1,1); } 68% { opacity: .8; transform: scale(1.25,1.1); } 73%,100% { opacity: 0; transform: scale(1.5,1.2); } }
+    @keyframes fluke { 0%,74% { transform: translateY(8px); } 78% { transform: translateY(.6px) rotate(-4deg); } 83% { transform: translateY(-.8px) rotate(5deg); } 88%,100% { transform: translateY(8px); } }
+    @keyframes ripple { 0%,76% { opacity: 0; transform: scaleX(.4); } 80% { opacity: 1; transform: scaleX(1); } 92%,100% { opacity: 0; transform: scaleX(1.8); } }
+    @keyframes stride { from { transform: rotate(-24deg); } to { transform: rotate(24deg); } }
+    @keyframes wave { 0%,28% { transform: rotate(0); } 30% { transform: rotate(-155deg); } 31.5% { transform: rotate(-120deg); } 33% { transform: rotate(-155deg); } 34.5% { transform: rotate(-120deg); } 36%,100% { transform: rotate(0); } }
+    @keyframes train { 0% { transform: translateX(190px); } 15% { transform: translateX(-80px); } 15.01%,100% { transform: translateX(-80px); } }
+    @keyframes surf { from { transform: translateX(-3px); } to { transform: translateX(3px); } }
     @keyframes flap { 0%,82%,100% { transform: scaleX(1); } 85.5% { transform: scaleX(.62); } 89% { transform: scaleX(1.03); } 92.5% { transform: scaleX(.62); } 96% { transform: scaleX(1); } }
-    :root:target .herd,:root:target .cow-a,:root:target .cow-b,:root:target .calf-a,:root:target .calf-b,:root:target .cow-head,:root:target .calf-head,:root:target .cow-tail,:root:target .calf-tail,:root:target .sway,:root:target .cloud,:root:target .orbit,:root:target .drift,:root:target .wings { animation: none; }
+    :root:target .herd,:root:target .cow-a,:root:target .cow-b,:root:target .calf-a,:root:target .calf-b,:root:target .cow-head,:root:target .calf-head,:root:target .cow-tail,:root:target .calf-tail,:root:target .sway,:root:target .cloud,:root:target .orbit,:root:target .drift,:root:target .wings,:root:target .spout,:root:target .fluke,:root:target .ripple,:root:target .hiker,:root:target .stride,:root:target .wave,:root:target .train,:root:target .surf { animation: none; }
     @media (prefers-reduced-motion: reduce) {
-      .herd,.cow-a,.cow-b,.calf-a,.calf-b,.cow-head,.calf-head,.cow-tail,.calf-tail,.sway,.cloud,.orbit,.drift,.wings { animation: none; }
+      .herd,.cow-a,.cow-b,.calf-a,.calf-b,.cow-head,.calf-head,.cow-tail,.calf-tail,.sway,.cloud,.orbit,.drift,.wings,.spout,.fluke,.ripple,.hiker,.stride,.wave,.train,.surf { animation: none; }
     }
   </style>
   <defs>
     <clipPath id="frame"><path d="M10 68Q0 30 20 8Q40-14 80-15Q126-18 152 6Q174 26 172 68Q172 108 152 126Q122 146 80 144Q36 142 18 118Q8 98 10 68Z"/></clipPath>
+    <clipPath id="waterline"><path d="M-9-14h18v14h-18Z"/></clipPath>
+    <linearGradient id="sky" gradientUnits="userSpaceOnUse" x1="0" y1="-100" x2="0" y2="30"><stop offset="0" stop-color="#c6dde6"/><stop offset="1" stop-color="#e3ede4"/></linearGradient>
     <!-- One silvergrass stem: stalk, two blades and a pale plume. The base sits at 0,0. -->
     <g id="stem">
       <path d="M0 0Q-2-18 3-34" fill="none" stroke="#557a45" stroke-width="1.3" stroke-linecap="round"/>
@@ -52,9 +71,10 @@
   </defs>
   <g clip-path="url(#frame)">
     <!-- Sky, low sun and a slow cloud -->
-    <path d="M0-18h180v164H0Z" fill="#e3ede4"/>
+    <path d="M0-100h180v340H0Z" fill="url(#sky)"/>
     <circle cx="146" cy="12" r="9" fill="#e8c78d"/>
     <g class="cloud"><path d="M20 12q4-6 11-4q5-5 12 0q7 0 8 5q-16 3-31-1Z" fill="#fffdf0" opacity=".85"/></g>
+    
     <!-- Three black kites riding thermals: each circles on a tilted orbit that drifts with the wind -->
     <g transform="translate(82 4)"><g class="drift d1"><g transform="scale(1 .5)"><g class="orbit o1"><g transform="translate(17 0) rotate(180) scale(0.78 1.56)">
       <path class="wings w1" d="M-1.2 -1.6 -4.5 -2.6 -7.5 -2.9 -10.2 -2.3 -11.6 -1.7 -11 -1.1 -11.9 -0.7 -10.9 -0.2 -11.5 0.4 -10.3 0.5 -10.4 1.1 -9 0.9 -6.5 1.6 -3.5 2.1 -1.2 2 1.2 2 3.5 2.1 6.5 1.6 9 0.9 10.4 1.1 10.3 0.5 11.5 0.4 10.9 -0.2 11.9 -0.7 11 -1.1 11.6 -1.7 10.2 -2.3 7.5 -2.9 4.5 -2.6 1.2 -1.6Z" fill="#33403a"/>
@@ -76,6 +96,15 @@
     <path d="M100 40q5-.4 9-2.6q3-6.4 8-8.8q3.5-1.6 6 .6q3.5-2.2 6.5.6q3.5 3.4 5 7.8q1.5 1 3-.6q1.5-3.4 5-3.8q4-.2 5 3.2q.8 2.2 2.5 3.6Z" fill="#7da39a"/>
     <path d="M111 36.5q4-5.5 8.5-6.5q-3 3-4 7Zm29.5-1q2-2.5 5-2.2q-2.5 1-3.5 3.2Z" fill="#96b8ae"/>
     <path d="M70 46h12m40 6h16m-80 3h14" fill="none" stroke="#f2f6ea" stroke-width=".8" stroke-linecap="round" opacity=".8"/>
+    <!-- Surprise: now and then a whale blows off Guishan Island, then shows its tail -->
+    <g transform="translate(66 46.6)"><g class="spout">
+      <path d="M0 0Q-1.6-4 -3.4-6.4Q-1.4-5.6 -.6-8.6Q0-5.8 .6-8.6Q1.4-5.6 3.4-6.4Q1.6-4 0 0Z" fill="#fbfdf8" stroke="#a9c3c4" stroke-width=".3"/>
+    </g></g>
+    <g transform="translate(71 46.6)" clip-path="url(#waterline)"><g class="fluke">
+      <path d="M-.8 2Q-.6-2.6 0-4.4Q.6-2.6 .8 2ZM0-4.4Q-3-5.4 -5.6-7.6Q-3-7.6 0-5.6Q3-7.6 5.6-7.6Q3-5.4 0-4.4Z" fill="#3e5761"/>
+    </g></g>
+    <g transform="translate(71 46.8)"><path class="ripple" d="M-4 0h8" stroke="#f2f6ea" stroke-width=".7" stroke-linecap="round"/></g>
+
     <!-- Far ridge with the pass pavilion, which stands right behind the Tiger stele -->
     <path d="M0 62Q28 46 58 53Q92 40 126 56Q152 50 180 60v86H0Z" fill="#9dbf9a"/>
     <g transform="translate(0 2)">
@@ -120,6 +149,7 @@
     </g></g>
     <!-- Near slope -->
     <path d="M0 104Q48 90 98 100Q140 92 180 102v44H0Z" fill="#5f9566"/>
+
     <!-- 雄鎮蠻煙: a long, low boulder with a flat sloping top, a recessed panel read right to left, and lichen -->
     <path d="M70 130Q66 113 75 104Q85 95 104 94L150 95Q166 97 172 108Q176 121 170 134H72Z" fill="#b7b2a1"/>
     <path d="M76 104Q86 97 104 96.4L150 97.4Q162 99 168 106Q150 101.6 104 101Q88 101 76 104Z" fill="#cfcabb"/>
