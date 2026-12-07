@@ -1,4 +1,4 @@
-const events = {'2026-12-02': '261202 三貂嶺步道,三瀑連走(合谷,摩天,枇杷洞）', '2026-12-09': '261209 淡江大橋, 八里水岸,輕舟過江到淡水'};
+const events = {'2026-12-02': '261202 三貂嶺步道,三瀑連走(合谷,摩天,枇杷洞）', '2026-12-09': '261209 淡江大橋, 八里水岸,輕舟過江到淡水', '2026-12-16': '261216 草嶺古道(福隆-望遠坑-啞口-大里)'};
 const photoName = /^[a-f0-9]{64}\.jpg$/;
 // sha256 of the owner's album admin key (key itself kept outside the repo).
 const adminKeyHash = 'c561f37d9e7fa731b48ba47849bcdba65c245733e56fb6f16743d63facf2d452';
@@ -27,9 +27,22 @@ function setupAlbums() {
 }
 function folder_(event) {
   if (!Object.prototype.hasOwnProperty.call(events,event)) throw Error('未知活動');
-  const id = PropertiesService.getScriptProperties().getProperty(event);
-  if (!id) throw Error('相簿尚未設定');
-  return id;
+  const properties = PropertiesService.getScriptProperties();
+  let id = properties.getProperty(event);
+  if (id) return id;
+  // A newly listed outing gets its folder the first time anyone opens it.
+  const root = properties.getProperty('root');
+  if (!root) throw Error('相簿尚未設定');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    id = properties.getProperty(event);
+    if (!id) {
+      id = Drive.Files.create({name:events[event], mimeType:'application/vnd.google-apps.folder', parents:[root]}).id;
+      properties.setProperty(event, id);
+    }
+    return id;
+  } finally { lock.releaseLock(); }
 }
 function files_(folder) {
   const files = [];
