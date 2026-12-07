@@ -408,7 +408,7 @@
   tab.addEventListener('click',()=>{if(!panel.hidden && !busy) refresh()});
   function selectAlbum() {
     const id = location.hash.slice(1);
-    if (!busy && ['photos-2026-12-02','photos-2026-12-09'].includes(id)) {
+    if (!busy && ['photos-2026-12-02','photos-2026-12-09','photos-2026-12-16'].includes(id)) {
       event.value = id.slice(7);
       tab.click();
       panel.scrollIntoView();
