@@ -11,7 +11,8 @@
     ]
   },
   "oauthScopes": [
-    "https://www.googleapis.com/auth/drive.file"
+    "https://www.googleapis.com/auth/drive.file",
+    "https://www.googleapis.com/auth/drive.readonly"
   ],
   "webapp": {
     "executeAs": "USER_DEPLOYING",

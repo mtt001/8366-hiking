@@ -1,5 +1,7 @@
 const events = {'2026-12-02': '261202 三貂嶺步道,三瀑連走(合谷,摩天,枇杷洞）', '2026-12-09': '261209 淡江大橋, 八里水岸,輕舟淡水', '2026-12-16': '261216 草嶺古道(福隆-望遠坑-啞口-大里)'};
 const photoName = /^[a-f0-9]{64}\.jpg$/;
+// Photos the owner puts into an album folder by hand (e.g. 260224-01.jpg from a LINE album).
+const ownerPhotoName = /^[A-Za-z0-9_.-]{1,120}\.jpe?g$/i;
 // sha256 of the owner's album admin key (key itself kept outside the repo).
 const adminKeyHash = 'c561f37d9e7fa731b48ba47849bcdba65c245733e56fb6f16743d63facf2d452';
 // sha256 of the shared group Admin password (owner choice 2026-12-07: any member who knows it may delete).
@@ -25,8 +27,39 @@ function setupAlbums() {
     for (const [date, title] of Object.entries(events)) ensureFolder(date, title, root);
   } finally { lock.releaseLock(); }
 }
+// Every folder under the album root whose name starts with yymmdd is an album, keyed 20yy-mm-dd.
+// Owner-made folders (moved from LINE) are browse-only: drive.file cannot write into them.
+function albumFolders_() {
+  const cache = CacheService.getScriptCache();
+  const hit = cache.get('albumFolders');
+  if (hit) return JSON.parse(hit);
+  const properties = PropertiesService.getScriptProperties();
+  const root = properties.getProperty('root');
+  const found = {};
+  if (!root) return found;
+  const own = {};
+  for (const date of Object.keys(events)) { const id = properties.getProperty(date); if (id) own[id] = date; }
+  let pageToken;
+  do {
+    const page = Drive.Files.list({q:"'" + root + "' in parents and trashed = false and mimeType = 'application/vnd.google-apps.folder'",fields:'nextPageToken,files(id,name,createdTime)',orderBy:'createdTime',pageSize:200,pageToken});
+    for (const file of page.files || []) {
+      const m = /^(\d{2})(\d{2})(\d{2})/.exec(file.name.trim());
+      const date = own[file.id] || (m && '20' + m[1] + '-' + m[2] + '-' + m[3]);
+      if (!date || !/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(date)) continue;
+      if (found[date] && !own[file.id]) continue; // same date twice: keep the first (or the app's own)
+      found[date] = {id:file.id, name:file.name.trim(), own:!!own[file.id]};
+    }
+    pageToken = page.nextPageToken;
+  } while (pageToken);
+  try { cache.put('albumFolders', JSON.stringify(found), 300); } catch {}
+  return found;
+}
 function folder_(event) {
-  if (!Object.prototype.hasOwnProperty.call(events,event)) throw Error('未知活動');
+  if (!Object.prototype.hasOwnProperty.call(events,event)) {
+    const album = /^\d{4}-\d{2}-\d{2}$/.test(event || '') && albumFolders_()[event];
+    if (!album) throw Error('未知活動');
+    return album.id;
+  }
   const properties = PropertiesService.getScriptProperties();
   let id = properties.getProperty(event);
   if (id) return id;
@@ -52,7 +85,11 @@ function files_(folder) {
     files.push(...(page.files || []));
     pageToken = page.nextPageToken;
   } while (pageToken);
-  return files.filter(file => photoName.test(file.name));
+  return files.filter(file => photoName.test(file.name) || ownerPhotoName.test(file.name));
+}
+function ownFolder_(event) {
+  if (!Object.prototype.hasOwnProperty.call(events,event)) throw Error('這本相簿只能瀏覽');
+  return folder_(event);
 }
 function json_(value) {
   return ContentService.createTextOutput(JSON.stringify(value)).setMimeType(ContentService.MimeType.JSON);
@@ -83,21 +120,25 @@ function showAlbumFolders() {
 function doGet(e) {
   if (e.parameter.albums) {
     // Menu labels follow the Drive folder names, so renaming a folder renames the album.
-    const properties = PropertiesService.getScriptProperties();
-    const albums = {}, folders = {};
-    for (const date of Object.keys(events)) {
-      const id = properties.getProperty(date);
-      folders[date] = id || '';
-      try { albums[date] = id ? Drive.Files.get(id,{fields:'name'}).name : events[date]; } catch { albums[date] = events[date]; }
+    const albums = {}, folders = {}, browseOnly = [];
+    for (const [date, title] of Object.entries(events)) { albums[date] = title; folders[date] = ''; }
+    for (const [date, album] of Object.entries(albumFolders_())) {
+      albums[date] = album.name; folders[date] = album.id;
+      if (!album.own && !Object.prototype.hasOwnProperty.call(events,date)) browseOnly.push(date);
     }
-    return json_({albums, folders});
+    return json_({albums, folders, browseOnly});
   }
   const files = files_(folder_(e.parameter.event));
   if (!e.parameter.photo) return json_({names:files.map(file => file.name).sort()});
   const file = files.find(file => file.name === e.parameter.photo);
   if (!file) return json_({error:'找不到照片'});
-  const preview = previewFile_(folder_(e.parameter.event), file.name);
-  if (!preview) return json_({error:'預覽尚未建立'});
+  const preview = photoName.test(file.name) && previewFile_(folder_(e.parameter.event), file.name);
+  if (!preview) {
+    // Hand-placed photos have no stored preview; send the file itself.
+    const blob = DriveApp.getFileById(file.id).getBlob();
+    if (blob.getBytes().length > 8000000) return json_({error:'照片太大，無法預覽'});
+    return json_({src:'data:image/jpeg;base64,' + Utilities.base64Encode(blob.getBytes())});
+  }
   const data = Drive.Files.get(preview.id,{alt:'media'});
   return json_({src:data.src});
 }
@@ -107,7 +148,8 @@ function previewFile_(folder, name) {
   return (Drive.Files.list({q:query,fields:'files(id)',pageSize:1}).files || [])[0];
 }
 function doPost(e) {
-  const folder = folder_(e.parameter.event);
+  let folder;
+  try { folder = ownFolder_(e.parameter.event); } catch (error) { return json_({error:error.message}); }
   if (e.parameter.action === 'delete') {
     const name = e.parameter.photo || '';
     const token = e.postData && e.postData.contents || '';
