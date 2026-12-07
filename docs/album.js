@@ -179,7 +179,8 @@
   const phone = matchMedia('(pointer: coarse)').matches;
   const saveOne = document.querySelector('#view-save');
   const saveAll = document.querySelector('#save-all');
-  saveOne.textContent = phone ? '⬇ 存到手機相簿' : '⬇ 下載這張';
+  saveOne.textContent = phone ? '⬇ 存相簿' : '⬇ 下載';
+  saveOne.setAttribute('aria-label', phone ? '存到手機相簿' : '下載這張照片');
   function photoFile(src, number) {
     const bytes = atob(src.slice(src.indexOf(',') + 1));
     const data = new Uint8Array(bytes.length);
@@ -221,7 +222,7 @@
       observer?.unobserve(photo);
       return loadPreview({img:photo, url:photo.dataset.preview, signal:request.signal});
     };
-    const ready = '完整照片 · 點圖可放大 · 左右滑動換張';
+    const ready = '';
     if (img.getAttribute('src') && !img.dataset.thumb) {
       sheet.src = img.src;
       note.textContent = ready;
