@@ -139,6 +139,7 @@
       const {src} = await response.json();
       if (!/^data:image\/jpeg;base64,/.test(src)) throw Error();
       img.src = src;
+      delete img.dataset.thumb;
       const decoded = new Image();
       decoded.src = src;
       await decoded.decode();
@@ -147,7 +148,7 @@
       previews.set(url, thumbnail(decoded));
       remember(activeAlbum);
     } catch {
-      if (signal.aborted || !img.isConnected) return;
+      if (signal.aborted || !img.isConnected || img.dataset.thumb) return;
       img.alt = '照片未載入，可重試讀取相簿。';
       retry.hidden = false;
     }
@@ -178,20 +179,21 @@
     sheet.classList.remove('zoomed');
     sheet.alt = img.alt;
     const fetchPhoto = photo => {
-      if (photo.getAttribute('src')) return Promise.resolve();
+      if (photo.getAttribute('src') && !photo.dataset.thumb) return Promise.resolve();
       observer?.unobserve(photo);
       return loadPreview({img:photo, url:photo.dataset.preview, signal:request.signal});
     };
-    if (img.getAttribute('src')) {
+    const ready = '完整照片 · 點圖可放大 · 左右滑動換張';
+    if (img.getAttribute('src') && !img.dataset.thumb) {
       sheet.src = img.src;
-      note.textContent = '完整照片 · 點圖可放大 · 左右滑動換張';
+      note.textContent = ready;
     } else {
-      sheet.removeAttribute('src');
-      note.textContent = '照片載入中…';
+      if (img.getAttribute('src')) sheet.src = img.src; else sheet.removeAttribute('src');
+      note.textContent = '清晰照片載入中…';
       fetchPhoto(img).then(() => {
         if (viewing !== card) return;
-        if (img.getAttribute('src')) { sheet.src = img.src; note.textContent = '完整照片 · 點圖可放大 · 左右滑動換張'; }
-        else note.textContent = '照片暫時無法載入。';
+        if (img.getAttribute('src') && !img.dataset.thumb) { sheet.src = img.src; note.textContent = ready; }
+        else note.textContent = '清晰照片暫時無法載入。';
       });
     }
     const next = cards[index + 1]?.querySelector('img');
@@ -248,8 +250,9 @@
         card.append(remove);
       }
       fragment.append(card);
-      if (previews.has(url.href)) img.src = previews.get(url.href);
-      else observer.observe(img);
+      // A saved thumbnail shows at once; the sharp 1600px preview replaces it when it scrolls into view.
+      if (previews.has(url.href)) { img.src = previews.get(url.href); img.dataset.thumb = '1'; }
+      observer.observe(img);
     }
     gallery.replaceChildren(fragment);
   }
