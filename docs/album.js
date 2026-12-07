@@ -205,7 +205,13 @@
         remove.className = 'album-delete';
         remove.textContent = '🗑';
         remove.setAttribute('aria-label','刪除這張照片');
-        remove.onclick = () => deletePhoto(name);
+        remove.onclick = () => {
+          if (remove.dataset.armed) { clearTimeout(remove.timer); deletePhoto(name, remove); return; }
+          remove.dataset.armed = '1';
+          remove.textContent = '確定刪除？';
+          remove.classList.add('armed');
+          remove.timer = setTimeout(() => { delete remove.dataset.armed; remove.textContent = '🗑'; remove.classList.remove('armed'); }, 5000);
+        };
         card.append(remove);
       }
       fragment.append(card);
@@ -214,8 +220,8 @@
     }
     gallery.replaceChildren(fragment);
   }
-  async function deletePhoto(name) {
-    if (!confirm('刪除這張照片？照片會移到雲端硬碟垃圾桶，30 天內可由管理員救回。')) return;
+  async function deletePhoto(name, button) {
+    if (button) { button.disabled = true; button.textContent = '刪除中…'; }
     const owner = readMine().find(row => row.event === event.value && row.name === name);
     const token = owner?.token || readAdmin();
     if (!token) { albumNote.textContent = '無法刪除：找不到這張照片的刪除權杖。'; return; }
@@ -238,6 +244,7 @@
       refresh();
     } catch (error) {
       albumNote.textContent = '無法刪除：' + (error.message || '請稍後重試。');
+      if (button) { button.disabled = false; delete button.dataset.armed; button.classList.remove('armed'); button.textContent = '🗑'; }
     }
   }
   async function readNames(url, signal) {
