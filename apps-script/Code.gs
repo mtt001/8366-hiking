@@ -27,7 +27,8 @@ function setupAlbums() {
     for (const [date, title] of Object.entries(events)) ensureFolder(date, title, root);
   } finally { lock.releaseLock(); }
 }
-// Every folder under the album root whose name starts with yymmdd is an album, keyed 20yy-mm-dd.
+// Every folder under the album root is an album (owner 2026-12-07), keyed 20yy-mm-dd from a yymmdd
+// name prefix, else from the folder's creation date; a second album on the same date gets ~2, ~3 ...
 // Owner-made folders (moved from LINE) are browse-only: drive.file cannot write into them.
 function albumFolders_() {
   const cache = CacheService.getScriptCache();
@@ -39,24 +40,31 @@ function albumFolders_() {
   if (!root) return found;
   const own = {};
   for (const date of Object.keys(events)) { const id = properties.getProperty(date); if (id) own[id] = date; }
+  const all = [];
   let pageToken;
   do {
     const page = Drive.Files.list({q:"'" + root + "' in parents and trashed = false and mimeType = 'application/vnd.google-apps.folder'",fields:'nextPageToken,files(id,name,createdTime)',orderBy:'createdTime',pageSize:200,pageToken});
-    for (const file of page.files || []) {
-      const m = /^(\d{2})(\d{2})(\d{2})/.exec(file.name.trim());
-      const date = own[file.id] || (m && '20' + m[1] + '-' + m[2] + '-' + m[3]);
-      if (!date || !/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(date)) continue;
-      if (found[date] && !own[file.id]) continue; // same date twice: keep the first (or the app's own)
-      found[date] = {id:file.id, name:file.name.trim(), own:!!own[file.id]};
-    }
+    all.push(...(page.files || []));
     pageToken = page.nextPageToken;
   } while (pageToken);
+  // The app's own outing folders keep their dates; others take the next free key.
+  all.sort((a, b) => (own[b.id] ? 1 : 0) - (own[a.id] ? 1 : 0));
+  {
+    for (const file of all) {
+      const m = /^(\d{2})(\d{2})(\d{2})/.exec(file.name.trim());
+      let date = own[file.id] || (m && '20' + m[1] + '-' + m[2] + '-' + m[3]);
+      if (!date || !/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(date)) date = Utilities.formatDate(new Date(file.createdTime),'Asia/Taipei','yyyy-MM-dd');
+      let key = date;
+      for (let n = 2; found[key]; n++) key = date + '~' + n;
+      found[key] = {id:file.id, name:file.name.trim(), own:!!own[file.id]};
+    }
+  }
   try { cache.put('albumFolders', JSON.stringify(found), 300); } catch {}
   return found;
 }
 function folder_(event) {
   if (!Object.prototype.hasOwnProperty.call(events,event)) {
-    const album = /^\d{4}-\d{2}-\d{2}$/.test(event || '') && albumFolders_()[event];
+    const album = /^\d{4}-\d{2}-\d{2}(~\d{1,3})?$/.test(event || '') && albumFolders_()[event];
     if (!album) throw Error('未知活動');
     return album.id;
   }

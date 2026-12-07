@@ -78,7 +78,7 @@
     fetch(labels.href,{credentials:'omit'}).then(response => response.json()).then(({albums, browseOnly: readOnly}) => {
       if (Array.isArray(readOnly)) browseOnly = new Set(readOnly);
       for (const [date, raw] of Object.entries(albums || {})) {
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || typeof raw !== 'string' || !/^\d{6}/.test(raw.trim())) continue;
+        if (!/^\d{4}-\d{2}-\d{2}(~\d{1,3})?$/.test(date) || typeof raw !== 'string' || !raw.trim()) continue;
         let option = [...event.options].find(item => item.value === date);
         if (!option) { option = document.createElement('option'); option.value = date; event.append(option); }
         option.textContent = raw.trim().slice(0,80);
@@ -118,7 +118,7 @@
       const button = document.createElement('button');
       button.type = 'button';
       const date = document.createElement('b');
-      date.textContent = option.value.slice(5).replace('-','/');
+      date.textContent = option.value.slice(5,10).replace('-','/');
       button.append(date, option.textContent.replace(/^\d{6}\s*/,''));
       if (option.value === event.value) button.setAttribute('aria-current','true');
       button.onclick = () => {
