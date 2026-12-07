@@ -1,4 +1,4 @@
-const events = {'2026-12-02': '三貂嶺健行', '2026-12-09': '淡江大橋・八里水岸'};
+const events = {'2026-12-02': '261202 三貂嶺步道,三瀑連走(合谷,摩天,枇杷洞）', '2026-12-09': '261209 淡江大橋, 八里水岸,輕舟過江到淡水'};
 const photoName = /^[a-f0-9]{64}\.jpg$/;
 // sha256 of the owner's album admin key (key itself kept outside the repo).
 const adminKeyHash = 'c561f37d9e7fa731b48ba47849bcdba65c245733e56fb6f16743d63facf2d452';
@@ -22,7 +22,7 @@ function setupAlbums() {
       return id;
     }
     const root = ensureFolder('root', '8366 健行出發！活動相簿');
-    for (const [date, title] of Object.entries(events)) ensureFolder(date, date + ' ' + title, root);
+    for (const [date, title] of Object.entries(events)) ensureFolder(date, title, root);
   } finally { lock.releaseLock(); }
 }
 function folder_(event) {
