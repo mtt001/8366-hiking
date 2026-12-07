@@ -86,6 +86,7 @@
     labels.searchParams.set('albums','1');
     fetch(labels.href,{credentials:'omit'}).then(response => response.json()).then(({albums, browseOnly: readOnly, counts}) => {
       if (Array.isArray(readOnly)) browseOnly = new Set(readOnly);
+      if (counts && typeof counts === 'object') countsReady = true;
       if (counts && typeof counts === 'object') for (const [key, n] of Object.entries(counts)) if (Number.isInteger(n) && !photoCounts.has(key)) photoCounts.set(key, n);
       for (const [date, raw] of Object.entries(albums || {})) {
         if (!/^\d{4}-\d{2}-\d{2}(~\d{1,3})?$/.test(date) || typeof raw !== 'string' || !raw.trim()) continue;
@@ -117,8 +118,21 @@
     span.textContent = empty ? '(0) Empty' : '(' + n + ')';
     return span;
   }
+  // Totals next to the heading, e.g. 最近活動相簿 (85 本, 共 1,030 張相片).
+  const stats = document.createElement('small');
+  stats.className = 'album-stats';
+  panel.querySelector('h2')?.append(stats);
+  let countsReady = false;
+  function updateStats() {
+    if (!countsReady) { stats.textContent = ''; return; }
+    const keys = [...event.options].map(option => option.value);
+    const known = keys.filter(key => photoCounts.has(key));
+    const photos = known.reduce((sum, key) => sum + photoCounts.get(key), 0);
+    stats.textContent = ' (' + keys.length + ' 本' + (known.length ? ', 共 ' + photos.toLocaleString('en-US') + ' 張相片' : '') + ')';
+  }
   function setCount(key, n) {
     photoCounts.set(key, n);
+    updateStats();
     const old = list.querySelector('button[data-album="' + key + '"] .album-count');
     old?.replaceWith(countBadge(key));
   }
@@ -138,7 +152,7 @@
     years.replaceChildren(...all.map(year => {
       const button = document.createElement('button');
       button.type = 'button';
-      button.textContent = year;
+      button.textContent = year + ' (' + options.filter(option => option.value.startsWith(year)).length + ')';
       button.setAttribute('aria-pressed', String(year === shownYear));
       button.onclick = () => { shownYear = year; buildBrowser(); };
       return button;
@@ -168,6 +182,7 @@
       return item;
     }));
     albumTitle.textContent = event.selectedOptions[0]?.textContent || '';
+    updateStats();
     // Scroll only the list (not the page) so the chosen album is visible.
     const current = list.querySelector('[aria-current]');
     if (current) {
