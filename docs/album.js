@@ -211,7 +211,7 @@
     if (next) fetchPhoto(next);
     window.setViewerNav?.({index, total:cards.length, go:i => openAlbumPhoto(cards[i])});
     if (!dialog.open) dialog.showModal();
-    dialog.scrollTop = 0;
+    sheet.parentElement.scrollTop = 0;
   }
 
   function render(names) {
@@ -557,7 +557,7 @@
       const siblings = group ? [...group.querySelectorAll('a')] : [link];
       window.setViewerNav({index:siblings.indexOf(link), total:siblings.length, go:i => openLink(siblings[i])});
       if (!dialog.open) dialog.showModal();
-      dialog.scrollTop = 0;
+      sheet.parentElement.scrollTop = 0;
       const full = new Image();
       full.onload = () => {
         if(id !== generation) return;
@@ -579,7 +579,7 @@
     const zoomed = sheet.classList.toggle('zoomed');
     if (zoomed) {
       box.scrollLeft = x * sheet.clientWidth - box.clientWidth / 2;
-      dialog.scrollTop = sheet.offsetTop + y * sheet.clientHeight - dialog.clientHeight / 2;
+      box.scrollTop = y * sheet.clientHeight - box.clientHeight / 2;
     }
   });
   document.querySelector('#dismiss-map').onclick = () => dialog.close();
