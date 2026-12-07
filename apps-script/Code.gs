@@ -133,6 +133,10 @@ function makeAdminKey() {
   PropertiesService.getScriptProperties().setProperty('ADMIN_KEY_HASH',sha256_(key));
   Logger.log('相簿管理員金鑰（只顯示這一次，請立即保存）：' + key);
 }
+function authorizeFetch() {
+  // Run once from the editor to grant the fetch permission used for Drive thumbnails.
+  Logger.log('縮圖權限 OK：' + UrlFetchApp.fetch('https://www.google.com/generate_204',{muteHttpExceptions:true}).getResponseCode());
+}
 function showAlbumFolders() {
   const properties = PropertiesService.getScriptProperties();
   const root = properties.getProperty('root');
