@@ -420,7 +420,7 @@
 <script>
 (()=>{
 const root=document.getElementById('club8366');
-const buttons=root.querySelectorAll('nav button');
+const buttons=root.querySelectorAll('nav button[aria-controls]');
 for(const button of buttons) button.onclick=()=>{for(const item of buttons){const selected=item===button;item.setAttribute('aria-expanded',String(selected));document.getElementById(item.getAttribute('aria-controls')).hidden=!selected;}};
 })();
 </script>
