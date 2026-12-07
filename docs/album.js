@@ -224,7 +224,11 @@
     if (button) { button.disabled = true; button.textContent = '刪除中…'; }
     const owner = readMine().find(row => row.event === event.value && row.name === name);
     const token = owner?.token || readAdmin();
-    if (!token) { albumNote.textContent = '無法刪除：找不到這張照片的刪除權杖。'; return; }
+    if (!token) {
+      albumNote.textContent = '無法刪除：沒有這張照片的刪除權限。管理員請到網址加 #admin 重新登入。';
+      if (button) { button.disabled = false; delete button.dataset.armed; button.classList.remove('armed'); button.textContent = '🗑'; }
+      return;
+    }
     const url = new URL(albumUrl());
     url.searchParams.set('action','delete');
     url.searchParams.set('photo',name);
