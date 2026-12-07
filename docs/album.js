@@ -174,6 +174,33 @@
     }
   }
 
+  // Saving photos: phones get the share sheet ("儲存影像" puts them in the photo library);
+  // computers download, and Chrome/Edge can write a whole album into a folder the member picks.
+  const phone = matchMedia('(pointer: coarse)').matches;
+  const saveOne = document.querySelector('#view-save');
+  const saveAll = document.querySelector('#save-all');
+  saveOne.textContent = phone ? '⬇ 存到手機相簿' : '⬇ 下載這張';
+  function photoFile(src, number) {
+    const bytes = atob(src.slice(src.indexOf(',') + 1));
+    const data = new Uint8Array(bytes.length);
+    for (let i = 0; i < bytes.length; i++) data[i] = bytes.charCodeAt(i);
+    const prefix = (event.selectedOptions[0].text.match(/^\d{6}/) || [event.value])[0];
+    return new File([data], prefix + '-' + String(number).padStart(2,'0') + '.jpg', {type:'image/jpeg'});
+  }
+  function download(file) {
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(file);
+    link.download = file.name;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+  }
+  async function shareFiles(files) {
+    try { await navigator.share({files}); return true; }
+    catch (error) { return error?.name === 'AbortError' ? false : null; }
+  }
+  const canShare = files => phone && navigator.canShare?.({files});
   let viewing = null;
   function openAlbumPhoto(card) {
     const dialog = document.querySelector('#route-view');
@@ -210,6 +237,15 @@
     const next = cards[index + 1]?.querySelector('img');
     if (next) fetchPhoto(next);
     window.setViewerNav?.({index, total:cards.length, go:i => openAlbumPhoto(cards[i])});
+    saveOne.hidden = false;
+    saveOne.onclick = async () => {
+      if (!img.getAttribute('src') || img.dataset.thumb) { note.textContent = '清晰照片載入中，請稍候再存。'; return; }
+      const file = photoFile(img.src, index + 1);
+      if (canShare([file])) {
+        const shared = await shareFiles([file]);
+        if (shared === null) download(file);
+      } else download(file);
+    };
     if (!dialog.open) dialog.showModal();
     sheet.parentElement.scrollTop = 0;
   }
@@ -234,6 +270,7 @@
       url.searchParams.set('photo', name);
       const card = document.createElement('div');
       card.className = 'album-photo';
+      card.dataset.name = name;
       const link = document.createElement('a');
       link.href = '#';
       link.setAttribute('aria-label','看大圖：' + event.selectedOptions[0].text + '活動照片');
@@ -295,7 +332,7 @@
       if (warmList?.url === current) warmList = null;
       remember(current);
       card?.remove();
-      albumNote.textContent = '已刪除 · 相簿共 ' + names.length + ' 張照片';
+      albumNote.textContent = '已刪除 · 相簿共 ' + names.length + ' 張照片'; resetSaveAll();
     } catch (error) {
       card?.classList.remove('deleting');
       albumNote.textContent = '無法刪除：' + (error.message || '請稍後重試。');
@@ -366,6 +403,7 @@
       remember(current);
       const total = highlights.hidden ? names.length : new Set([...publishedNames, ...names]).size;
       albumNote.textContent = total ? '相簿共 ' + total + ' 張照片' : '相簿還沒有照片，可上傳第一張。';
+      resetSaveAll();
     } catch {
       if (request !== controller) return;
       albumNote.textContent = cache.has(current) ? '連線暫時中斷，顯示上次讀取的相簿。' : '暫時無法讀取相簿。';
@@ -375,6 +413,78 @@
       if (request === controller) gallery.setAttribute('aria-busy','false');
     }
   }
+
+
+  // "全部下載": phones prepare every photo first, then a second tap opens the share sheet
+  // (iOS only allows the sheet straight from a tap).
+  let prepared = null;
+  function resetSaveAll() {
+    prepared = null;
+    const count = (cache.get(albumUrl()) || []).length;
+    saveAll.hidden = !count;
+    saveAll.disabled = false;
+    saveAll.textContent = phone ? '⬇ 全部存到手機（' + count + ' 張）' : '⬇ 下載全部照片（' + count + ' 張）';
+  }
+  async function fullSrc(name) {
+    const card = [...gallery.querySelectorAll('.album-photo')].find(item => item.dataset.name === name);
+    const img = card?.querySelector('img');
+    if (img?.getAttribute('src') && !img.dataset.thumb) return img.src;
+    const url = new URL(albumUrl());
+    url.searchParams.set('photo', name);
+    const response = await fetch(url, {credentials:'omit'});
+    const {src} = await response.json();
+    if (!/^data:image\/jpeg;base64,/.test(src || '')) throw Error();
+    return src;
+  }
+  async function collect(names) {
+    const files = [];
+    for (const [i, name] of names.entries()) {
+      saveAll.textContent = '準備中… ' + (i + 1) + ' / ' + names.length;
+      files.push(photoFile(await fullSrc(name), i + 1));
+    }
+    return files;
+  }
+  saveAll.onclick = async () => {
+    const album = albumUrl();
+    const names = cache.get(album) || [];
+    if (!names.length) return;
+    if (prepared?.album === album) {
+      const shared = await shareFiles(prepared.files);
+      if (shared === null) prepared.files.forEach(download);
+      if (shared !== false) { albumNote.textContent = '已交給手機儲存 ' + prepared.files.length + ' 張照片。'; resetSaveAll(); }
+      return;
+    }
+    let folder = null;
+    if (!phone && window.showDirectoryPicker) {
+      try { folder = await showDirectoryPicker({mode:'readwrite'}); }
+      catch { return; }
+    }
+    saveAll.disabled = true;
+    try {
+      const files = await collect(names);
+      if (albumUrl() !== album) return;
+      if (folder) {
+        for (const file of files) {
+          const writer = await (await folder.getFileHandle(file.name, {create:true})).createWritable();
+          await writer.write(file);
+          await writer.close();
+        }
+        albumNote.textContent = '已存 ' + files.length + ' 張照片到「' + folder.name + '」資料夾。';
+        resetSaveAll();
+      } else if (canShare(files)) {
+        prepared = {album, files};
+        saveAll.disabled = false;
+        saveAll.textContent = '✓ 已準備好，點這裡存 ' + files.length + ' 張到手機';
+      } else {
+        for (const file of files) { download(file); await new Promise(done => setTimeout(done, 400)); }
+        albumNote.textContent = '已下載 ' + files.length + ' 張照片。';
+        resetSaveAll();
+      }
+    } catch {
+      albumNote.textContent = '下載照片時連線中斷，請再試一次。';
+      resetSaveAll();
+    }
+  };
 
   async function send(photo, url, position, done) {
     meter.hidden = false;
@@ -547,6 +657,7 @@
       document.querySelector('#route-name').textContent = label;
       const original = document.querySelector('#open-original');
       original.hidden = false;
+      document.querySelector('#view-save').hidden = true;
       original.href = link.href;
       sheet.alt = label;
       sheet.classList.remove('zoomed');
