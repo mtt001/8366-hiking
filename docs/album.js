@@ -41,15 +41,34 @@
   function saveMine(value) { try { localStorage.setItem(mineKey, JSON.stringify(value)); } catch {} }
   function readAdmin() { try { return localStorage.getItem(adminKey) || ''; } catch { return ''; } }
   function storeOwner(item) { const mine = readMine().filter(row => row.event !== item.event || row.name !== item.name); mine.push(item); saveMine(mine); }
-  let adminPrompted = false;
+  function saveAdmin(value) { try { value ? localStorage.setItem(adminKey, value) : localStorage.removeItem(adminKey); } catch {} }
+  let adminBox;
   function promptAdmin() {
-    if (adminPrompted || !location.hash.toLowerCase().includes('admin')) return;
-    adminPrompted = true;
-    if (readAdmin()) return;
-    const key = prompt('請輸入相簿管理員金鑰');
-    if (key) { try { localStorage.setItem(adminKey, key); } catch {} }
+    if (!location.hash.toLowerCase().includes('admin')) { adminBox?.remove(); adminBox = null; return; }
+    adminBox?.remove();
+    adminBox = document.createElement('form');
+    adminBox.className = 'admin-login';
+    adminBox.method = 'post';
+    adminBox.action = '#pic8366';
+    if (readAdmin()) {
+      adminBox.innerHTML = '<p>已登入相簿管理員，每張照片都會顯示 🗑。</p><button type="button">登出管理員</button>';
+      adminBox.querySelector('button').onclick = () => { saveAdmin(''); promptAdmin(); refresh(); };
+    } else {
+      adminBox.innerHTML = '<p>相簿管理員登入（可存進 Apple 密碼，之後用 Touch ID／Face ID 自動填入）</p>'
+        + '<label>帳號 <input name="username" autocomplete="username" value="8366相簿管理員" readonly></label>'
+        + '<label>金鑰 <input name="password" type="password" autocomplete="current-password" required></label>'
+        + '<button type="submit">登入</button>';
+      adminBox.onsubmit = e => {
+        e.preventDefault();
+        const key = adminBox.elements.password.value.trim();
+        if (!key) return;
+        saveAdmin(key);
+        promptAdmin();
+        refresh();
+      };
+    }
+    panel.querySelector('h2').after(adminBox);
   }
-  promptAdmin();
   function albumUrl(date = event.value) {
     if (!backend) return '';
     const url = new URL(backend);
@@ -207,6 +226,7 @@
     try {
       const response = await fetch(url.href,{method:'POST',body:token,headers:{'Content-Type':'text/plain'},credentials:'omit'});
       const result = await response.json();
+      if (result.error === '沒有刪除權限' && !owner?.token && readAdmin()) { saveAdmin(''); promptAdmin(); throw Error('管理員金鑰不正確，已登出，請重新登入。'); }
       if (!response.ok || result.deleted !== name) throw Error(result.error || '相簿暫時無法確認刪除。');
       saveMine(readMine().filter(row => row.event !== event.value || row.name !== name));
       const current = albumUrl();
@@ -392,7 +412,7 @@
   function selectAlbum() {
     promptAdmin();
     const id = location.hash.slice(1);
-    if (id.toLowerCase().includes('admin') && readAdmin()) {
+    if (id.toLowerCase().includes('admin')) {
       if (panel.hidden) tab.click();
       panel.scrollIntoView();
       return;
