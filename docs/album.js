@@ -198,7 +198,7 @@
       const response = await fetch(url, {credentials:'omit', signal});
       if (!response.ok) throw Error();
       const {src} = await response.json();
-      if (!/^data:image\/jpeg;base64,/.test(src)) throw Error();
+      if (!/^data:image\/(jpeg|png|webp|gif);base64,/.test(src)) throw Error();
       img.src = src;
       delete img.dataset.thumb;
       const decoded = new Image();
@@ -236,7 +236,9 @@
     const data = new Uint8Array(bytes.length);
     for (let i = 0; i < bytes.length; i++) data[i] = bytes.charCodeAt(i);
     const prefix = (event.selectedOptions[0].text.match(/^\d{6}/) || [event.value])[0];
-    return new File([data], prefix + '-' + String(number).padStart(2,'0') + '.jpg', {type:'image/jpeg'});
+    const type = src.slice(5, src.indexOf(';'));
+    const ext = {'image/png':'.png','image/webp':'.webp','image/gif':'.gif'}[type] || '.jpg';
+    return new File([data], prefix + '-' + String(number).padStart(2,'0') + ext, {type});
   }
   function download(file) {
     const link = document.createElement('a');
@@ -484,7 +486,7 @@
     url.searchParams.set('photo', name);
     const response = await fetch(url, {credentials:'omit'});
     const {src} = await response.json();
-    if (!/^data:image\/jpeg;base64,/.test(src || '')) throw Error();
+    if (!/^data:image\/(jpeg|png|webp|gif);base64,/.test(src || '')) throw Error();
     return src;
   }
   async function collect(names) {

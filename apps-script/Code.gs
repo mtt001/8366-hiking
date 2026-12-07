@@ -1,7 +1,6 @@
 const events = {'2026-12-02': '261202 三貂嶺步道,三瀑連走(合谷,摩天,枇杷洞）', '2026-12-09': '261209 淡江大橋, 八里水岸,輕舟淡水', '2026-12-16': '261216 草嶺古道(福隆-望遠坑-啞口-大里)'};
 const photoName = /^[a-f0-9]{64}\.jpg$/;
 // Photos the owner puts into an album folder by hand (e.g. 260224-01.jpg from a LINE album).
-const ownerPhotoName = /^[A-Za-z0-9_.-]{1,120}\.jpe?g$/i;
 // sha256 of the owner's album admin key (key itself kept outside the repo).
 const adminKeyHash = 'c561f37d9e7fa731b48ba47849bcdba65c245733e56fb6f16743d63facf2d452';
 // sha256 of the shared group Admin password (owner choice 2026-12-07: any member who knows it may delete).
@@ -89,11 +88,29 @@ function files_(folder) {
   const files = [];
   let pageToken;
   do {
-    const page = Drive.Files.list({q:"'" + folder + "' in parents and trashed = false and mimeType = 'image/jpeg'",fields:'nextPageToken,files(id,name)',pageSize:100,pageToken});
+    // Any image the owner drops into a folder counts (HEIC, PNG, any file name).
+    const page = Drive.Files.list({q:"'" + folder + "' in parents and trashed = false and mimeType contains 'image/'",fields:'nextPageToken,files(id,name,mimeType)',pageSize:100,pageToken});
     files.push(...(page.files || []));
     pageToken = page.nextPageToken;
   } while (pageToken);
-  return files.filter(file => photoName.test(file.name) || ownerPhotoName.test(file.name));
+  return files.filter(file => file.name && file.name.length <= 200);
+}
+function ownerPreview_(file) {
+  // Hand-placed photos have no stored preview: use Drive's resized thumbnail, so large or HEIC photos still show.
+  try {
+    const link = Drive.Files.get(file.id,{fields:'thumbnailLink'}).thumbnailLink;
+    if (link) {
+      const response = UrlFetchApp.fetch(link.replace(/=s\d+$/,'') + '=s1600',{headers:{Authorization:'Bearer ' + ScriptApp.getOAuthToken()},muteHttpExceptions:true});
+      const blob = response.getBlob();
+      const type = blob.getContentType();
+      if (response.getResponseCode() === 200 && /^image\/(jpeg|png|webp|gif)$/.test(type)) return 'data:' + type + ';base64,' + Utilities.base64Encode(blob.getBytes());
+    }
+  } catch {}
+  // No thumbnail yet (new upload): send the file itself if a browser can show it.
+  if (!/^image\/(jpeg|png|webp|gif)$/.test(file.mimeType)) return '';
+  const blob = DriveApp.getFileById(file.id).getBlob();
+  if (blob.getBytes().length > 8000000) return '';
+  return 'data:' + file.mimeType + ';base64,' + Utilities.base64Encode(blob.getBytes());
 }
 function ownFolder_(event) {
   if (!Object.prototype.hasOwnProperty.call(events,event)) throw Error('這本相簿只能瀏覽');
@@ -115,6 +132,10 @@ function makeAdminKey() {
   const key = Utilities.getUuid() + Utilities.getUuid();
   PropertiesService.getScriptProperties().setProperty('ADMIN_KEY_HASH',sha256_(key));
   Logger.log('相簿管理員金鑰（只顯示這一次，請立即保存）：' + key);
+}
+function authorizeFetch() {
+  // Run once from the editor to grant the fetch permission used for Drive thumbnails.
+  Logger.log('縮圖權限 OK：' + UrlFetchApp.fetch('https://www.google.com/generate_204',{muteHttpExceptions:true}).getResponseCode());
 }
 function showAlbumFolders() {
   const properties = PropertiesService.getScriptProperties();
@@ -142,10 +163,8 @@ function doGet(e) {
   if (!file) return json_({error:'找不到照片'});
   const preview = photoName.test(file.name) && previewFile_(folder_(e.parameter.event), file.name);
   if (!preview) {
-    // Hand-placed photos have no stored preview; send the file itself.
-    const blob = DriveApp.getFileById(file.id).getBlob();
-    if (blob.getBytes().length > 8000000) return json_({error:'照片太大，無法預覽'});
-    return json_({src:'data:image/jpeg;base64,' + Utilities.base64Encode(blob.getBytes())});
+    const src = ownerPreview_(file);
+    return json_(src ? {src} : {error:'這張照片還在處理中，請稍後再看'});
   }
   const data = Drive.Files.get(preview.id,{alt:'media'});
   return json_({src:data.src});
