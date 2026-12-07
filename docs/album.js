@@ -1,6 +1,12 @@
 (() => {
   const panel = document.querySelector('#pic8366');
   const event = panel.querySelector('select');
+  // Default to the latest outing on or before today (Taipei); on hike day it is that day's album.
+  {
+    const today = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei'}).format(new Date());
+    const dates = [...event.options].map(option => option.value).sort();
+    event.value = dates.filter(date => date <= today).pop() || dates[0];
+  }
   const files = panel.querySelector('input');
   const selection = document.querySelector('#selection');
   const uploadNote = document.querySelector('#upload-note');
