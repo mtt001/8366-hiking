@@ -2,11 +2,20 @@
   const panel = document.querySelector('#pic8366');
   const event = panel.querySelector('select');
   // Default to the latest outing on or before today (Taipei); on hike day it is that day's album.
-  {
-    const today = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei'}).format(new Date());
+  const today = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei'}).format(new Date());
+  const latestDone = () => {
     const dates = [...event.options].map(option => option.value).sort();
-    event.value = dates.filter(date => date <= today).pop() || dates[0];
+    return dates.filter(date => date.slice(0,10) <= today).pop() || dates[0];
+  };
+  event.value = latestDone();
+  // Opening or reloading the page starts at the top with the default album (owner 2026-12-07),
+  // so an old #photos-… address from an earlier visit is dropped.
+  if (location.hash.startsWith('#photos-')) history.replaceState(null,'',location.pathname + location.search);
+  if (performance.getEntriesByType('navigation')[0]?.type !== 'back_forward') {
+    history.scrollRestoration = 'manual';
+    window.scrollTo(0, 0);
   }
+  let userPicked = false;
   const files = panel.querySelector('input');
   const selection = document.querySelector('#selection');
   const uploadNote = document.querySelector('#upload-note');
@@ -83,10 +92,7 @@
         if (!option) { option = document.createElement('option'); option.value = date; event.append(option); }
         option.textContent = raw.trim().slice(0,80);
       }
-      buildBrowser();
-      // A link to an album that only the backend knows (#photos-2026-02-24) opens once the list arrives.
-      const linked = location.hash.slice(8);
-      if (linked && linked !== event.value && selectAlbum()) return;
+      if (!userPicked) event.value = latestDone();
       showOuting();
       if (activeAlbum) { activeAlbum = ''; refresh(); }
     }).catch(() => {});
@@ -98,6 +104,12 @@
   let shownYear = '';
   // Albums the owner moved into Drive by hand: members can view and save, not upload or delete.
   let browseOnly = new Set();
+  function tag(text) {
+    const small = document.createElement('small');
+    small.className = 'album-tag';
+    small.textContent = text;
+    return small;
+  }
   function buildBrowser() {
     const options = [...event.options].sort((a, b) => b.value.localeCompare(a.value));
     const chosen = event.value;
@@ -121,7 +133,11 @@
       date.textContent = option.value.slice(5,10).replace('-','/');
       button.append(date, option.textContent.replace(/^\d{6}\s*/,''));
       if (option.value === event.value) button.setAttribute('aria-current','true');
+      // Latest finished outing stands out; planned outings (after today) are faded.
+      if (option.value === latestDone()) { button.classList.add('latest'); button.append(tag('最近完成')); }
+      else if (option.value.slice(0,10) > today) { button.classList.add('upcoming'); button.append(tag('規劃中')); }
       button.onclick = () => {
+        userPicked = true;
         if (busy || option.value === event.value) return;
         event.value = option.value;
         event.onchange();
@@ -130,7 +146,12 @@
       return item;
     }));
     albumTitle.textContent = event.selectedOptions[0]?.textContent || '';
-    list.querySelector('[aria-current]')?.scrollIntoView({block:'nearest'});
+    // Scroll only the list (not the page) so the chosen album is visible.
+    const current = list.querySelector('[aria-current]');
+    if (current) {
+      const top = current.getBoundingClientRect().top - list.getBoundingClientRect().top;
+      if (top < 0 || top + current.offsetHeight > list.clientHeight) list.scrollTop += top - 8;
+    }
   }
   function needAdmin() {
     toast.textContent = '🔒 刪除照片,需要 Admin 權限：請先按上方「Admin」輸入密碼。';
@@ -635,7 +656,6 @@
   }
   showOuting();
   event.onchange = () => {
-    history.replaceState(null,'','#photos-'+event.value);
     uploadNote.textContent = '';
     showOuting();
     refresh();
@@ -644,6 +664,7 @@
   function selectAlbum() {
     const id = location.hash.slice(1);
     if (!busy && id.startsWith('photos-') && [...event.options].some(option => option.value === id.slice(7))) {
+      userPicked = true;
       if (event.value !== id.slice(7) || !activeAlbum) { event.value = id.slice(7); shownYear = ''; showOuting(); refresh(); }
       panel.scrollIntoView();
       return true;
