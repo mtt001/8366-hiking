@@ -75,12 +75,62 @@
   if (backend) {
     const labels = new URL(backend);
     labels.searchParams.set('albums','1');
-    fetch(labels.href,{credentials:'omit'}).then(response => response.json()).then(({albums}) => {
-      for (const option of event.options) {
-        const name = albums?.[option.value];
-        if (typeof name === 'string' && /^\d{6} /.test(name.trim())) option.textContent = name.trim().slice(0,80);
+    fetch(labels.href,{credentials:'omit'}).then(response => response.json()).then(({albums, browseOnly: readOnly}) => {
+      if (Array.isArray(readOnly)) browseOnly = new Set(readOnly);
+      for (const [date, raw] of Object.entries(albums || {})) {
+        if (!/^\d{4}-\d{2}-\d{2}(~\d{1,3})?$/.test(date) || typeof raw !== 'string' || !raw.trim()) continue;
+        let option = [...event.options].find(item => item.value === date);
+        if (!option) { option = document.createElement('option'); option.value = date; event.append(option); }
+        option.textContent = raw.trim().slice(0,80);
       }
+      buildBrowser();
+      // A link to an album that only the backend knows (#photos-2026-02-24) opens once the list arrives.
+      const linked = location.hash.slice(8);
+      if (linked && linked !== event.value && selectAlbum()) return;
+      showOuting();
+      if (activeAlbum) { activeAlbum = ''; refresh(); }
     }).catch(() => {});
+  }
+  // Albums by year: year buttons on top, that year's outings in a short scrolling list (owner 2026-12-07).
+  const years = panel.querySelector('.album-years');
+  const list = panel.querySelector('.album-list');
+  const albumTitle = panel.querySelector('#album-title');
+  let shownYear = '';
+  // Albums the owner moved into Drive by hand: members can view and save, not upload or delete.
+  let browseOnly = new Set();
+  function buildBrowser() {
+    const options = [...event.options].sort((a, b) => b.value.localeCompare(a.value));
+    const chosen = event.value;
+    event.replaceChildren(...options);
+    event.value = chosen;
+    const all = [...new Set(options.map(option => option.value.slice(0,4)))];
+    if (!all.includes(shownYear)) shownYear = event.value.slice(0,4);
+    years.replaceChildren(...all.map(year => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = year;
+      button.setAttribute('aria-pressed', String(year === shownYear));
+      button.onclick = () => { shownYear = year; buildBrowser(); };
+      return button;
+    }));
+    list.replaceChildren(...options.filter(option => option.value.startsWith(shownYear)).map(option => {
+      const item = document.createElement('li');
+      const button = document.createElement('button');
+      button.type = 'button';
+      const date = document.createElement('b');
+      date.textContent = option.value.slice(5,10).replace('-','/');
+      button.append(date, option.textContent.replace(/^\d{6}\s*/,''));
+      if (option.value === event.value) button.setAttribute('aria-current','true');
+      button.onclick = () => {
+        if (busy || option.value === event.value) return;
+        event.value = option.value;
+        event.onchange();
+      };
+      item.append(button);
+      return item;
+    }));
+    albumTitle.textContent = event.selectedOptions[0]?.textContent || '';
+    list.querySelector('[aria-current]')?.scrollIntoView({block:'nearest'});
   }
   function needAdmin() {
     toast.textContent = '🔒 刪除照片,需要 Admin 權限：請先按上方「Admin」輸入密碼。';
@@ -282,7 +332,7 @@
       link.append(img);
       link.addEventListener('click', e => { e.preventDefault(); openAlbumPhoto(card); });
       card.append(link);
-      {
+      if (!browseOnly.has(event.value)) {
         const remove = document.createElement('button');
         remove.type = 'button';
         remove.className = 'album-delete';
@@ -575,6 +625,8 @@
   const track = document.querySelector('#album-track');
   const uploadLink = document.querySelector('.hero-links a[href^="#photos-"]');
   function showOuting() {
+    buildBrowser();
+    panel.querySelector('.album-upload').hidden = browseOnly.has(event.value);
     track.hidden = !tracks[event.value];
     if (tracks[event.value]) track.href = tracks[event.value];
     if (uploadLink) uploadLink.href = '#photos-' + event.value;
@@ -589,8 +641,8 @@
   };
   function selectAlbum() {
     const id = location.hash.slice(1);
-    if (!busy && ['photos-2026-12-02','photos-2026-12-09','photos-2026-12-16'].includes(id)) {
-      if (event.value !== id.slice(7) || !activeAlbum) { event.value = id.slice(7); showOuting(); refresh(); }
+    if (!busy && id.startsWith('photos-') && [...event.options].some(option => option.value === id.slice(7))) {
+      if (event.value !== id.slice(7) || !activeAlbum) { event.value = id.slice(7); shownYear = ''; showOuting(); refresh(); }
       panel.scrollIntoView();
       return true;
     }
