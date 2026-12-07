@@ -95,6 +95,30 @@ function files_(folder) {
   } while (pageToken);
   return files.filter(file => file.name && file.name.length <= 200);
 }
+// Photo count per album for the album list. A few Drive queries cover all folders; cached briefly.
+function photoCounts_(folders) {
+  const cache = CacheService.getScriptCache();
+  const hit = cache.get('albumCounts');
+  if (hit) return JSON.parse(hit);
+  const ids = [...new Set(Object.values(folders).filter(Boolean))];
+  const perFolder = {};
+  for (let i = 0; i < ids.length; i += 30) {
+    const chunk = ids.slice(i, i + 30);
+    let pageToken;
+    do {
+      const page = Drive.Files.list({q:'(' + chunk.map(id => "'" + id + "' in parents").join(' or ') + ") and trashed = false and mimeType contains 'image/'",fields:'nextPageToken,files(name,parents)',pageSize:1000,pageToken});
+      for (const file of page.files || []) {
+        if (!file.name || file.name.length > 200) continue;
+        for (const parent of file.parents || []) if (chunk.includes(parent)) perFolder[parent] = (perFolder[parent] || 0) + 1;
+      }
+      pageToken = page.nextPageToken;
+    } while (pageToken);
+  }
+  const counts = {};
+  for (const [date, id] of Object.entries(folders)) counts[date] = id ? perFolder[id] || 0 : 0;
+  try { cache.put('albumCounts', JSON.stringify(counts), 300); } catch {}
+  return counts;
+}
 function ownerPreview_(file) {
   // Hand-placed photos have no stored preview: use Drive's resized thumbnail, so large or HEIC photos still show.
   try {
@@ -150,12 +174,14 @@ function doGet(e) {
   if (e.parameter.albums) {
     // Menu labels follow the Drive folder names, so renaming a folder renames the album.
     const albums = {}, folders = {}, browseOnly = [];
-    for (const [date, title] of Object.entries(events)) { albums[date] = title; folders[date] = ''; }
+    for (const [date, title] of Object.entries(events)) { albums[date] = title; folders[date] = PropertiesService.getScriptProperties().getProperty(date) || ''; }
     for (const [date, album] of Object.entries(albumFolders_())) {
       albums[date] = album.name; folders[date] = album.id;
       if (!album.own && !Object.prototype.hasOwnProperty.call(events,date)) browseOnly.push(date);
     }
-    return json_({albums, folders, browseOnly});
+    let counts = {};
+    try { counts = photoCounts_(folders); } catch {}
+    return json_({albums, folders, browseOnly, counts});
   }
   const files = files_(folder_(e.parameter.event));
   if (!e.parameter.photo) return json_({names:files.map(file => file.name).sort()});
@@ -175,6 +201,8 @@ function previewFile_(folder, name) {
   return (Drive.Files.list({q:query,fields:'files(id)',pageSize:1}).files || [])[0];
 }
 function doPost(e) {
+  // Uploads and deletes change the album list's photo counts.
+  CacheService.getScriptCache().remove('albumCounts');
   let folder;
   try { folder = ownFolder_(e.parameter.event); } catch (error) { return json_({error:error.message}); }
   if (e.parameter.action === 'delete') {

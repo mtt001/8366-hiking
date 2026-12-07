@@ -84,8 +84,9 @@
   if (backend) {
     const labels = new URL(backend);
     labels.searchParams.set('albums','1');
-    fetch(labels.href,{credentials:'omit'}).then(response => response.json()).then(({albums, browseOnly: readOnly}) => {
+    fetch(labels.href,{credentials:'omit'}).then(response => response.json()).then(({albums, browseOnly: readOnly, counts}) => {
       if (Array.isArray(readOnly)) browseOnly = new Set(readOnly);
+      if (counts && typeof counts === 'object') for (const [key, n] of Object.entries(counts)) if (Number.isInteger(n) && !photoCounts.has(key)) photoCounts.set(key, n);
       for (const [date, raw] of Object.entries(albums || {})) {
         if (!/^\d{4}-\d{2}-\d{2}(~\d{1,3})?$/.test(date) || typeof raw !== 'string' || !raw.trim()) continue;
         let option = [...event.options].find(item => item.value === date);
@@ -104,6 +105,23 @@
   let shownYear = '';
   // Albums the owner moved into Drive by hand: members can view and save, not upload or delete.
   let browseOnly = new Set();
+  // Photos per album, shown after each name; finished albums with none stand out so the owner refills them.
+  const photoCounts = new Map();
+  function countBadge(key) {
+    const span = document.createElement('span');
+    span.className = 'album-count';
+    const n = photoCounts.get(key);
+    if (n === undefined) return span;
+    const empty = n === 0 && key.slice(0,10) <= today;
+    span.classList.toggle('empty', empty);
+    span.textContent = empty ? '(0) Empty' : '(' + n + ')';
+    return span;
+  }
+  function setCount(key, n) {
+    photoCounts.set(key, n);
+    const old = list.querySelector('button[data-album="' + key + '"] .album-count');
+    old?.replaceWith(countBadge(key));
+  }
   function tag(text) {
     const small = document.createElement('small');
     small.className = 'album-tag';
@@ -130,8 +148,12 @@
       const button = document.createElement('button');
       button.type = 'button';
       const date = document.createElement('b');
-      date.textContent = option.value.slice(5,10).replace('-','/');
-      button.append(date, option.textContent.replace(/^\d{6}\s*/,''));
+      date.textContent = option.value.slice(2,10).replaceAll('-','');
+      button.dataset.album = option.value;
+      const name = document.createElement('span');
+      name.textContent = option.textContent.replace(/^\d{6}\s*/,'') + ' ';
+      name.append(countBadge(option.value));
+      button.append(date, name);
       if (option.value === event.value) button.setAttribute('aria-current','true');
       // Latest finished outing stands out; planned outings (after today) are faded.
       if (option.value === latestDone()) { button.classList.add('latest'); button.append(tag('最近完成')); }
@@ -325,6 +347,7 @@
   }
 
   function render(names) {
+    setCount(event.value, names.length);
     observer?.disconnect();
     queue = [];
     const signal = request.signal;
@@ -406,7 +429,7 @@
       if (warmList?.url === current) warmList = null;
       remember(current);
       card?.remove();
-      albumNote.textContent = '已刪除 · 相簿共 ' + names.length + ' 張照片'; resetSaveAll();
+      albumNote.textContent = '已刪除 · 相簿共 ' + names.length + ' 張照片'; resetSaveAll(); setCount(event.value, names.length);
     } catch (error) {
       card?.classList.remove('deleting');
       albumNote.textContent = '無法刪除：' + (error.message || '請稍後重試。');
