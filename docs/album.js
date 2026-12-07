@@ -198,7 +198,7 @@
   async function deletePhoto(name) {
     if (!confirm('刪除這張照片？照片會移到雲端硬碟垃圾桶，30 天內可由管理員救回。')) return;
     const owner = readMine().find(row => row.event === event.value && row.name === name);
-    const token = readAdmin() || owner?.token;
+    const token = owner?.token || readAdmin();
     if (!token) { albumNote.textContent = '無法刪除：找不到這張照片的刪除權杖。'; return; }
     const url = new URL(albumUrl());
     url.searchParams.set('action','delete');
@@ -421,9 +421,9 @@
       const id = ++generation;
       const label = link.getAttribute('aria-label').replace(/^(放大|開啟|看大圖：)/,'');
       document.querySelector('#route-name').textContent = label;
-        const original = document.querySelector('#open-original');
-        original.hidden = false;
-        original.href = link.href;
+      const original = document.querySelector('#open-original');
+      original.hidden = false;
+      original.href = link.href;
       sheet.alt = label;
       sheet.classList.remove('zoomed');
       dialog.classList.toggle('art', link.classList.contains('art-peek'));
