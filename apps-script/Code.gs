@@ -1,4 +1,4 @@
-const events = {'2026-12-02': '261202 三貂嶺步道,三瀑連走(合谷,摩天,枇杷洞）', '2026-12-09': '261209 淡江大橋, 八里水岸,輕舟過江到淡水', '2026-12-16': '261216 草嶺古道(福隆-望遠坑-啞口-大里)'};
+const events = {'2026-12-02': '261202 三貂嶺步道,三瀑連走(合谷,摩天,枇杷洞）', '2026-12-09': '261209 淡江大橋, 八里水岸,輕舟淡水', '2026-12-16': '261216 草嶺古道(福隆-望遠坑-啞口-大里)'};
 const photoName = /^[a-f0-9]{64}\.jpg$/;
 // sha256 of the owner's album admin key (key itself kept outside the repo).
 const adminKeyHash = 'c561f37d9e7fa731b48ba47849bcdba65c245733e56fb6f16743d63facf2d452';
@@ -81,6 +81,16 @@ function showAlbumFolders() {
   }
 }
 function doGet(e) {
+  if (e.parameter.albums) {
+    // Menu labels follow the Drive folder names, so renaming a folder renames the album.
+    const properties = PropertiesService.getScriptProperties();
+    const albums = {};
+    for (const date of Object.keys(events)) {
+      const id = properties.getProperty(date);
+      try { albums[date] = id ? Drive.Files.get(id,{fields:'name'}).name : events[date]; } catch { albums[date] = events[date]; }
+    }
+    return json_({albums});
+  }
   const files = files_(folder_(e.parameter.event));
   if (!e.parameter.photo) return json_({names:files.map(file => file.name).sort()});
   const file = files.find(file => file.name === e.parameter.photo);
