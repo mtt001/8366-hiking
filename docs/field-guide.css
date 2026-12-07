@@ -33,6 +33,8 @@ body:has(.wordmark) details{padding:3px 10px}body:has(.wordmark) details[open]{b
 #route-view::backdrop{background:#10251fd6}
 /* Fixed frame: title, buttons and status stay put; only the photo area scrolls. */
 #club8366 #route-view[open]{display:flex;flex-direction:column;overflow:hidden}#club8366 #route-view .viewer-tools,#club8366 #route-view .viewer-status{flex:none}#club8366 #route-view .map-sheet{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column}#club8366 #route-view .map-sheet img{flex:none;margin:auto 0}#club8366 #route-view .viewer-tools{flex-wrap:wrap}#club8366 #route-view #route-name{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#club8366 #route-view #dismiss-map{flex:none}
+/* Compact header; the photo fits the frame until tapped to zoom. */
+#club8366 #route-view .viewer-tools{gap:6px 8px;padding:6px 10px}#club8366 #route-view .viewer-status{padding:4px 12px;font-size:.85rem}#club8366 #route-view .viewer-status:has(#route-note:empty):has(#open-original[hidden]){display:none}#club8366 #route-view .map-sheet img:not(.zoomed){width:100%;height:100%;object-fit:contain;margin:0}
 .viewer-tools{position:sticky;top:0;background:#faf9f3;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:1px solid #cad3c8}
 .viewer-status{padding:9px 16px;font-size:.9rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
 #club8366 .map-sheet img{display:block;width:100%;height:auto;margin:0;border-radius:0}
