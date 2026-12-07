@@ -45,7 +45,7 @@
   function saveAdmin(value) { try { value ? localStorage.setItem(adminKey, value) : localStorage.removeItem(adminKey); } catch {} }
   const adminBox = document.createElement('div');
   adminBox.className = 'admin-login';
-  panel.querySelector('h2').after(adminBox);
+  document.querySelector('#album-admin').replaceWith(adminBox);
   function renderAdmin(open = false) {
     if (readAdmin()) {
       adminBox.innerHTML = '<p>目前是 Admin 身份，可以刪除照片。</p><button type="button">退出 Admin</button>';
@@ -457,25 +457,47 @@
     }
   };
   retry.onclick = refresh;
-  const tab = document.querySelector('[aria-controls="pic8366"]');
+  // Hikingbook track map per outing (embed pages stay in the browser instead of the app).
+  const tracks = {
+    '2026-12-02': 'https://zh-tw.hikingbook.net/hikes/embed/2026-12-02-%E4%B8%89%E8%B2%82%E5%B6%BA%E6%AD%A5%E9%81%93-01a23562',
+  };
+  const track = document.querySelector('#album-track');
+  const uploadLink = document.querySelector('.hero-links a[href^="#photos-"]');
+  function showOuting() {
+    track.hidden = !tracks[event.value];
+    if (tracks[event.value]) track.href = tracks[event.value];
+    if (uploadLink) uploadLink.href = '#photos-' + event.value;
+  }
+  showOuting();
   event.onchange = () => {
     history.replaceState(null,'','#photos-'+event.value);
     uploadNote.textContent = '';
+    showOuting();
     refresh();
     if (typeof updateShare === 'function') updateShare();
   };
-  tab.addEventListener('click',()=>{if(!panel.hidden && !busy) refresh()});
   function selectAlbum() {
     const id = location.hash.slice(1);
     if (!busy && ['photos-2026-12-02','photos-2026-12-09','photos-2026-12-16'].includes(id)) {
-      event.value = id.slice(7);
-      tab.click();
+      if (event.value !== id.slice(7) || !activeAlbum) { event.value = id.slice(7); showOuting(); refresh(); }
       panel.scrollIntoView();
+      return true;
     }
+    return false;
   }
   window.addEventListener('hashchange', selectAlbum);
   document.querySelectorAll('a[href^="#photos-"]').forEach(link => link.addEventListener('click',()=>{if(location.hash===link.hash)selectAlbum()}));
-  selectAlbum();
+  // The latest outing's album is open by default; load it when it comes near the screen.
+  if (!selectAlbum()) {
+    if ('IntersectionObserver' in window) {
+      const near = new IntersectionObserver(entries => {
+        if (!entries.some(entry => entry.isIntersecting)) return;
+        near.disconnect();
+        if (!activeAlbum && !busy) refresh();
+      }, {rootMargin:'600px'});
+      near.observe(panel);
+    } else refresh();
+  }
 })();
 
 (() => {
