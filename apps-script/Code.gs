@@ -2,6 +2,8 @@ const events = {'2026-12-02': '三貂嶺健行', '2026-12-09': '淡江大橋・�
 const photoName = /^[a-f0-9]{64}\.jpg$/;
 // sha256 of the owner's album admin key (key itself kept outside the repo).
 const adminKeyHash = 'c561f37d9e7fa731b48ba47849bcdba65c245733e56fb6f16743d63facf2d452';
+// sha256 of the shared group Admin password (owner choice 2026-12-07: any member who knows it may delete).
+const groupPasswordHash = '3269656aff282ecbab7813b8f2c84adf2bfa0fe2b25a144cd6196f82a63d82fc';
 
 // Run once from the editor as the owner. Only create app-owned folders.
 function setupAlbums() {
@@ -99,7 +101,7 @@ function doPost(e) {
       }
       const digest = sha256_(token);
       const admin = PropertiesService.getScriptProperties().getProperty('ADMIN_KEY_HASH') || '';
-      if (!sameHash_(digest,owner) && !sameHash_(digest,admin) && !sameHash_(digest,adminKeyHash)) return json_({error:'沒有刪除權限'});
+      if (!sameHash_(digest,owner) && !sameHash_(digest,admin) && !sameHash_(digest,adminKeyHash) && !sameHash_(digest,groupPasswordHash)) return json_({error:'沒有刪除權限'});
       Drive.Files.update({trashed:true},file.id);
       if (preview) Drive.Files.update({trashed:true},preview.id);
       return json_({deleted:name});
