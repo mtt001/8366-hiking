@@ -128,7 +128,7 @@
     const keys = [...event.options].map(option => option.value);
     const known = keys.filter(key => photoCounts.has(key));
     const photos = known.reduce((sum, key) => sum + photoCounts.get(key), 0);
-    stats.textContent = ' (' + keys.length + ' 本' + (known.length ? ', 共 ' + photos.toLocaleString('en-US') + ' 張相片' : '') + ')';
+    stats.textContent = ' (' + keys.length + '本' + (known.length ? ', 共 ' + photos.toLocaleString('en-US') + ' 張相片' : '') + ')';
   }
   function setCount(key, n) {
     photoCounts.set(key, n);
