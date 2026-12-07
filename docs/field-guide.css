@@ -29,15 +29,17 @@ body:has(.wordmark) details{padding:3px 10px}body:has(.wordmark) details[open]{b
 #club8366.record p:has(>a){display:flex;flex-wrap:wrap;gap:8px;font-size:0}#club8366.record p:has(>a) a{display:inline-flex;align-items:center;padding:0 14px;border:1px solid currentColor;border-radius:10px;font-size:16px;text-decoration:none}#club8366.record p:has(>a) a[hidden]{display:none}
 #club8366 #line-share[hidden]{display:none}
 .paging{display:flex;align-items:center;justify-content:center;gap:16px;margin:24px 0}.paging button{font:inherit;min-height:44px;padding:6px 18px;background:#fffef9;border:1px solid #acb9a9;color:#1d4737;border-radius:8px}.paging button:disabled{opacity:.45}
-#club8366 #route-view{position:fixed;inset:0;margin:auto;width:min(92vw,780px);max-height:88dvh;padding:0;border:0;border-radius:16px;background:#faf9f3;color:#18392e;box-shadow:0 24px 90px #13291e44;overflow:auto;overscroll-behavior:contain}
+#club8366 #route-view{position:fixed;inset:0;margin:auto;width:min(92vw,780px);height:88dvh;max-height:88dvh;padding:0;border:0;border-radius:16px;background:#faf9f3;color:#18392e;box-shadow:0 24px 90px #13291e44;overflow:auto;overscroll-behavior:contain}
 #route-view::backdrop{background:#10251fd6}
+/* Fixed frame: title, buttons and status stay put; only the photo area scrolls. */
+#club8366 #route-view[open]{display:flex;flex-direction:column;overflow:hidden}#club8366 #route-view .viewer-tools,#club8366 #route-view .viewer-status{flex:none}#club8366 #route-view .map-sheet{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column}#club8366 #route-view .map-sheet img{flex:none;margin:auto 0}#club8366 #route-view .viewer-tools{flex-wrap:wrap}#club8366 #route-view #route-name{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#club8366 #route-view #dismiss-map{flex:none}
 .viewer-tools{position:sticky;top:0;background:#faf9f3;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;border-bottom:1px solid #cad3c8}
 .viewer-status{padding:9px 16px;font-size:.9rem;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
 #club8366 .map-sheet img{display:block;width:100%;height:auto;margin:0;border-radius:0}
 #club8366 #transfer{display:block;width:min(100%,430px);margin:12px 0;accent-color:#246448}
 #club8366 #save-photo{background:#204c3d;color:white}#club8366 #save-photo:disabled{background:#dce3da;color:#425749;border-color:#afbbaf}
 #club8366 #album-note{min-height:1.65em;font-size:.95rem}#club8366 #upload-note:empty,#club8366 #selection:empty{display:none}
-@media (max-width: 660px), (pointer: coarse) and (orientation: landscape) and (max-height: 540px) and (max-width: 1024px){#club8366 #route-view{width:96vw;max-height:94dvh}.viewer-tools{padding:8px 12px}}
+@media (max-width: 660px), (pointer: coarse) and (orientation: landscape) and (max-height: 540px) and (max-width: 1024px){#club8366 #route-view{width:96vw;height:94dvh;max-height:94dvh}.viewer-tools{padding:8px 12px}}
 #club8366 #transfer[hidden]{display:none}
 
 #club8366 header:has(.club-name) {
