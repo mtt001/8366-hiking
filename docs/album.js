@@ -223,8 +223,9 @@
   async function deletePhoto(name, button) {
     if (button) { button.disabled = true; button.textContent = '刪除中…'; }
     const owner = readMine().find(row => row.event === event.value && row.name === name);
-    const token = owner?.token || readAdmin();
-    if (!token) {
+    const admin = readAdmin();
+    const tokens = [...new Set([owner?.token, admin].filter(Boolean))];
+    if (!tokens.length) {
       albumNote.textContent = '無法刪除：沒有這張照片的刪除權限。管理員請到網址加 #admin 重新登入。';
       if (button) { button.disabled = false; delete button.dataset.armed; button.classList.remove('armed'); button.textContent = '🗑'; }
       return;
@@ -234,9 +235,13 @@
     url.searchParams.set('photo',name);
     albumNote.textContent = '正在刪除照片…';
     try {
-      const response = await fetch(url.href,{method:'POST',body:token,headers:{'Content-Type':'text/plain'},credentials:'omit'});
-      const result = await response.json();
-      if (result.error === '沒有刪除權限' && !owner?.token && readAdmin()) { saveAdmin(''); promptAdmin(); throw Error('管理員金鑰不正確，已登出，請重新登入。'); }
+      let response, result;
+      for (const token of tokens) {
+        response = await fetch(url.href,{method:'POST',body:token,headers:{'Content-Type':'text/plain'},credentials:'omit'});
+        result = await response.json();
+        if (result.error !== '沒有刪除權限') break;
+      }
+      if (result.error === '沒有刪除權限' && admin) { saveAdmin(''); promptAdmin(); throw Error('管理員金鑰不正確，已登出，請重新登入。'); }
       if (!response.ok || result.deleted !== name) throw Error(result.error || '相簿暫時無法確認刪除。');
       saveMine(readMine().filter(row => row.event !== event.value || row.name !== name));
       const current = albumUrl();
