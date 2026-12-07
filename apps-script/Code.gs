@@ -28,7 +28,6 @@ function setupAlbums() {
 }
 // Every folder under the album root is an album (owner 2026-12-07), keyed 20yy-mm-dd from a yymmdd
 // name prefix, else from the folder's creation date; a second album on the same date gets ~2, ~3 ...
-// Owner-made folders (moved from LINE) are browse-only: drive.file cannot write into them.
 function albumFolders_() {
   const cache = CacheService.getScriptCache();
   const hit = cache.get('albumFolders');
@@ -136,8 +135,8 @@ function ownerPreview_(file) {
   if (blob.getBytes().length > 8000000) return '';
   return 'data:' + file.mimeType + ';base64,' + Utilities.base64Encode(blob.getBytes());
 }
+// Every album accepts uploads (owner 2026-12-07); the full Drive scope can write into hand-made folders too.
 function ownFolder_(event) {
-  if (!Object.prototype.hasOwnProperty.call(events,event)) throw Error('這本相簿只能瀏覽');
   return folder_(event);
 }
 function json_(value) {
@@ -177,7 +176,6 @@ function doGet(e) {
     for (const [date, title] of Object.entries(events)) { albums[date] = title; folders[date] = PropertiesService.getScriptProperties().getProperty(date) || ''; }
     for (const [date, album] of Object.entries(albumFolders_())) {
       albums[date] = album.name; folders[date] = album.id;
-      if (!album.own && !Object.prototype.hasOwnProperty.call(events,date)) browseOnly.push(date);
     }
     let counts = {};
     try { counts = photoCounts_(folders); } catch {}
