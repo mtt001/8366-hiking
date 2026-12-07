@@ -26,6 +26,7 @@ body:has(.wordmark) details{padding:3px 10px}body:has(.wordmark) details[open]{b
 #club8366.record .trail-photo{max-height:370px;width:100%;object-fit:cover;object-position:50% 44%}
 #club8366.record h1{font-size:clamp(28px,4vw,49px);line-height:1.35;overflow-wrap:anywhere}
 #club8366.record p{margin:14px 0}#club8366.record p a{display:inline-block;min-height:44px;padding:7px 0}
+#club8366.record p:has(>a){display:flex;flex-wrap:wrap;gap:8px;font-size:0}#club8366.record p:has(>a) a{display:inline-flex;align-items:center;padding:0 14px;border:1px solid currentColor;border-radius:10px;font-size:16px;text-decoration:none}#club8366.record p:has(>a) a[hidden]{display:none}
 #club8366 #line-share[hidden]{display:none}
 .paging{display:flex;align-items:center;justify-content:center;gap:16px;margin:24px 0}.paging button{font:inherit;min-height:44px;padding:6px 18px;background:#fffef9;border:1px solid #acb9a9;color:#1d4737;border-radius:8px}.paging button:disabled{opacity:.45}
 #club8366 #route-view{position:fixed;inset:0;margin:auto;width:min(92vw,780px);max-height:88dvh;padding:0;border:0;border-radius:16px;background:#faf9f3;color:#18392e;box-shadow:0 24px 90px #13291e44;overflow:auto;overscroll-behavior:contain}
