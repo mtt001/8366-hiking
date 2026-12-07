@@ -71,6 +71,17 @@
   toast.hidden = true;
   panel.append(toast);
   let toastTimer;
+  // Show each outing under its current Drive folder name (only names in the 8366 yymmdd style).
+  if (backend) {
+    const labels = new URL(backend);
+    labels.searchParams.set('albums','1');
+    fetch(labels.href,{credentials:'omit'}).then(response => response.json()).then(({albums}) => {
+      for (const option of event.options) {
+        const name = albums?.[option.value];
+        if (typeof name === 'string' && /^\d{6} /.test(name.trim())) option.textContent = name.trim().slice(0,80);
+      }
+    }).catch(() => {});
+  }
   function needAdmin() {
     toast.textContent = '🔒 刪除照片,需要 Admin 權限：請先按上方「Admin」輸入密碼。';
     toast.hidden = false;
@@ -303,8 +314,8 @@
   function preloadRecentAlbum() {
     const connection = navigator.connection;
     if (request || document.hidden || connection?.saveData || /2g/.test(connection?.effectiveType)) return;
-    const recentLink = document.querySelector('.photo-preview');
-    const url = recentLink && albumUrl(recentLink.hash.slice('#photos-'.length));
+    // Warm the default (latest) album so it opens fast.
+    const url = albumUrl(event.value);
     if (!url) return;
     for (const img of highlights.querySelectorAll('img')) {
       img.fetchPriority = 'low';

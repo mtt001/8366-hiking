@@ -60,7 +60,6 @@
 #club8366 details.past-plan>summary::before{content:"▸";margin-right:.5em}
 #club8366 details.past-plan[open]>summary::before{content:"▾"}
 
-.photo-preview{display:none}
 @media (max-width: 660px), (pointer: coarse) and (orientation: landscape) and (max-height: 540px) and (max-width: 1024px){
   #club8366 header.summit{height:auto}
   #club8366 .summit .imprint{padding:10px 16px;letter-spacing:0}
@@ -83,11 +82,6 @@
   #club8366 .outing p{margin:0}
   #club8366 .outing h1{margin:3px 0}
   #club8366 .actions{margin-top:6px}
-  #club8366 .photo-preview{display:block;padding-bottom:4px;text-decoration:none}
-  .photo-preview .caption{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-  .photo-preview .caption span{font-size:14px}
-  .photo-preview .strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
-  #club8366 .strip img{width:100%;height:clamp(58px,16vw,90px);object-fit:cover;margin:0}
   #club8366 #choices{margin:8px 0 6px}
   #club8366 .routes{gap:6px}
   #club8366 .routes article{padding:10px 12px}
@@ -400,7 +394,6 @@
 })();
 </script>
 <section class="outing"><div class="outing-summary"><picture class="outing-art"><source media="(prefers-reduced-motion: reduce)" srcset="plans/1209-icon.svg?v=sun-flight#still"><img src="plans/1209-icon.svg?v=sun-flight" width="180" height="164" alt="渡輪滑過淡江大橋下的河面，白鷺鷥飛越橋畔"></picture><p class="date">下次健行　｜　<time datetime="2026-12-09">12/9（三）</time></p><h1>淡江大橋, 八里水岸,輕舟淡水</h1><p class="meet"><strong>09:00</strong> 紅樹林站 2 號出口集合</p></div><nav class="actions"><a href="#choices">比較 A／B 路線 ↓</a><a class="cal" href="plans/2026-12-09.ics">加入行事曆</a><a class="go" href="https://www.google.com/maps/dir/?api=1&amp;destination=%E6%8D%B7%E9%81%8B%E7%B4%85%E6%A8%B9%E6%9E%97%E7%AB%992%E8%99%9F%E5%87%BA%E5%8F%A3&amp;travelmode=transit">導航到集合點</a><a id="line-share" href="https://social-plugins.line.me/lineit/share?url=https%3A%2F%2Fmtt001.github.io%2F8366-hiking%2F">分享到 LINE</a></nav></section>
-<a class="photo-preview" href="#photos-2026-12-02"><span class="caption"><strong>261202 三貂嶺步道,三瀑連走(合谷,摩天,枇杷洞）</strong><span>看活動照片 ↓</span></span><span class="strip" aria-hidden="true"><img src="photos/2026-12-02/01-thumb.jpg" loading="lazy" alt=""><img src="photos/2026-12-02/02-thumb.jpg" loading="lazy" alt=""><img src="photos/2026-12-02/03-thumb.jpg" loading="lazy" alt=""></span></a>
 <section id="plan-2026-12-09" class="plan" data-date="2026-12-09" data-label="12/9（三）" data-title="淡江大橋, 八里水岸,輕舟淡水" data-meet="&lt;strong&gt;09:00&lt;/strong&gt; 紅樹林站 2 號出口集合" data-compare="比較 A／B 路線 ↓" data-art="plans/1209-icon.svg?v=sun-flight" data-ics="plans/2026-12-09.ics" data-nav="https://www.google.com/maps/dir/?api=1&amp;destination=%E6%8D%B7%E9%81%8B%E7%B4%85%E6%A8%B9%E6%9E%97%E7%AB%992%E8%99%9F%E5%87%BA%E5%8F%A3&amp;travelmode=transit" data-nav-label="導航到集合點"><h2 id="choices">當天有兩種走法</h2>
 <div class="routes"><article><h3>A　全程步行</h3><p>紅樹林 → 淡水河岸 → 淡江大橋 → 八里 → 渡輪回淡水</p><strong>規劃步行約 11.2 公里</strong><a class="poster" href="plans/1209-walk.jpg" aria-label="開啟淡江大橋, 八里水岸,輕舟淡水完整規劃圖"><img decoding="async" src="plans/1209-walk-thumb.jpg" alt="淡江大橋, 八里水岸,輕舟淡水路線圖、分段行程及休息點"><span>查看完整規劃圖 ↗</span></a></article><article><h3>B　輕軌版</h3><p>紅樹林 → 搭淡海輕軌至淡水漁人碼頭 → 步行過淡江大橋 → 八里 → 渡輪回淡水</p><strong>規劃步行約 6 公里</strong><a class="poster" href="plans/1209-rail.jpg?v=0912" aria-label="開啟輕軌上橋・步行八里完整規劃圖"><img decoding="async" src="plans/1209-rail-thumb.jpg?v=0912" alt="輕軌上橋・步行八里路線圖、分段行程及休息點"><span>查看完整規劃圖 ↗</span></a></article></div>
 <small>原圖中的發車及抵達時間為行程估算。出發前請確認當天車船與橋面通行情況。</small>
@@ -531,7 +524,7 @@ const head=Object.assign(document.createElement('h2'),{id:'later-head',innerHTML
 later[0].before(box);box.append(head,...later);
 for(const plan of later){plan.querySelector('h2')?.remove();plan.removeAttribute('aria-labelledby');plan.classList.add('later-plan');}
 })();
-</script><script src="album.js?v=sharp-1"></script><script>
+</script><script src="album.js?v=drive-names-1"></script><script>
 const shareLink=document.getElementById('line-share');
 function updateShare(){if(location.protocol==='https:'&&location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'){shareLink.href='https://social-plugins.line.me/lineit/share?url='+encodeURIComponent(location.href);shareLink.hidden=false}}
 updateShare();window.addEventListener('hashchange',updateShare);
