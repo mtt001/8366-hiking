@@ -84,12 +84,13 @@ function doGet(e) {
   if (e.parameter.albums) {
     // Menu labels follow the Drive folder names, so renaming a folder renames the album.
     const properties = PropertiesService.getScriptProperties();
-    const albums = {};
+    const albums = {}, folders = {};
     for (const date of Object.keys(events)) {
       const id = properties.getProperty(date);
+      folders[date] = id || '';
       try { albums[date] = id ? Drive.Files.get(id,{fields:'name'}).name : events[date]; } catch { albums[date] = events[date]; }
     }
-    return json_({albums});
+    return json_({albums, folders});
   }
   const files = files_(folder_(e.parameter.event));
   if (!e.parameter.photo) return json_({names:files.map(file => file.name).sort()});
