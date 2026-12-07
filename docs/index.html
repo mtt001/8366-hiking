@@ -51,7 +51,7 @@
 #club8366 #upload-list li[data-state=sending]{border-color:#246448;box-shadow:0 0 0 2px #24644833}
 #club8366 #upload-list li[data-state=done] span{background:#246448;color:#fff}
 #club8366 #upload-list li[data-state=failed] span{background:#8a2a1c;color:#fff}
-#club8366 .map-sheet{overflow:auto}
+#club8366 .map-sheet{overflow:auto}#club8366 .viewer-tools{flex-wrap:wrap}#club8366 .viewer-nav{display:flex;width:100%;align-items:center;justify-content:space-between;gap:8px}#club8366 .viewer-nav[hidden]{display:none}#club8366 .viewer-nav button{min-height:44px;min-width:96px;padding:6px 12px;font-size:16px}#club8366 .viewer-nav button:disabled{opacity:.35}#club8366 #view-count{font-weight:650}
 #club8366 .map-sheet img{cursor:zoom-in}
 #club8366 .map-sheet img.zoomed{width:240%;max-width:none;cursor:zoom-out}
 #club8366 a.tap{display:inline-flex;align-items:center;min-height:44px}
@@ -417,7 +417,7 @@
 <section id="pic8366" data-backend="https://script.google.com/macros/s/AKfycbzSoF4MbfJQ51wD8bVZcsBiY36h1xUEp1HlucH9cWnNbF7dQ5GyXvozZk86foMwy3lijA/exec" hidden><h2>活動相簿</h2><label>選擇活動 <select><option value="2026-12-16">261216 草嶺古道(福隆-望遠坑-啞口-大里)</option><option value="2026-12-09">261209 淡江大橋, 八里水岸,輕舟淡水</option><option value="2026-12-02">261202 三貂嶺步道,三瀑連走(合谷,摩天,枇杷洞）</option></select></label><div id="outing-highlights" class="falls-gallery" hidden></div><p><label>選擇照片 <input type="file" accept="image/jpeg,image/png,image/webp" multiple></label></p><small>每張最多 15 MB，支援 JPEG、PNG、WebP。刪除照片需先按「Admin」輸入密碼。</small><p id="selection" role="status"></p><button type="button" id="save-photo" disabled>儲存到活動相簿</button>
 <progress id="transfer" hidden aria-label="整批照片上傳進度"></progress><ol id="upload-list" aria-label="這次選的照片"></ol><p id="upload-note" role="status"></p><p id="album-note" role="status"></p><button id="retry-album" type="button" hidden>重新讀取相簿</button><div id="drive-gallery" class="falls-gallery"></div>
 </section>
-<dialog id="route-view" aria-labelledby="route-name"><div class="viewer-tools"><strong id="route-name"></strong><button id="dismiss-map" type="button" autofocus>關閉</button></div><div class="viewer-status"><span id="route-note" role="status"></span> <a id="open-original">開啟原圖</a></div><div class="map-sheet"><img alt=""></div></dialog></main>
+<dialog id="route-view" aria-labelledby="route-name"><div class="viewer-tools"><strong id="route-name"></strong><button id="dismiss-map" type="button" autofocus>關閉</button><div class="viewer-nav" hidden><button id="view-prev" type="button" aria-label="上一張">‹ 上一張</button><span id="view-count" aria-live="polite"></span><button id="view-next" type="button" aria-label="下一張">下一張 ›</button></div></div><div class="viewer-status"><span id="route-note" role="status"></span> <a id="open-original">開啟原圖</a></div><div class="map-sheet"><img alt=""></div></dialog></main>
 <script>
 (()=>{
 const root=document.getElementById('club8366');
@@ -531,7 +531,7 @@ const head=Object.assign(document.createElement('h2'),{id:'later-head',innerHTML
 later[0].before(box);box.append(head,...later);
 for(const plan of later){plan.querySelector('h2')?.remove();plan.removeAttribute('aria-labelledby');plan.classList.add('later-plan');}
 })();
-</script><script src="album.js?v=admin-toast-1"></script><script>
+</script><script src="album.js?v=viewer-nav-1"></script><script>
 const shareLink=document.getElementById('line-share');
 function updateShare(){if(location.protocol==='https:'&&location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'){shareLink.href='https://social-plugins.line.me/lineit/share?url='+encodeURIComponent(location.href);shareLink.hidden=false}}
 updateShare();window.addEventListener('hashchange',updateShare);

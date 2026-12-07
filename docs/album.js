@@ -162,6 +162,45 @@
     }
   }
 
+  let viewing = null;
+  function openAlbumPhoto(card) {
+    const dialog = document.querySelector('#route-view');
+    if (!dialog || typeof dialog.showModal !== 'function') return;
+    const cards = [...gallery.querySelectorAll('.album-photo:not(.deleting)')];
+    const index = cards.indexOf(card);
+    if (index < 0) return;
+    viewing = card;
+    const img = card.querySelector('img');
+    const sheet = dialog.querySelector('.map-sheet img');
+    const note = document.querySelector('#route-note');
+    document.querySelector('#route-name').textContent = event.selectedOptions[0].text;
+    document.querySelector('#open-original').hidden = true;
+    sheet.classList.remove('zoomed');
+    sheet.alt = img.alt;
+    const fetchPhoto = photo => {
+      if (photo.getAttribute('src')) return Promise.resolve();
+      observer?.unobserve(photo);
+      return loadPreview({img:photo, url:photo.dataset.preview, signal:request.signal});
+    };
+    if (img.getAttribute('src')) {
+      sheet.src = img.src;
+      note.textContent = '完整照片 · 點圖可放大 · 左右滑動換張';
+    } else {
+      sheet.removeAttribute('src');
+      note.textContent = '照片載入中…';
+      fetchPhoto(img).then(() => {
+        if (viewing !== card) return;
+        if (img.getAttribute('src')) { sheet.src = img.src; note.textContent = '完整照片 · 點圖可放大 · 左右滑動換張'; }
+        else note.textContent = '照片暫時無法載入。';
+      });
+    }
+    const next = cards[index + 1]?.querySelector('img');
+    if (next) fetchPhoto(next);
+    window.setViewerNav?.({index, total:cards.length, go:i => openAlbumPhoto(cards[i])});
+    if (!dialog.open) dialog.showModal();
+    dialog.scrollTop = 0;
+  }
+
   function render(names) {
     observer?.disconnect();
     queue = [];
@@ -190,20 +229,7 @@
       img.alt = event.selectedOptions[0].text + '活動照片';
       img.dataset.preview = url.href;
       link.append(img);
-      link.addEventListener('click', e => {
-        e.preventDefault();
-        const dialog = document.querySelector('#route-view');
-        if (!dialog || typeof dialog.showModal !== 'function') return;
-        document.querySelector('#route-name').textContent = link.getAttribute('aria-label').replace('看大圖：','');
-        document.querySelector('#open-original').hidden = true;
-        const sheet = dialog.querySelector('.map-sheet img');
-        sheet.classList.remove('zoomed');
-        sheet.alt = img.alt;
-        sheet.src = img.src;
-        document.querySelector('#route-note').textContent = '完整照片 · 點圖可放大';
-        dialog.showModal();
-        dialog.scrollTop = 0;
-      });
+      link.addEventListener('click', e => { e.preventDefault(); openAlbumPhoto(card); });
       card.append(link);
       {
         const remove = document.createElement('button');
@@ -444,10 +470,42 @@
   const sheet = dialog.querySelector('.map-sheet img');
   const note = document.querySelector('#route-note');
   let generation = 0;
-  for (const link of document.querySelectorAll('a.map, a.poster, .falls-gallery a')) {
-    link.addEventListener('click', e => {
-      if(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      e.preventDefault();
+  const navBar = dialog.querySelector('.viewer-nav');
+  const prevButton = dialog.querySelector('#view-prev');
+  const nextButton = dialog.querySelector('#view-next');
+  const counter = dialog.querySelector('#view-count');
+  let nav = null;
+  window.setViewerNav = value => {
+    nav = value;
+    navBar.hidden = !nav || nav.total < 2;
+    if (!nav) return;
+    counter.textContent = `${nav.index + 1} / ${nav.total}`;
+    prevButton.disabled = nav.index === 0;
+    nextButton.disabled = nav.index === nav.total - 1;
+  };
+  const go = step => {
+    if (!nav) return;
+    const target = nav.index + step;
+    if (target >= 0 && target < nav.total) nav.go(target);
+  };
+  prevButton.onclick = () => go(-1);
+  nextButton.onclick = () => go(1);
+  dialog.addEventListener('keydown', e => {
+    if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+  });
+  let touch = null;
+  const sheetBox = sheet.parentElement;
+  sheetBox.addEventListener('touchstart', e => {
+    touch = e.touches.length === 1 && !sheet.classList.contains('zoomed') ? {x:e.touches[0].clientX, y:e.touches[0].clientY} : null;
+  }, {passive:true});
+  sheetBox.addEventListener('touchend', e => {
+    if (!touch) return;
+    const dx = e.changedTouches[0].clientX - touch.x, dy = e.changedTouches[0].clientY - touch.y;
+    touch = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
+  }, {passive:true});
+  function openLink(link) {
       const id = ++generation;
       const label = link.getAttribute('aria-label').replace(/^(放大|開啟|看大圖：)/,'');
       document.querySelector('#route-name').textContent = label;
@@ -459,7 +517,10 @@
       dialog.classList.toggle('art', link.classList.contains('art-peek'));
       sheet.src = link.querySelector('img').currentSrc || link.querySelector('img').src;
       note.textContent = '顯示預覽，正在載入完整圖…';
-      dialog.showModal();
+      const group = link.closest('.falls-gallery');
+      const siblings = group ? [...group.querySelectorAll('a')] : [link];
+      window.setViewerNav({index:siblings.indexOf(link), total:siblings.length, go:i => openLink(siblings[i])});
+      if (!dialog.open) dialog.showModal();
       dialog.scrollTop = 0;
       const full = new Image();
       full.onload = () => {
@@ -469,6 +530,12 @@
       };
       full.onerror = () => { if(id === generation) note.textContent = '完整圖暫時無法載入，可重開原圖。'; };
       full.src = link.href;
+  }
+  for (const link of document.querySelectorAll('a.map, a.poster, .falls-gallery a')) {
+    link.addEventListener('click', e => {
+      if(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      openLink(link);
     });
   }
   sheet.addEventListener('click', e => {
@@ -480,5 +547,5 @@
     }
   });
   document.querySelector('#dismiss-map').onclick = () => dialog.close();
-  dialog.addEventListener('close',()=>{generation++});
+  dialog.addEventListener('close',()=>{generation++; window.setViewerNav(null);});
 })();
