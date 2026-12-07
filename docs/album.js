@@ -80,12 +80,6 @@
     '652d5b8733b4ef9f7e610f9f587a63b90bdae673fca41673e3ccc3f634783fd8.jpg',
   ]);
   const highlights = document.querySelector('#outing-highlights');
-  const sourceGallery = document.querySelector('#album-1202 .falls-gallery');
-  for (const link of sourceGallery.children) {
-    const copy = link.cloneNode(true);
-    copy.querySelector('img').loading = 'lazy';
-    highlights.append(copy);
-  }
 
   // Keep only a few small previews per outing across reloads in this tab.
   function snapshotKey(url) { return '8366.album.v1.' + url; }
@@ -215,7 +209,9 @@
     gallery.replaceChildren(fragment);
   }
   async function deletePhoto(name, button) {
+    const card = button?.closest('.album-photo');
     if (button) { button.disabled = true; button.textContent = '刪除中…'; }
+    card?.classList.add('deleting');
     const token = readAdmin();
     if (!token) {
       albumNote.textContent = '需要 Admin 權限：請先按上方「Admin」輸入密碼。';
@@ -232,13 +228,17 @@
       if (result.error === '沒有刪除權限') { saveAdmin(''); renderAdmin(); throw Error('Admin 密碼已變更，請重新按「Admin」輸入。'); }
       if (!response.ok || result.deleted !== name) throw Error(result.error || '相簿暫時無法確認刪除。');
       const current = albumUrl();
-      cache.delete(current);
-      try { sessionStorage.removeItem(snapshotKey(current)); } catch {}
-      for (const key of previews.keys()) if (key.startsWith(current + '&photo=')) previews.delete(key);
+      const names = (cache.get(current) || []).filter(item => item !== name);
+      cache.set(current, names);
+      const photoUrl = new URL(current);
+      photoUrl.searchParams.set('photo', name);
+      previews.delete(photoUrl.href);
       if (warmList?.url === current) warmList = null;
-      activeAlbum = '';
-      refresh();
+      remember(current);
+      card?.remove();
+      albumNote.textContent = '已刪除 · 相簿共 ' + names.length + ' 張照片';
     } catch (error) {
+      card?.classList.remove('deleting');
       albumNote.textContent = '無法刪除：' + (error.message || '請稍後重試。');
       if (button) { button.disabled = false; delete button.dataset.armed; button.classList.remove('armed'); button.textContent = '🗑'; }
     }
@@ -282,7 +282,7 @@
     const controller = new AbortController();
     request = controller;
     const current = albumUrl();
-    highlights.hidden = event.value !== '2026-12-02';
+    highlights.hidden = true; // one grid for every outing (owner 2026-12-07)
     if (!cache.has(current)) restore(current);
     if (activeAlbum !== current) {
       render(cache.get(current) || []);
