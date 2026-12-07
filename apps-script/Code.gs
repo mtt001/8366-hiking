@@ -40,6 +40,29 @@ function files_(folder) {
 function json_(value) {
   return ContentService.createTextOutput(JSON.stringify(value)).setMimeType(ContentService.MimeType.JSON);
 }
+function sha256_(value) {
+  return Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,value,Utilities.Charset.UTF_8).map(b => ('0'+(b&255).toString(16)).slice(-2)).join('');
+}
+function sameHash_(a,b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== 64 || b.length !== 64) return false;
+  let diff = 0;
+  for (let i=0;i<64;i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+function makeAdminKey() {
+  const key = Utilities.getUuid() + Utilities.getUuid();
+  PropertiesService.getScriptProperties().setProperty('ADMIN_KEY_HASH',sha256_(key));
+  Logger.log('相簿管理員金鑰（只顯示這一次，請立即保存）：' + key);
+}
+function showAlbumFolders() {
+  const properties = PropertiesService.getScriptProperties();
+  const root = properties.getProperty('root');
+  if (root) Logger.log('根資料夾：https://drive.google.com/drive/folders/' + root);
+  for (const date of Object.keys(events)) {
+    const id = properties.getProperty(date);
+    if (id) Logger.log(date + ' 活動資料夾：https://drive.google.com/drive/folders/' + id);
+  }
+}
 function doGet(e) {
   const files = files_(folder_(e.parameter.event));
   if (!e.parameter.photo) return json_({names:files.map(file => file.name).sort()});
@@ -57,6 +80,29 @@ function previewFile_(folder, name) {
 }
 function doPost(e) {
   const folder = folder_(e.parameter.event);
+  if (e.parameter.action === 'delete') {
+    const name = e.parameter.photo || '';
+    const token = e.postData && e.postData.contents || '';
+    if (!photoName.test(name)) return json_({error:'找不到照片'});
+    if (token.length > 200) return json_({error:'沒有刪除權限'});
+    const lock = LockService.getScriptLock();
+    lock.waitLock(15000);
+    try {
+      const file = files_(folder).find(item => item.name === name);
+      if (!file) return json_({error:'找不到照片'});
+      const preview = previewFile_(folder,name);
+      let owner = '';
+      if (preview) {
+        try { owner = Drive.Files.get(preview.id,{alt:'media'}).owner || ''; } catch {}
+      }
+      const digest = sha256_(token);
+      const admin = PropertiesService.getScriptProperties().getProperty('ADMIN_KEY_HASH') || '';
+      if (!sameHash_(digest,owner) && !sameHash_(digest,admin)) return json_({error:'沒有刪除權限'});
+      Drive.Files.update({trashed:true},file.id);
+      if (preview) Drive.Files.update({trashed:true},preview.id);
+      return json_({deleted:name});
+    } finally { lock.releaseLock(); }
+  }
   if (!e.postData || e.postData.contents.length > 4000000) return json_({error:'照片過大'});
   const bytes = Utilities.base64Decode(e.postData.contents);
   if (bytes.length < 4 || (bytes[0]&255)!==255 || (bytes[1]&255)!==216 || (bytes[bytes.length-2]&255)!==255 || (bytes[bytes.length-1]&255)!==217) return json_({error:'請選擇 JPEG 照片'});
@@ -70,7 +116,10 @@ function doPost(e) {
       Drive.Files.create({name,parents:[folder]},Utilities.newBlob(bytes,'image/jpeg',name));
     }
     if (!previewFile_(folder,name)) {
-      const preview = JSON.stringify({src:'data:image/jpeg;base64,' + Utilities.base64Encode(bytes)});
+      const owner = /^[a-f0-9]{64}$/.test(e.parameter.owner || '') ? e.parameter.owner : undefined;
+      const data = {src:'data:image/jpeg;base64,' + Utilities.base64Encode(bytes)};
+      if (owner) data.owner = owner;
+      const preview = JSON.stringify(data);
       Drive.Files.create({name:name+'.json',parents:[folder]},Utilities.newBlob(preview,'application/json',name+'.json'));
     }
     return json_({name});

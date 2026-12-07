@@ -33,6 +33,23 @@
   const retry = document.querySelector('#retry-album');
   const gallery = document.querySelector('#drive-gallery');
   const backend = panel.dataset.backend;
+  const mineKey = '8366.album.mine.v1';
+  const adminKey = '8366.album.admin.v1';
+  function readMine() {
+    try { const value = JSON.parse(localStorage.getItem(mineKey)); return Array.isArray(value) ? value : []; } catch { return []; }
+  }
+  function saveMine(value) { try { localStorage.setItem(mineKey, JSON.stringify(value)); } catch {} }
+  function readAdmin() { try { return localStorage.getItem(adminKey) || ''; } catch { return ''; } }
+  function storeOwner(item) { const mine = readMine().filter(row => row.event !== item.event || row.name !== item.name); mine.push(item); saveMine(mine); }
+  let adminPrompted = false;
+  function promptAdmin() {
+    if (adminPrompted || !location.hash.toLowerCase().includes('admin')) return;
+    adminPrompted = true;
+    if (readAdmin()) return;
+    const key = prompt('請輸入相簿管理員金鑰');
+    if (key) { try { localStorage.setItem(adminKey, key); } catch {} }
+  }
+  promptAdmin();
   function albumUrl(date = event.value) {
     if (!backend) return '';
     const url = new URL(backend);
@@ -137,15 +154,71 @@
       if (!highlights.hidden && publishedNames.has(name)) continue;
       const url = new URL(albumUrl());
       url.searchParams.set('photo', name);
+      const card = document.createElement('div');
+      card.className = 'album-photo';
+      const link = document.createElement('a');
+      link.href = '#';
+      link.setAttribute('aria-label','看大圖：' + event.selectedOptions[0].text + '活動照片');
       const img = document.createElement('img');
       img.style.minHeight = '90px';
       img.alt = event.selectedOptions[0].text + '活動照片';
       img.dataset.preview = url.href;
-      fragment.append(img);
+      link.append(img);
+      link.addEventListener('click', e => {
+        e.preventDefault();
+        const dialog = document.querySelector('#route-view');
+        if (!dialog || typeof dialog.showModal !== 'function') return;
+        document.querySelector('#route-name').textContent = link.getAttribute('aria-label').replace('看大圖：','');
+        document.querySelector('#open-original').hidden = true;
+        const sheet = dialog.querySelector('.map-sheet img');
+        sheet.classList.remove('zoomed');
+        sheet.alt = img.alt;
+        sheet.src = img.src;
+        document.querySelector('#route-note').textContent = '完整照片 · 點圖可放大';
+        dialog.showModal();
+        dialog.scrollTop = 0;
+      });
+      card.append(link);
+      const owned = readMine().some(row => row.event === event.value && row.name === name && row.token);
+      if (owned || readAdmin()) {
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'album-delete';
+        remove.textContent = '🗑';
+        remove.setAttribute('aria-label','刪除這張照片');
+        remove.onclick = () => deletePhoto(name);
+        card.append(remove);
+      }
+      fragment.append(card);
       if (previews.has(url.href)) img.src = previews.get(url.href);
       else observer.observe(img);
     }
     gallery.replaceChildren(fragment);
+  }
+  async function deletePhoto(name) {
+    if (!confirm('刪除這張照片？照片會移到雲端硬碟垃圾桶，30 天內可由管理員救回。')) return;
+    const owner = readMine().find(row => row.event === event.value && row.name === name);
+    const token = readAdmin() || owner?.token;
+    if (!token) { albumNote.textContent = '無法刪除：找不到這張照片的刪除權杖。'; return; }
+    const url = new URL(albumUrl());
+    url.searchParams.set('action','delete');
+    url.searchParams.set('photo',name);
+    albumNote.textContent = '正在刪除照片…';
+    try {
+      const response = await fetch(url.href,{method:'POST',body:token,headers:{'Content-Type':'text/plain'},credentials:'omit'});
+      const result = await response.json();
+      if (!response.ok || result.deleted !== name) throw Error(result.error || '相簿暫時無法確認刪除。');
+      saveMine(readMine().filter(row => row.event !== event.value || row.name !== name));
+      const current = albumUrl();
+      cache.delete(current);
+      try { sessionStorage.removeItem(snapshotKey(current)); } catch {}
+      for (const key of previews.keys()) if (key.startsWith(current + '&photo=')) previews.delete(key);
+      if (warmList?.url === current) warmList = null;
+      activeAlbum = '';
+      refresh();
+    } catch (error) {
+      albumNote.textContent = '無法刪除：' + (error.message || '請稍後重試。');
+    }
   }
   async function readNames(url, signal) {
     const response = await fetch(url, {credentials:'omit', signal});
@@ -251,14 +324,20 @@
     uploadNote.textContent = position + ' · 正在上傳，請保持此頁開啟…';
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 120000);
+    const tokenBytes = crypto.getRandomValues(new Uint8Array(32));
+    const token = Array.from(tokenBytes, byte => byte.toString(16).padStart(2,'0')).join('');
+    const ownerHash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token))), byte => byte.toString(16).padStart(2,'0')).join('');
+    const uploadUrl = new URL(url);
+    uploadUrl.searchParams.set('owner',ownerHash);
     try {
-      const response = await fetch(url, {
+      const response = await fetch(uploadUrl.href, {
         method:'POST', body:encoded, credentials:'omit', signal:controller.signal
       });
       const result = await response.json();
       if (!response.ok || !/^[a-f0-9]{64}\.jpg$/.test(result.name)) {
         throw Error(result.error || '相簿暫時無法確認儲存。');
       }
+      storeOwner({event:event.value,name:result.name,token});
     } finally {
       clearTimeout(timer);
     }
@@ -311,7 +390,13 @@
   };
   tab.addEventListener('click',()=>{if(!panel.hidden && !busy) refresh()});
   function selectAlbum() {
+    promptAdmin();
     const id = location.hash.slice(1);
+    if (id.toLowerCase().includes('admin') && readAdmin()) {
+      if (panel.hidden) tab.click();
+      panel.scrollIntoView();
+      return;
+    }
     if (!busy && ['photos-2026-12-02','photos-2026-12-09'].includes(id)) {
       event.value = id.slice(7);
       tab.click();
@@ -336,7 +421,9 @@
       const id = ++generation;
       const label = link.getAttribute('aria-label').replace(/^(放大|開啟|看大圖：)/,'');
       document.querySelector('#route-name').textContent = label;
-      document.querySelector('#open-original').href = link.href;
+        const original = document.querySelector('#open-original');
+        original.hidden = false;
+        original.href = link.href;
       sheet.alt = label;
       sheet.classList.remove('zoomed');
       dialog.classList.toggle('art', link.classList.contains('art-peek'));
