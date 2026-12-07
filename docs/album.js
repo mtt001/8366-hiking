@@ -65,6 +65,23 @@
     }
   }
   renderAdmin();
+  const toast = document.createElement('div');
+  toast.className = 'admin-toast';
+  toast.setAttribute('role','alert');
+  toast.hidden = true;
+  panel.append(toast);
+  let toastTimer;
+  function needAdmin() {
+    toast.textContent = '🔒 刪除照片,需要 Admin 權限：請先按上方「Admin」輸入密碼。';
+    toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { toast.hidden = true; }, 4000);
+    renderAdmin(true);
+    adminBox.classList.add('flash');
+    setTimeout(() => adminBox.classList.remove('flash'), 1600);
+    adminBox.scrollIntoView({behavior:'smooth', block:'center'});
+    adminBox.querySelector('input')?.focus({preventScroll:true});
+  }
   function albumUrl(date = event.value) {
     if (!backend) return '';
     const url = new URL(backend);
@@ -195,11 +212,7 @@
         remove.textContent = '🗑';
         remove.setAttribute('aria-label','刪除這張照片');
         remove.onclick = () => {
-          if (!readAdmin()) {
-            albumNote.textContent = '需要 Admin 權限：請先按上方「Admin」輸入密碼。';
-            alert('需要 Admin 權限，請先按上方「Admin」輸入密碼。');
-            return;
-          }
+          if (!readAdmin()) { needAdmin(); return; }
           if (remove.dataset.armed) { clearTimeout(remove.timer); deletePhoto(name, remove); return; }
           remove.dataset.armed = '1';
           remove.textContent = '確定刪除？';
@@ -220,7 +233,7 @@
     card?.classList.add('deleting');
     const token = readAdmin();
     if (!token) {
-      albumNote.textContent = '需要 Admin 權限：請先按上方「Admin」輸入密碼。';
+      albumNote.textContent = '刪除照片,需要 Admin 權限：請先按上方「Admin」輸入密碼。';
       if (button) { button.disabled = false; delete button.dataset.armed; button.classList.remove('armed'); button.textContent = '🗑'; }
       return;
     }
