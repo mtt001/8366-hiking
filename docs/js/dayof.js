@@ -4,6 +4,24 @@
 
   var CWA_URL = 'https://www.cwa.gov.tw/V8/C/W/County/County.html?CID=65';
   var DAY_MS = 86400000;
+  var leafletPromise;
+
+  function loadLeaflet() {
+    if (window.L) return Promise.resolve(window.L);
+    if (leafletPromise) return leafletPromise;
+    leafletPromise = new Promise(function (resolve, reject) {
+      var css = document.createElement('link');
+      css.rel = 'stylesheet';
+      css.href = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';
+      document.head.appendChild(css);
+      var script = document.createElement('script');
+      script.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
+      script.onload = function () { if (window.L) resolve(window.L); else reject(new Error('Leaflet unavailable')); };
+      script.onerror = function () { reject(new Error('Leaflet failed to load')); };
+      document.head.appendChild(script);
+    });
+    return leafletPromise;
+  }
 
   function dateInTaipei(date) {
     var parts = new Intl.DateTimeFormat('en-CA', {
@@ -94,15 +112,8 @@
     var todayOverride = params.get('today');
     var today = /^\d{4}-\d{2}-\d{2}$/.test(todayOverride || '') ? todayOverride : dateInTaipei(new Date());
     var nowOverride = params.get('now');
-    var now = 0;
-    if (/^\d{2}:\d{2}$/.test(nowOverride || '')) now = minutes(nowOverride);
-    else {
-      var nowParts = new Intl.DateTimeFormat('en-GB', {timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).format(new Date()).split(':');
-      now = Number(nowParts[0]) * 60 + Number(nowParts[1]);
-    }
-
     var style = document.createElement('style');
-    style.textContent = '.dayof{margin:14px 0;padding:14px;border:1px solid var(--line,#c6cbbb);border-left:5px solid #51775d;border-radius:8px;background:var(--paper,#faf8ef);color:var(--ink,#203d33);font:16px/1.55 system-ui,sans-serif}.dayof[hidden]{display:none!important}.dayof .dayof-title{font-size:19px;font-weight:750;margin:0 0 8px}.dayof p{margin:6px 0}.dayof button{font:inherit;min-height:48px;padding:8px 16px;border-radius:7px;border:1px solid currentColor;background:var(--paper,#faf8ef);color:inherit;font-weight:700}.dayof a{color:inherit;text-decoration:underline}.dayof .dayof-result{padding:8px 0}.dayof table tr.is-now{outline:3px solid #b38351;outline-offset:-3px;background:rgba(179,131,81,.18)}';
+    style.textContent = '.dayof{margin:14px 0;padding:14px;border:1px solid var(--line,#c6cbbb);border-left:5px solid #51775d;border-radius:8px;background:var(--paper,#faf8ef);color:var(--ink,#203d33);font:16px/1.55 system-ui,sans-serif}.dayof[hidden]{display:none!important}.dayof .dayof-title{font-size:19px;font-weight:750;margin:0 0 8px}.dayof p{margin:6px 0}.dayof button{font:inherit;min-height:48px;padding:8px 16px;border-radius:7px;border:1px solid currentColor;background:var(--paper,#faf8ef);color:inherit;font-weight:700}.dayof a{color:inherit;text-decoration:underline}.dayof .dayof-result{padding:8px 0}.dayof .dayof-map{width:100%;height:300px;margin:10px 0;border-radius:10px;overflow:hidden;background:#e6eadf}.dayof .dayof-map[hidden]{display:none}.dayof .dayof-privacy{font-size:14px}.dayof .leaflet-container{font:14px/1.5 system-ui,sans-serif}.dayof table tr.is-now{outline:3px solid #b38351;outline-offset:-3px;background:rgba(179,131,81,.18)}';
     document.head.appendChild(style);
 
     Array.prototype.forEach.call(document.querySelectorAll('section.plan[data-date]'), function (section) {
@@ -131,19 +142,14 @@
             return data;
           });
         };
-        var cwa = '<a href="' + CWA_URL + '" target="_blank" rel="noopener">中央氣象署新北市預報 ↗</a>';
+        var cwa = '<a href="' + CWA_URL + '" target="_blank" rel="noopener">中央氣象署縣市預報 ↗</a>';
         weatherRequest().then(function (data) {
           var summary = weatherSummary(data);
           weatherBox.innerHTML = '<p class="dayof-title">出發日天氣（09:00–14:00）</p><p>' + summary.low + '–' + summary.high + '°C · 降雨機率最高 ' + summary.probability + '% · 累積雨量 ' + summary.rain.toFixed(1) + ' mm · 最大陣風 ' + summary.gust + ' km/h</p><p>' + summary.line + '</p><small>天氣資料：Open-Meteo</small><p>' + cwa + '</p>';
         }).catch(function () { weatherBox.innerHTML = '<p>' + cwa + '</p>'; });
 
-        var outingToday = date === today && now >= 420 && now <= 1080;
-        if (!outingToday) {
-          mount.innerHTML = '';
-          mount.appendChild(weatherBox);
-          mount.hidden = false;
-          return;
-        }
+        var isOutingDate = date === today;
+        function inDayWindow() { var t = currentMinutes(); return isOutingDate && t >= 420 && t <= 1080; }
         var dayPanel = document.createElement('div');
         dayPanel.className = 'dayof-live';
         var liveHeading = document.createElement('p');
@@ -157,72 +163,240 @@
         var gpsResult = document.createElement('div');
         gpsResult.className = 'dayof-result';
         gpsResult.setAttribute('aria-live', 'polite');
-        dayPanel.appendChild(liveHeading);
-        dayPanel.appendChild(liveText);
-        dayPanel.appendChild(gpsButton);
-        dayPanel.appendChild(gpsResult);
+        var mapToggle = document.createElement('button');
+        mapToggle.type = 'button';
+        mapToggle.textContent = '看路線地圖';
+        mapToggle.hidden = isOutingDate;
+        mapToggle.setAttribute('aria-expanded', isOutingDate ? 'true' : 'false');
+        var mapBox = document.createElement('div');
+        mapBox.className = 'dayof-map';
+        mapBox.hidden = !isOutingDate;
+        var mapCaption = document.createElement('p');
+        mapCaption.className = 'dayof-privacy';
+        mapCaption.textContent = '路線為示意';
+        mapCaption.hidden = !isOutingDate;
+        var mapError = document.createElement('p');
+        mapError.className = 'dayof-result';
+        mapError.hidden = true;
+        var privacy = document.createElement('p');
+        privacy.className = 'dayof-privacy';
+        privacy.textContent = '位置只在你的手機上計算，不會傳送出去；頁面開著時才會更新。';
+        privacy.hidden = !isOutingDate;
+        if (isOutingDate) {
+          dayPanel.appendChild(liveHeading);
+          dayPanel.appendChild(liveText);
+          dayPanel.appendChild(gpsButton);
+          dayPanel.appendChild(gpsResult);
+        }
+        dayPanel.appendChild(mapToggle);
+        dayPanel.appendChild(mapBox);
+        dayPanel.appendChild(mapCaption);
+        dayPanel.appendChild(privacy);
+        dayPanel.appendChild(mapError);
         mount.innerHTML = '';
         mount.appendChild(weatherBox);
         mount.appendChild(dayPanel);
         mount.hidden = false;
+
+        var map = null;
+        var routeLayers = {};
+        var userMarker = null;
+        var watchId = null;
+        var lastPosition = null;
+        var allTimes = {};
+        (plan.routes || []).forEach(function (r) {
+          r.steps.forEach(function (s) {
+            if (!allTimes[s.to]) allTimes[s.to] = [];
+            allTimes[s.to].push(s.start);
+          });
+        });
+        if (plan.meet && plan.meet.place) allTimes[plan.meet.place] = [plan.meet.time || '09:00'];
 
         function visibleRows() {
           return Array.prototype.filter.call(table.querySelectorAll('tr[data-route][data-start][data-end]'), function (row) {
             return !row.hidden && row.getAttribute('aria-hidden') !== 'true' && row.offsetParent !== null;
           });
         }
-        function refresh() {
-          var routes = plan.routes || [];
-          var rows = visibleRows();
-          var activeRouteIds = {};
-          rows.forEach(function (r) { activeRouteIds[r.dataset.route] = true; r.classList.remove('is-now'); });
-          var visibleRoutes = routes.filter(function (r) { return activeRouteIds[r.id]; });
-          if (!visibleRoutes.length) visibleRoutes = routes;
-          var t = now;
-          if (date === today && !/^\d{2}:\d{2}$/.test(nowOverride || '')) {
-            var np = new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date()).split(':');
-            t = Number(np[0]) * 60 + Number(np[1]);
+        function selectedRoute() {
+          var ids = {};
+          visibleRows().forEach(function (r) { ids[r.dataset.route] = true; });
+          return (plan.routes || []).filter(function (r) { return ids[r.id]; })[0] || (plan.routes || [])[0];
+        }
+        function currentMinutes() {
+          if (/^\d{2}:\d{2}$/.test(nowOverride || '')) return minutes(nowOverride);
+          var p = new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date()).split(':');
+          return Number(p[0]) * 60 + Number(p[1]);
+        }
+        function distanceToPath(point, coords) {
+          var best = Infinity;
+          coords.forEach(function (p) {
+            var dx = (p[0] - point.lat) * 111;
+            var dy = (p[1] - point.lon) * 101;
+            best = Math.min(best, dx * dx + dy * dy);
+          });
+          return best;
+        }
+        function updateStyles(route, activeStep) {
+          Object.keys(routeLayers).forEach(function (id) {
+            var activeRoute = id === route.id;
+            routeLayers[id].forEach(function (entry) {
+              var current = activeRoute && entry.segment.step === activeStep;
+              entry.layer.setStyle({
+                color: current ? '#d46a17' : (activeRoute ? '#24714c' : '#6b7e71'),
+                weight: current ? 8 : (activeRoute ? 5 : 4),
+                opacity: current ? 1 : (activeRoute ? 0.88 : 0.22),
+                dashArray: entry.segment.mode === 'ferry' || entry.segment.mode === 'rail' ? '8 9' : null
+              });
+            });
+          });
+        }
+        function ensureMap(route, activeStep) {
+          mapError.hidden = true;
+          return loadLeaflet().then(function (L) {
+            if (!map) {
+              map = L.map(mapBox, {scrollWheelZoom: false});
+              L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19, attribution: '© OpenStreetMap contributors'
+              }).addTo(map);
+              var bounds = [];
+              Object.keys(plan.paths || {}).forEach(function (id) {
+                var coords = plan.paths[id];
+                bounds = bounds.concat(coords);
+                var group = L.layerGroup().addTo(map);
+                routeLayers[id] = (plan.path_segments && plan.path_segments[id] || [{start:0,end:coords.length-1,step:-1,mode:'walk'}]).map(function (segment) {
+                  var line = L.polyline(coords.slice(segment.start, segment.end + 1), {color:'#24714c',weight:5}).addTo(group);
+                  return {layer:line,segment:segment};
+                });
+              });
+              Object.keys(plan.places || {}).forEach(function (name) {
+                var place = plan.places[name];
+                var times = allTimes[name] || [];
+                var popup = '<strong>' + name + '</strong>' + (times.length ? '<br>預計 ' + times.join('、') : '');
+                var marker = L.circleMarker([place.lat,place.lon], {radius:6,color:'#1d4937',weight:2,fillColor:'#fff',fillOpacity:1}).bindPopup(popup).addTo(map);
+                bounds.push([place.lat,place.lon]);
+              });
+              if (bounds.length) map.fitBounds(bounds, {padding:[18,18]});
+            }
+            map.invalidateSize();
+            updateStyles(route, activeStep);
+            if (lastPosition && !userMarker) setUserMarker(L, lastPosition);
+            return L;
+          }).catch(function () {
+            mapError.textContent = '地圖暫時無法載入，請確認網路連線後重新開啟。';
+            mapError.hidden = false;
+          });
+        }
+        function setUserMarker(L, position) {
+          var latlng = [position.coords.latitude, position.coords.longitude];
+          if (!userMarker) userMarker = L.circleMarker(latlng, {radius:9,color:'#fff',weight:3,fillColor:'#1687ff',fillOpacity:1}).bindPopup('你在這裡').addTo(map);
+          else userMarker.setLatLng(latlng);
+          var route = selectedRoute();
+          var nearest = -1;
+          var best = Infinity;
+          ((plan.path_segments && plan.path_segments[route.id]) || []).forEach(function (segment) {
+            var coords = plan.paths[route.id].slice(segment.start, segment.end + 1);
+            var d = distanceToPath({lat:latlng[0],lon:latlng[1]}, coords);
+            if (d < best) { best = d; nearest = segment.step; }
+          });
+          if (best < 25) updateStyles(route, nearest);
+          var places = plan.places || {};
+          var closestName = '';
+          var closest = Infinity;
+          Object.keys(places).forEach(function (name) {
+            var d = distanceKm({lat:latlng[0],lon:latlng[1]}, places[name]);
+            if (d < closest) { closest = d; closestName = name; }
+          });
+          if (closest > 5) {
+            gpsResult.textContent = '你不在路線附近。';
+            return;
           }
-          var route = visibleRoutes[0];
+          var state = dayState(route, currentMinutes(), plan.meet && plan.meet.place);
+          var target = state.next || state.step || route.steps[route.steps.length - 1];
+          gpsResult.textContent = '你在 ' + closestName + ' 附近，約 ' + formatDistance(closest) + '。' +
+            (target && places[target.to] ? ' 到 ' + target.to + ' 還有約 ' + formatDistance(distanceKm({lat:latlng[0],lon:latlng[1]}, places[target.to])) + '（直線）。' : '');
+          if (target && places[target.to]) {
+            var link = document.createElement('a');
+            link.href = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(places[target.to].lat + ',' + places[target.to].lon) + '&travelmode=walking';
+            link.target = '_blank'; link.rel = 'noopener'; link.textContent = '導航到下一站';
+            gpsResult.appendChild(document.createTextNode(' '));
+            gpsResult.appendChild(link);
+          }
+        }
+        function locationHint() {
+          var ua = navigator.userAgent || '';
+          if (/Line\//i.test(ua) && /Android/i.test(ua)) return 'LINE 內可能無法定位，請點右上 ⋯ 用 Chrome 開啟';
+          if (/Line\//i.test(ua) && /iPhone|iPad|iPod/i.test(ua)) return '若無法定位，請到設定允許 LINE 使用位置';
+          return '無法取得位置，請確認瀏覽器已允許定位服務。';
+        }
+        function refresh() {
+          var rows = visibleRows();
+          rows.forEach(function (r) { r.classList.remove('is-now'); });
+          var route = selectedRoute();
+          if (!route) return;
+          var t = currentMinutes();
           var state = dayState(route, t, plan.meet && plan.meet.place);
-          if (state.kind === 'active') {
+          var dayWindow = inDayWindow();
+          if (dayWindow && state.kind === 'active') {
             rows.forEach(function (row) {
               if (row.dataset.route === route.id && t >= minutes(row.dataset.start) && t < minutes(row.dataset.end)) row.classList.add('is-now');
             });
+            liveText.textContent = state.text;
+          } else if (isOutingDate) {
+            liveText.textContent = dayWindow ? state.text : '行程時間外，仍可查看路線地圖。';
           }
-          liveText.textContent = state.text;
-          gpsButton._target = state.next || state.step || route.steps[route.steps.length - 1];
-          gpsButton._route = route;
+          var activeStep = state.index;
+          if (activeStep < 0) activeStep = state.next ? route.steps.indexOf(state.next) : route.steps.length - 1;
+          if (!mapBox.hidden) ensureMap(route, activeStep);
+          else if (map) updateStyles(route, activeStep);
+          if (lastPosition && map && routeLayers[route.id]) {
+            var best = Infinity, nearest = -1;
+            (plan.path_segments[route.id] || []).forEach(function (segment) {
+              var d = distanceToPath({lat:lastPosition.coords.latitude,lon:lastPosition.coords.longitude}, plan.paths[route.id].slice(segment.start,segment.end+1));
+              if (d < best) { best=d;nearest=segment.step; }
+            });
+            if (best < 25) updateStyles(route, nearest);
+          }
         }
+        mapToggle.addEventListener('click', function () {
+          mapBox.hidden = !mapBox.hidden;
+          mapToggle.setAttribute('aria-expanded', mapBox.hidden ? 'false' : 'true');
+          mapCaption.hidden = mapBox.hidden;
+          privacy.hidden = mapBox.hidden;
+          if (!mapBox.hidden) refresh();
+        });
         refresh();
         window.setInterval(refresh, 60000);
-
-        gpsButton.addEventListener('click', function () {
-          gpsResult.textContent = '正在取得位置…';
-          if (!navigator.geolocation) { gpsResult.textContent = '目前瀏覽器無法取得位置。若在 LINE 內開啟，請試試「用預設瀏覽器開啟」。'; return; }
-          navigator.geolocation.getCurrentPosition(function (position) {
-            var here = {lat: position.coords.latitude, lon: position.coords.longitude};
-            var places = plan.places || {};
-            var nearestName = '';
-            var nearestDistance = Infinity;
-            Object.keys(places).forEach(function (name) {
-              var d = distanceKm(here, places[name]);
-              if (d < nearestDistance) { nearestDistance = d; nearestName = name; }
-            });
-            if (nearestDistance > 5) { gpsResult.textContent = '你不在路線附近。'; return; }
-            var targetStep = gpsButton._target;
-            var dest = targetStep && places[targetStep.to];
-            var html = '你在 ' + nearestName + ' 附近，約 ' + formatDistance(nearestDistance) + '。';
-            if (dest) {
-              html += ' 到 ' + targetStep.to + ' 還有約 ' + formatDistance(distanceKm(here, dest)) + '（直線）。';
-              html += ' <a target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&amp;destination=' +
-                encodeURIComponent(dest.lat + ',' + dest.lon) + '&amp;travelmode=walking">導航到下一站</a>';
+        if (isOutingDate) {
+          gpsButton.addEventListener('click', function () {
+            if (watchId !== null) return;
+            gpsResult.textContent = '正在取得位置…';
+            if (!navigator.geolocation) { gpsResult.textContent = locationHint(); return; }
+            mapBox.hidden = false;
+            mapToggle.setAttribute('aria-expanded', 'true');
+            mapCaption.hidden = false;
+            privacy.hidden = false;
+            refresh();
+            try {
+              watchId = navigator.geolocation.watchPosition(function (position) {
+                lastPosition = position;
+                if (map) setUserMarker(window.L, position);
+              }, function () {
+                gpsResult.textContent = locationHint();
+                if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+                watchId = null;
+              }, {enableHighAccuracy:true,maximumAge:10000,timeout:15000});
+            } catch (_) {
+              watchId = null;
+              gpsResult.textContent = locationHint();
             }
-            gpsResult.innerHTML = html;
-          }, function () {
-            gpsResult.textContent = '無法取得位置，請確認定位權限；若在 LINE 內開啟，請試試「用預設瀏覽器開啟」。';
-          }, {enableHighAccuracy: true, timeout: 15000});
-        });
+          });
+          function stopWatching() {
+            if (watchId !== null && navigator.geolocation) navigator.geolocation.clearWatch(watchId);
+            watchId = null;
+          }
+          window.addEventListener('pagehide', stopWatching);
+          document.addEventListener('visibilitychange', function () { if (document.hidden) stopWatching(); });
+        }
       }).catch(function () { /* A missing plan or mount/table is an intentional no-op. */ });
     });
   }
