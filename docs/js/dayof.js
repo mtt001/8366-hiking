@@ -16,8 +16,8 @@
       document.head.appendChild(css);
       var script = document.createElement('script');
       script.src = 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';
-      script.onload = function () { if (window.L) resolve(window.L); else reject(new Error('Leaflet unavailable')); };
-      script.onerror = function () { reject(new Error('Leaflet failed to load')); };
+      script.onload = function () { if (window.L) resolve(window.L); else { leafletPromise = null; reject(new Error('Leaflet unavailable')); } };
+      script.onerror = function () { leafletPromise = null; reject(new Error('Leaflet failed to load')); };
       document.head.appendChild(script);
     });
     return leafletPromise;
@@ -44,7 +44,7 @@
     return -1;
   }
 
-  function dayState(route, now, meetPlace) {
+  function dayState(route, now, meet) {
     var idx = stepAt(route.steps, now);
     if (idx >= 0) {
       var following = route.steps[idx + 1];
@@ -55,9 +55,18 @@
     for (var i = 0; i < route.steps.length; i += 1) {
       if (minutes(route.steps[i].start) > now) {
         if (now < minutes(route.steps[0].start)) {
-          var remain = minutes(route.steps[0].start) - now;
+          var meetTime = meet && meet.time || route.steps[0].start;
+          var meeting = meetTime + ' ' + (meet && meet.place || '集合');
+          var toMeet = minutes(meetTime) > now;
+          var remain = (toMeet ? minutes(meetTime) : minutes(route.steps[0].start)) - now;
+          var left = '還有 ' + (remain >= 60 ? Math.floor(remain / 60) + ' 小時' + (remain % 60 ? ' ' : '') : '') + (remain % 60 || remain < 60 ? (remain % 60) + ' 分鐘' : '');
           return {kind: 'before', index: -1, step: null, next: route.steps[0],
-            text: '09:00 ' + (meetPlace || '集合') + '集合，還有 ' + (remain >= 60 ? Math.floor(remain / 60) + ' 小時 ' : '') + (remain % 60) + ' 分鐘'};
+            text: meetTime === route.steps[0].start ? meeting + '集合，' + left :
+              (toMeet ? meeting + '，' + left + '\n' + route.steps[0].start + ' 開始走' : route.steps[0].start + ' 開始走，' + left)};
+        }
+        if (route.steps[i].mode === 'bus' && route.steps[i].wait_at) {
+          return {kind: 'between', index: -1, step: null, next: route.steps[i],
+            text: '在' + route.steps[i].wait_at + '候車，' + route.steps[i].start + ' 發車'};
         }
         return {kind: 'between', index: -1, step: null, next: route.steps[i],
           text: '目前是行程空檔。下一站：' + route.steps[i].to + '，預計 ' + route.steps[i].start};
@@ -88,14 +97,14 @@
       if (hour >= 9 && hour <= 14) indices.push(i);
     });
     if (!indices.length) throw new Error('weather hours missing');
-    function vals(name) { return indices.map(function (i) { return Number(h[name][i]); }).filter(Number.isFinite); }
+    function vals(name) { return indices.map(function (i) { return h[name] && h[name][i]; }).filter(function (v) { return v !== null && v !== undefined && Number.isFinite(Number(v)); }).map(Number); }
     var temps = vals('temperature_2m');
     var rainProb = vals('precipitation_probability');
     var rain = vals('precipitation');
     var gust = vals('wind_gusts_10m');
-    if (!temps.length) throw new Error('temperature missing');
-    var maxProb = Math.max.apply(null, rainProb.length ? rainProb : [0]);
-    var maxGust = Math.max.apply(null, gust.length ? gust : [0]);
+    if (!temps.length || !rainProb.length || !rain.length || !gust.length) throw new Error('weather values missing');
+    var maxProb = Math.max.apply(null, rainProb);
+    var maxGust = Math.max.apply(null, gust);
     var line = maxGust >= 40 ? '陣風強，空曠處注意' :
       (maxProb >= 50 ? '可能下雨，請帶雨具' :
         (maxProb >= 30 ? '有短暫降雨機會，建議帶雨具' : '降雨機率 ' + maxProb + '%，大致不會下雨'));
@@ -113,7 +122,7 @@
     var today = /^\d{4}-\d{2}-\d{2}$/.test(todayOverride || '') ? todayOverride : dateInTaipei(new Date());
     var nowOverride = params.get('now');
     var style = document.createElement('style');
-    style.textContent = '.dayof{margin:10px 0;padding:8px 10px;border:1px solid var(--line,#c6cbbb);border-left:5px solid #51775d;border-radius:8px;background:var(--paper,#faf8ef);color:var(--ink,#203d33);font:16px/1.55 system-ui,sans-serif}.dayof[hidden]{display:none!important}.dayof .dayof-title{font-size:17px;font-weight:750;margin:6px 0 2px}.dayof p{margin:3px 0;white-space:pre-line}.dayof .dayof-wx{line-height:1.4}.dayof .dayof-wx-line{font-weight:700}.dayof .dayof-fine,.dayof .dayof-privacy{font-size:13px!important;opacity:.85;margin:2px 0}.dayof small{color:#c9d6c8!important;opacity:1;font-size:15px}.dayof .dayof-live-text{white-space:pre-line}.dayof button{font:inherit;min-height:40px;padding:4px 12px;border-radius:7px;border:1px solid currentColor;background:var(--paper,#faf8ef);color:inherit;font-weight:700}.dayof a{color:inherit;text-decoration:underline}.dayof .dayof-result{padding:8px 0}.dayof .dayof-map{width:100%;height:210px;margin:6px 0 2px;border-radius:10px;overflow:hidden;background:#e6eadf}.dayof .dayof-map[hidden]{display:none}.dayof .dayof-privacy{font-size:14px}.dayof-locate a{width:44px;height:44px;line-height:44px;display:flex;align-items:center;justify-content:center;background:#fff}.dayof .dayof-maprow{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin:4px 0}.dayof .dayof-maprow button{padding:4px 9px!important;font-size:15px!important;min-height:40px!important}.dayof .dayof-result{font-size:15px;padding:2px 0!important}.dayof .dayof-live-text{line-height:1.4}.dayof .dayof-elev{font-size:18px;font-weight:750;font-variant-numeric:tabular-nums}.dayof .dayof-elev[hidden]{display:none}.dayof-map.is-full{background:#e6eadf;position:fixed!important;left:0;top:0;right:0;bottom:0;width:100vw;height:100vh;height:100dvh;margin:0;border-radius:0;z-index:9999}.dayof-full a{width:auto!important;min-width:44px;height:44px!important;line-height:44px!important;padding:0 10px;font-size:16px;font-weight:700;background:#fff;color:#1d4937;white-space:nowrap}.dayof .dayof-profile{margin:4px 0 2px;padding:4px 7px;border-radius:8px;background:#142f27;color:#f4f3e8}.dayof .dayof-profile[hidden],.dayof-profile-status:empty{display:none}.dayof .dayof-profile-summary,.dayof .dayof-profile-status{font-size:13px;line-height:1.25;margin:2px 0}.dayof .dayof-profile svg{display:block;width:100%;height:auto;max-height:110px}.dayof .dayof-profile svg text{font:13px system-ui,sans-serif;fill:#f4f3e8}.dayof .dayof-profile .grid{stroke:#668075;stroke-width:1}.dayof .dayof-profile .area{fill:#337458;opacity:.55}.dayof .dayof-profile .line{fill:none;stroke:#9ce0b5;stroke-width:3}.dayof .dayof-profile .you{fill:#ffca58;stroke:#fff;stroke-width:2}..dayof .leaflet-container{font:14px/1.5 system-ui,sans-serif}.dayof table tr.is-now{outline:3px solid #b38351;outline-offset:-3px;background:rgba(179,131,81,.18)}';
+    style.textContent = '.dayof{margin:10px 0;padding:8px 10px;border:1px solid var(--line,#c6cbbb);border-left:5px solid #51775d;border-radius:8px;background:var(--paper,#faf8ef);color:var(--ink,#203d33);font:16px/1.55 system-ui,sans-serif}.dayof[hidden]{display:none!important}.dayof .dayof-title{font-size:17px;font-weight:750;margin:6px 0 2px}.dayof p{margin:3px 0;white-space:pre-line}.dayof .dayof-wx{line-height:1.4}.dayof .dayof-wx-line{font-weight:700}.dayof .dayof-fine,.dayof .dayof-privacy{font-size:13px!important;opacity:.85;margin:2px 0}.dayof small{color:#c9d6c8!important;opacity:1;font-size:15px}.dayof .dayof-live-text{white-space:pre-line}.dayof button{font:inherit;min-height:40px;padding:4px 12px;border-radius:7px;border:1px solid currentColor;background:var(--paper,#faf8ef);color:inherit;font-weight:700}.dayof a{color:inherit;text-decoration:underline}.dayof .dayof-result{padding:8px 0}.dayof .dayof-map{width:100%;height:210px;margin:6px 0 2px;border-radius:10px;overflow:hidden;background:#e6eadf}.dayof .dayof-map[hidden]{display:none}.dayof .dayof-privacy{font-size:14px}.dayof-locate a{width:44px;height:44px;line-height:44px;display:flex;align-items:center;justify-content:center;background:#fff}.dayof .dayof-maprow{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin:4px 0}.dayof .dayof-maprow button{padding:4px 9px!important;font-size:15px!important;min-height:40px!important}.dayof .dayof-result{font-size:15px;padding:2px 0!important}.dayof .dayof-live-text{line-height:1.4}.dayof .dayof-elev{font-size:18px;font-weight:750;font-variant-numeric:tabular-nums}.dayof .dayof-elev[hidden]{display:none}.dayof-map.is-full{background:#e6eadf;position:fixed!important;left:0;top:0;right:0;bottom:0;width:100vw;height:100vh;height:100dvh;margin:0;border-radius:0;z-index:9999}.dayof-full a{width:auto!important;min-width:44px;height:44px!important;line-height:44px!important;padding:0 10px;font-size:16px;font-weight:700;background:#fff;color:#1d4937;white-space:nowrap}.dayof .dayof-profile{margin:4px 0 2px;padding:4px 7px;border-radius:8px;background:#142f27;color:#f4f3e8}.dayof .dayof-profile[hidden],.dayof-profile-status:empty{display:none}.dayof .dayof-profile-summary,.dayof .dayof-profile-status{font-size:13px;line-height:1.25;margin:2px 0}.dayof .dayof-profile svg{display:block;width:100%;height:auto;max-height:110px}.dayof .dayof-profile svg text{font:13px system-ui,sans-serif;fill:#f4f3e8}.dayof .dayof-profile .grid{stroke:#668075;stroke-width:1}.dayof .dayof-profile .area{fill:#337458;opacity:.55}.dayof .dayof-profile .line{fill:none;stroke:#9ce0b5;stroke-width:3}.dayof .dayof-profile .you{fill:#ffca58;stroke:#fff;stroke-width:2}.dayof .leaflet-container{font:14px/1.5 system-ui,sans-serif}.dayof table tr.is-now{outline:3px solid #b38351;outline-offset:-3px;background:rgba(179,131,81,.18)}.dayof-card-overlay{position:fixed;inset:0;z-index:10001;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px;background:rgba(8,20,16,.96);color:#f4f3e8;font:16px/1.4 system-ui,sans-serif;box-sizing:border-box}.dayof-card-overlay[hidden]{display:none}.dayof-card-overlay img{display:block;max-width:100%;max-height:calc(100dvh - 125px);object-fit:contain;touch-action:pan-y;-webkit-touch-callout:default;user-select:none}.dayof-card-overlay p{margin:0;text-align:center}.dayof-card-overlay button,.dayof-card-overlay a{min-height:44px;padding:8px 14px;border-radius:7px;background:#f4f3e8;color:#142f27;font:700 16px/1.4 system-ui,sans-serif}.dayof-card-overlay .dayof-card-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center}html.text-large .dayof .dayof-live-text{font-size:20px;font-weight:700}html.text-large .dayof .dayof-result{font-size:18px}html.text-large .dayof .dayof-maprow button{font-size:18px!important}html.text-large .dayof .dayof-profile-summary,html.text-large .dayof .dayof-profile-status{font-size:15px}';
     document.head.appendChild(style);
 
     Array.prototype.forEach.call(document.querySelectorAll('section.plan[data-date]'), function (section) {
@@ -133,21 +142,26 @@
         var weatherRequest = function () {
           var cached;
           try { cached = sessionStorage.getItem('dayof-weather-' + date); } catch (_) {}
-          if (cached) return Promise.resolve(JSON.parse(cached));
+          if (cached) {
+            var saved = JSON.parse(cached);
+            return Promise.resolve(saved.data ? saved : {data:saved, fetchedAt:Date.now()});
+          }
           var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + encodeURIComponent(plan.weather.lat) +
             '&longitude=' + encodeURIComponent(plan.weather.lon) +
             '&hourly=temperature_2m,precipitation_probability,precipitation,wind_speed_10m,wind_gusts_10m&timezone=Asia%2FTaipei&start_date=' + date + '&end_date=' + date;
           return fetch(url).then(function (r) { if (!r.ok) throw new Error('weather fetch failed'); return r.json(); }).then(function (data) {
-            try { sessionStorage.setItem('dayof-weather-' + date, JSON.stringify(data)); } catch (_) {}
-            return data;
+            var result = {data:data, fetchedAt:Date.now()};
+            try { sessionStorage.setItem('dayof-weather-' + date, JSON.stringify(result)); } catch (_) {}
+            return result;
           });
         };
         var cwa = '<a href="' + CWA_URL + '" target="_blank" rel="noopener">中央氣象署縣市預報 ↗</a>';
-        weatherRequest().then(function (data) {
-          var summary = weatherSummary(data);
+        weatherRequest().then(function (weather) {
+          var summary = weatherSummary(weather.data);
           var md = Number(date.slice(5, 7)) + '/' + Number(date.slice(8, 10));
-          weatherBox.innerHTML = '<p class="dayof-wx"><b>' + md + ' 天氣 9–14 時</b> ' + (summary.low === summary.high ? summary.high : summary.low + '–' + summary.high) + '°C · 雨 ' + summary.probability + '% ' + summary.rain.toFixed(1) + 'mm · 陣風 ' + summary.gust + 'km/h<br><span class="dayof-wx-line">' + summary.line + '</span></p><p class="dayof-fine">Open-Meteo · <a href="' + CWA_URL + '" target="_blank" rel="noopener">氣象署預報 ↗</a></p>';
-        }).catch(function () { weatherBox.innerHTML = '<p>' + cwa + '</p>'; });
+          var fetched = new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(weather.fetchedAt));
+          weatherBox.innerHTML = '<p class="dayof-wx"><b>' + md + ' 天氣 9–14 時</b> ' + (summary.low === summary.high ? summary.high : summary.low + '–' + summary.high) + '°C · 雨 ' + summary.probability + '% ' + summary.rain.toFixed(1) + 'mm · 陣風 ' + summary.gust + 'km/h<br><span class="dayof-wx-line">' + summary.line + '</span></p><p class="dayof-fine">Open-Meteo ' + fetched + ' 取得 · <a href="' + CWA_URL + '" target="_blank" rel="noopener">氣象署預報 ↗</a></p>';
+        }).catch(function () { weatherBox.innerHTML = '<p>天氣資料不足 · ' + cwa + '</p>'; });
 
         var isOutingDate = date === today;
         function inDayWindow() { var t = currentMinutes(); return isOutingDate && t >= 420 && t <= 1080; }
@@ -170,17 +184,74 @@
         mapToggle.setAttribute('aria-label', '地圖回到目前路線');
         var mapRow = document.createElement('div');
         mapRow.className = 'dayof-maprow';
+        var cardButton = document.createElement('button');
+        cardButton.type = 'button';
+        cardButton.textContent = '💾 存行程卡';
+        mapRow.appendChild(cardButton);
         var elevBox = document.createElement('span');
         elevBox.className = 'dayof-elev';
         elevBox.setAttribute('aria-live', 'polite');
         elevBox.hidden = true;
         mapRow.appendChild(mapToggle);
         mapRow.appendChild(elevBox);
+
+        cardButton.addEventListener('click', function () {
+          var route = selectedRoute();
+          if (!route) return;
+          var canvas = document.createElement('canvas');
+          var ctx = canvas.getContext('2d');
+          if (!ctx) return;
+          var width = 1080, pad = 64, contentWidth = width - pad * 2;
+          var lines = [];
+          function wrap(text, font) {
+            ctx.font = font;
+            var out = [], line = '';
+            Array.from(String(text)).forEach(function (ch) {
+              if (line && ctx.measureText(line + ch).width > contentWidth) { out.push(line); line = ch; }
+              else line += ch;
+            });
+            if (line) out.push(line);
+            return out;
+          }
+          function addBlock(text, font, gap) {
+            wrap(text, font).forEach(function (line) { lines.push({text:line,font:font,gap:gap}); });
+          }
+          var dateObj = new Date(date + 'T12:00:00+08:00');
+          var weekday = new Intl.DateTimeFormat('zh-TW', {timeZone:'Asia/Taipei',weekday:'short'}).format(dateObj);
+          var md = Number(date.slice(5, 7)) + '/' + Number(date.slice(8, 10));
+          addBlock('8366 ' + md + '(' + weekday + ') ' + plan.title, 'bold 44px system-ui,"PingFang TC","Noto Sans TC",sans-serif', 22);
+          addBlock(route.name, 'bold 42px system-ui,"PingFang TC","Noto Sans TC",sans-serif', 22);
+          addBlock('集合 ' + (plan.meet.time || '') + ' · ' + (plan.meet.place || ''), '38px system-ui,"PingFang TC","Noto Sans TC",sans-serif', 34);
+          route.steps.forEach(function (step) {
+            var distance = step.km == null ? (step.mode === 'bus' ? '  搭車' : '') : '  ' + step.km + ' km';
+            addBlock(step.start + '–' + step.end + '  ' + step.label + distance, '36px system-ui,"PingFang TC","Noto Sans TC",sans-serif', 14);
+          });
+          var generated = dateInTaipei(new Date()) + ' ' + new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());
+          addBlock('8366 Go Hiking! · 行程版本 ' + generated + ' · 以現場領隊為準', '30px system-ui,"PingFang TC","Noto Sans TC",sans-serif', 14);
+          var y = pad;
+          lines.forEach(function (item) { y += parseInt(item.font.match(/(\d+)px/)[1], 10) + item.gap; });
+          canvas.width = width;
+          canvas.height = y + pad;
+          ctx.fillStyle = '#142f27'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+          ctx.fillStyle = '#f4f3e8'; ctx.textBaseline = 'top'; y = pad;
+          lines.forEach(function (item) { ctx.font = item.font; ctx.fillText(item.text, pad, y); y += parseInt(item.font.match(/(\d+)px/)[1], 10) + item.gap; });
+          var imageUrl = canvas.toDataURL('image/png');
+          var overlay = document.createElement('div');
+          overlay.className = 'dayof-card-overlay'; overlay.setAttribute('role', 'dialog'); overlay.setAttribute('aria-label', '行程卡');
+          var image = document.createElement('img'); image.alt = '8366 ' + md + ' ' + plan.title + ' ' + route.name + ' 行程卡'; image.src = imageUrl;
+          var hint = document.createElement('p'); hint.textContent = '長按圖片 → 儲存到相簿（沒訊號也能看）';
+          var actions = document.createElement('div'); actions.className = 'dayof-card-actions';
+          var download = document.createElement('a'); download.href = imageUrl; download.download = '8366-' + date + '-' + route.id + '.png'; download.textContent = '下載圖片';
+          var close = document.createElement('button'); close.type = 'button'; close.textContent = '✕ 關閉'; close.addEventListener('click', function () { overlay.remove(); });
+          actions.append(download, close); overlay.append(image, hint, actions);
+          overlay.addEventListener('click', function (event) { if (event.target === overlay) overlay.remove(); });
+          document.body.appendChild(overlay);
+        });
         var mapBox = document.createElement('div');
         mapBox.className = 'dayof-map';
         var mapCaption = document.createElement('p');
         mapCaption.className = 'dayof-privacy';
-        mapCaption.textContent = '路線示意 · 位置只在手機上計算，不會傳出去';
+        mapCaption.textContent = '路線為示意 · 地圖只預先載入路線範圍，位置不會傳出去';
         var profileBox = document.createElement('div');
         profileBox.className = 'dayof-profile';
         var profileSummary = document.createElement('p');
@@ -211,6 +282,7 @@
         var map = null;
         var routeLayers = {};
         var userMarker = null;
+        var accuracyCircle = null;
         var locateControl = null;
         var wantCenter = false;
         var following = false;
@@ -221,7 +293,7 @@
           var route = selectedRoute();
           if (!route) return;
           var coords = (plan.paths || {})[route.id] || [];
-          var state = dayState(route, currentMinutes(), plan.meet && plan.meet.place);
+          var state = dayState(route, currentMinutes(), plan.meet);
           if (inDayWindow() && state.kind !== 'finished') {
             var step = state.index >= 0 ? state.index : (state.next ? route.steps.indexOf(state.next) : -1);
             var seg = ((plan.path_segments || {})[route.id] || []).filter(function (x) { return x.step === step; })[0];
@@ -234,7 +306,6 @@
           wantCenter = false;
           mapBox.hidden = false;
           mapCaption.hidden = false;
-          privacy.hidden = false;
           var route = selectedRoute();
           var p = ensureMap(route, 0);
           refresh();
@@ -295,12 +366,28 @@
           return loadLeaflet().then(function (L) {
             if (!map) {
               map = L.map(mapBox, {scrollWheelZoom: false});
-              L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                maxZoom: 19, attribution: '© OpenStreetMap contributors'
-              }).addTo(map);
               var bounds = [];
               Object.keys(plan.paths || {}).forEach(function (id) { bounds = bounds.concat(plan.paths[id]); });
               Object.keys(plan.places || {}).forEach(function (name) { bounds.push([plan.places[name].lat, plan.places[name].lon]); });
+              var south = 90, west = 180, north = -90, east = -180;
+              bounds.forEach(function (p) { south = Math.min(south,p[0]); west = Math.min(west,p[1]); north = Math.max(north,p[0]); east = Math.max(east,p[1]); });
+              var area = bounds.length ? [[south - 0.009, west - 0.011], [north + 0.009, east + 0.011]] : [[25.15,121.42],[25.19,121.46]];
+              var tiles = L.latLngBounds(area);
+              L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                bounds: tiles, minZoom: 11, maxNativeZoom: 15, maxZoom: 18,
+                attribution: '© OpenStreetMap contributors'
+              }).addTo(map);
+              function tileY(lat, z) { var rad = lat * Math.PI / 180; return Math.floor((1 - Math.asinh(Math.tan(rad)) / Math.PI) / 2 * Math.pow(2,z)); }
+              var prefetched = 0;
+              for (var z = 12; z <= 15; z += 1) {
+                var n = Math.pow(2,z), xMin = Math.floor((area[0][1] + 180) / 360 * n), xMax = Math.floor((area[1][1] + 180) / 360 * n);
+                var yMin = tileY(area[1][0],z), yMax = tileY(area[0][0],z);
+                var count = (xMax - xMin + 1) * (yMax - yMin + 1);
+                if (prefetched + count > 250) break;
+                for (var tx = xMin; tx <= xMax; tx += 1) for (var ty = yMin; ty <= yMax; ty += 1) {
+                  var image = new Image(); image.src = 'https://tile.openstreetmap.org/' + z + '/' + tx + '/' + ty + '.png'; prefetched += 1;
+                }
+              }
               // Leaflet needs a view before vector layers are added.
               if (bounds.length) map.fitBounds(bounds, {padding:[18,18]}); else map.setView([25.168,121.44], 13);
               Object.keys(plan.paths || {}).forEach(function (id) {
@@ -422,6 +509,11 @@
         function setUserMarker(L, position) {
           showElevation(position);
           var latlng = [position.coords.latitude, position.coords.longitude];
+          var accuracy = Number(position.coords.accuracy);
+          if (isFinite(accuracy) && accuracy > 0) {
+            if (!accuracyCircle) accuracyCircle = L.circle(latlng, {radius:accuracy,color:'#1687ff',weight:1,fillColor:'#1687ff',fillOpacity:.12}).addTo(map);
+            else accuracyCircle.setLatLng(latlng).setRadius(accuracy);
+          }
           if (!userMarker) userMarker = L.circleMarker(latlng, {radius:9,color:'#fff',weight:3,fillColor:'#1687ff',fillOpacity:1}).bindPopup('你在這裡').addTo(map);
           else userMarker.setLatLng(latlng);
           userMarker.bringToFront();
@@ -443,17 +535,23 @@
             var d = distanceKm({lat:latlng[0],lon:latlng[1]}, places[name]);
             if (d < closest) { closest = d; closestName = name; }
           });
+          var accuracy = Number(position.coords.accuracy);
+          var accuracyNote = isFinite(accuracy) && accuracy > 50 ? '精度約 ±' + Math.round(accuracy) + ' 公尺，' : '';
+          if (isFinite(accuracy) && accuracy > 200) {
+            gpsResult.textContent = '定位不準（±' + Math.round(accuracy) + ' 公尺），先別依此判斷是否偏離路線';
+            return;
+          }
           if (closest > 5) {
-            gpsResult.textContent = '你不在路線附近。';
+            gpsResult.textContent = accuracyNote + '你不在路線附近。';
             return;
           }
           if (!isOutingDate) {
-            gpsResult.textContent = '你在 ' + closestName + ' 附近，約 ' + formatDistance(closest) + '。';
+            gpsResult.textContent = accuracyNote + '你在 ' + closestName + ' 附近，約 ' + formatDistance(closest) + '。';
             return;
           }
-          var state = dayState(route, currentMinutes(), plan.meet && plan.meet.place);
+          var state = dayState(route, currentMinutes(), plan.meet);
           var target = state.step || state.next || route.steps[route.steps.length - 1];
-          gpsResult.textContent = '你在 ' + closestName + ' 附近，約 ' + formatDistance(closest) + '。' +
+          gpsResult.textContent = accuracyNote + '你在 ' + closestName + ' 附近，約 ' + formatDistance(closest) + '。' +
             (target && places[target.to] ? ' 到 ' + target.to + ' 還有約 ' + formatDistance(distanceKm({lat:latlng[0],lon:latlng[1]}, places[target.to])) + '（直線）。' : '');
           if (target && places[target.to]) {
             var link = document.createElement('a');
@@ -475,7 +573,7 @@
           var route = selectedRoute();
           if (!route) return;
           var t = currentMinutes();
-          var state = dayState(route, t, plan.meet && plan.meet.place);
+          var state = dayState(route, t, plan.meet);
           var dayWindow = inDayWindow();
           if (dayWindow && state.kind === 'active') {
             rows.forEach(function (row) {
@@ -510,8 +608,17 @@
           if (watchId !== null && navigator.geolocation) navigator.geolocation.clearWatch(watchId);
           watchId = null;
         }
+        function stopLocate() {
+          stopWatching(); tracking = false; following = false; wantCenter = false; lastPosition = null;
+          if (userMarker) { userMarker.remove(); userMarker = null; }
+          if (accuracyCircle) { accuracyCircle.remove(); accuracyCircle = null; }
+          elevBox.hidden = true; profileStatus.textContent = '';
+          gpsResult.textContent = '';
+          gpsButton.textContent = '📍我在哪';
+        }
         function startLocate(center) {
           tracking = true;
+          gpsButton.textContent = '⏹ 停止定位';
           if (center) wantCenter = true;
           if (mapBox.hidden) {
             mapBox.hidden = false;
@@ -522,7 +629,7 @@
           }
           if (lastPosition && map) setUserMarker(window.L, lastPosition);
           if (watchId !== null) return;
-          if (!navigator.geolocation) { gpsResult.textContent = locationHint(); return; }
+          if (!navigator.geolocation) { tracking = false; gpsButton.textContent = '📍我在哪'; gpsResult.textContent = locationHint(); return; }
           if (!lastPosition) gpsResult.textContent = '正在取得位置…';
           try {
             watchId = navigator.geolocation.watchPosition(function (position) {
@@ -533,14 +640,16 @@
               gpsResult.textContent = locationHint();
               stopWatching();
               tracking = false;
+              gpsButton.textContent = '📍我在哪';
             }, {enableHighAccuracy:true,maximumAge:10000,timeout:15000});
           } catch (_) {
             watchId = null;
             tracking = false;
+            gpsButton.textContent = '📍我在哪';
             gpsResult.textContent = locationHint();
           }
         }
-        gpsButton.addEventListener('click', function () { startLocate(true); });
+        gpsButton.addEventListener('click', function () { if (tracking) stopLocate(); else startLocate(true); });
         window.addEventListener('pagehide', stopWatching);
         document.addEventListener('visibilitychange', function () {
           if (document.hidden) stopWatching();

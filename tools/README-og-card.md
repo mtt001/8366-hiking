@@ -9,9 +9,9 @@ LINE 等 App 的預覽卡讀的是 `docs/index.html` 的 `og:*` meta，爬蟲不
 1. 從 `docs/index.html` 找出所有 `<section class="plan" data-date=...>`，選第一個日期 >= 今天（Asia/Taipei）的行程。
 2. 文字：`docs/plans/og-cards.json` 有該日期就用裡面的 `title` / `desc`；沒有就自動產生，例如
    `8366 Go Hiking!  12/16(三) 7:50臺北車站`，說明用 `data-title`。
-3. 圖片：`docs/plans/og-<MMDD>.png` 已存在就直接用；否則用 `data-art` 的圖示加該行程第一張路線海報（`a.poster`，webp 會先用 `sips` 轉 jpg）合成 1200x630。失敗時退回只放圖示。
+3. 圖片：沿用 `docs/plans/og-<MMDD>.png`。缺圖時合成；旁邊的 `.json` 記錄日期及圖示／海報路徑與 SHA-1，來源或日期改變時才重建。舊圖第一次遇到缺少 sidecar 時只補記錄，不重新渲染。合成使用圖示及行程第一張路線海報（`a.poster`，webp 會先用 `sips` 轉 jpg），失敗時退回只放圖示。
 4. 改寫 `docs/index.html` 的 og 標籤並寫出 `docs/preview/<MMDD>.html`（分享用頁面，轉址到首頁）。
-5. 沒有任何變更就不寫檔，印出 `no change`，結束碼 0（可重複執行）。
+5. `og:image` 加上圖片位元組 SHA-1 前八碼的 `?v=`，讓 LINE 在圖片更新後重新抓取。沒有任何變更就不寫檔，印出 `no change`，結束碼 0（可重複執行）。
 
 只用 Python 標準庫與 macOS `sips`。
 
