@@ -53,7 +53,24 @@ def compose(icon: Path, mapimg: "Path | None", out: Path) -> None:
         icon_xml = f'<svg x="300" y="45" width="600" height="540" viewBox="{viewbox}">{inner}</svg>'
     else:
         mime = "image/png" if mapimg.suffix.lower() == ".png" else "image/jpeg"
-        data = base64.b64encode(mapimg.read_bytes()).decode()
+        raw = mapimg.read_bytes()
+        # Tall plan posters: the map sits just under the title band, so crop
+        # that strip instead of the middle (which is the timetable).
+        dims = subprocess.run(["sips", "-g", "pixelWidth", "-g", "pixelHeight", str(mapimg)],
+                              capture_output=True, text=True).stdout
+        nums = [int(n) for n in re.findall(r"pixel(?:Width|Height): (\d+)", dims)]
+        if len(nums) == 2 and nums[1] > nums[0]:
+            pw, ph = nums
+            ch = round(pw * 379 / 650)
+            oy = min(round(ph * 0.195), ph - ch)
+            with tempfile.TemporaryDirectory() as tmp:
+                cut = Path(tmp) / f"map{mapimg.suffix}"
+                cut.write_bytes(raw)
+                r = subprocess.run(["sips", "-c", str(ch), str(pw), "--cropOffset", str(oy), "0", str(cut)],
+                                   capture_output=True)
+                if r.returncode == 0:
+                    raw = cut.read_bytes()
+        data = base64.b64encode(raw).decode()
         mapxml = (f'<defs><clipPath id="r"><rect x="520" y="125" width="650" height="379" rx="22"/></clipPath></defs>'
                   f'<image x="520" y="125" width="650" height="379" preserveAspectRatio="xMidYMid slice" '
                   f'clip-path="url(#r)" xlink:href="data:{mime};base64,{data}"/>')
