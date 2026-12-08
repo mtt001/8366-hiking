@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """Set the LINE / social link-preview card for the next outing.
 
-Run before each outing announcement:
+Automatic mode (see tools/README-og-card.md):
+
+    python3 tools/set_og_card.py --auto [--today YYYY-MM-DD]
+
+Manual mode, run before each outing announcement:
 
     python3 tools/set_og_card.py --date 1209 \
         --title "8366 Go Hiking!  12/9(三) 9:00紅樹林站#2出口" \
@@ -21,10 +25,12 @@ What it does:
 import argparse
 import base64
 import html
+import json
 import re
 import subprocess
 import sys
 import tempfile
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -33,7 +39,7 @@ SITE = "https://mtt001.github.io/8366-hiking/"
 W, H = 1200, 630
 
 
-def compose(icon: Path, mapimg: Path, out: Path) -> None:
+def compose(icon: Path, mapimg: "Path | None", out: Path) -> None:
     svg = icon.read_text(encoding="utf-8").strip()
     m = re.match(r"<svg[^>]*?viewBox=\"([^\"]+)\"[^>]*>", svg)
     viewbox = m.group(1) if m else "0 0 180 164"
@@ -42,13 +48,20 @@ def compose(icon: Path, mapimg: Path, out: Path) -> None:
     inner = re.sub(r"<title>.*?</title>", "", inner, flags=re.S)
     # freeze animations so the still frame is the resting pose
     inner = inner.replace("</style>", "*{animation:none!important}</style>")
-    mime = "image/png" if mapimg.suffix.lower() == ".png" else "image/jpeg"
-    data = base64.b64encode(mapimg.read_bytes()).decode()
+    if mapimg is None:
+        mapxml = ""
+        icon_xml = f'<svg x="300" y="45" width="600" height="540" viewBox="{viewbox}">{inner}</svg>'
+    else:
+        mime = "image/png" if mapimg.suffix.lower() == ".png" else "image/jpeg"
+        data = base64.b64encode(mapimg.read_bytes()).decode()
+        mapxml = (f'<defs><clipPath id="r"><rect x="520" y="125" width="650" height="379" rx="22"/></clipPath></defs>'
+                  f'<image x="520" y="125" width="650" height="379" preserveAspectRatio="xMidYMid slice" '
+                  f'clip-path="url(#r)" xlink:href="data:{mime};base64,{data}"/>')
+        icon_xml = f'<svg x="30" y="85" width="480" height="460" viewBox="{viewbox}">{inner}</svg>'
     card = f'''<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="{W}" height="{H}" viewBox="0 0 {W} {H}">
 <rect width="{W}" height="{H}" fill="#1e2b27"/>
-<svg x="30" y="85" width="480" height="460" viewBox="{viewbox}">{inner}</svg>
-<defs><clipPath id="r"><rect x="520" y="125" width="650" height="379" rx="22"/></clipPath></defs>
-<image x="520" y="125" width="650" height="379" preserveAspectRatio="xMidYMid slice" clip-path="url(#r)" xlink:href="data:{mime};base64,{data}"/>
+{icon_xml}
+{mapxml}
 </svg>'''
     with tempfile.TemporaryDirectory() as tmp:
         src = Path(tmp) / "card.svg"
@@ -65,33 +78,31 @@ def set_meta(page: str, prop: str, value: str) -> str:
     return page.replace('<meta property="og:type"', tag + '<meta property="og:type"', 1)
 
 
-def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--date", required=True, help="MMDD of the outing, e.g. 1209")
-    ap.add_argument("--title", required=True)
-    ap.add_argument("--desc", required=True)
-    ap.add_argument("--icon", type=Path)
-    ap.add_argument("--map", type=Path)
-    a = ap.parse_args()
+def write_if_changed(path: Path, text: str) -> bool:
+    if path.exists() and path.read_text(encoding="utf-8") == text:
+        return False
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    return True
 
-    img = DOCS / "plans" / f"og-{a.date}.png"
-    if a.icon and a.map:
-        compose(a.icon, a.map, img)
-    if not img.exists():
-        sys.exit(f"missing {img}; pass --icon and --map to build it")
+
+def apply_card(mmdd: str, title: str, desc: str) -> list:
+    """Point index.html and docs/preview/<mmdd>.html at the card. Returns changed files."""
+    img = DOCS / "plans" / f"og-{mmdd}.png"
     img_url = f"{SITE}plans/{img.name}"
+    changed = []
 
     index = DOCS / "index.html"
     page = index.read_text(encoding="utf-8")
     for prop, val in (("og:image", img_url), ("og:image:width", str(W)), ("og:image:height", str(H)),
-                      ("og:title", a.title), ("og:description", a.desc)):
+                      ("og:title", title), ("og:description", desc)):
         page = set_meta(page, prop, val)
-    index.write_text(page, encoding="utf-8")
+    if write_if_changed(index, page):
+        changed.append("docs/index.html")
 
-    t, d = html.escape(a.title, quote=True), html.escape(a.desc, quote=True)
-    preview = DOCS / "preview" / f"{a.date}.html"
-    preview.parent.mkdir(exist_ok=True)
-    preview.write_text(f'''<!doctype html>
+    t, d = html.escape(title, quote=True), html.escape(desc, quote=True)
+    preview = DOCS / "preview" / f"{mmdd}.html"
+    if write_if_changed(preview, f'''<!doctype html>
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
@@ -103,13 +114,134 @@ def main() -> int:
 <meta property="og:image" content="{img_url}">
 <meta property="og:image:width" content="{W}">
 <meta property="og:image:height" content="{H}">
-<meta property="og:url" content="{SITE}preview/{a.date}.html">
+<meta property="og:url" content="{SITE}preview/{mmdd}.html">
 <meta http-equiv="refresh" content="0; url=../">
 </head>
 <body><a href="../">8366 Go Hiking!</a></body>
 </html>
-''', encoding="utf-8")
-    print(f"card set: {img.relative_to(ROOT)}, docs/index.html, {preview.relative_to(ROOT)}")
+'''):
+        changed.append(f"docs/preview/{mmdd}.html")
+    return changed
+
+
+# ---------- --auto ----------
+
+def strip_tags(s: str) -> str:
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", "", html.unescape(s)))).strip()
+
+
+def parse_plans(page: str) -> list:
+    plans = []
+    for m in re.finditer(r'<section\b([^>]*\bclass="plan"[^>]*)>(.*?)</section>', page, re.S):
+        attrs = dict(re.findall(r'([\w-]+)="([^"]*)"', m.group(1)))
+        if "data-date" not in attrs:
+            continue
+        poster = re.search(r'<a\b[^>]*class="poster"[^>]*href="([^"]+)"', m.group(2)) or \
+            re.search(r'<a\b[^>]*href="([^"]+)"[^>]*class="poster"', m.group(2))
+        attrs["poster"] = poster.group(1) if poster else ""
+        plans.append(attrs)
+    return sorted(plans, key=lambda p: p["data-date"])
+
+
+def derive_title(label: str, meet: str) -> str:
+    md = re.match(r"\s*(\d+)/(\d+)\s*[（(]([^）)])[）)]", html.unescape(label))
+    day = f"{md.group(1)}/{md.group(2)}({md.group(3)})" if md else strip_tags(label)
+    text = strip_tags(meet)
+    tm = re.match(r"(\d{1,2}):(\d{2})\s*(.*)", text)
+    when, rest = (f"{int(tm.group(1))}:{tm.group(2)}", tm.group(3)) if tm else ("", text)
+    place = re.split(r"集合|搭|，|,|。", rest)[0].strip()
+    place = re.sub(r"\s*(\d+)\s*號出口", r"#\1出口", place).replace(" ", "")
+    if place in ("臺北", "台北"):
+        place += "車站"
+    return f"8366 Go Hiking!  {day} {when}{place}"
+
+
+def strip_url(u: str) -> str:
+    return re.split(r"[?#]", u, maxsplit=1)[0]
+
+
+def build_image(plan: dict, img: Path) -> str:
+    icon = DOCS / strip_url(plan.get("data-art", ""))
+    if not icon.is_file():
+        raise SystemExit(f"icon not found for {plan['data-date']}: {icon}")
+    mp = DOCS / strip_url(plan["poster"]) if plan.get("poster") else None
+    with tempfile.TemporaryDirectory() as tmp:
+        mapimg = None
+        if mp and mp.is_file():
+            if mp.suffix.lower() in (".jpg", ".jpeg", ".png"):
+                mapimg = mp
+            else:  # e.g. webp: convert to jpg first
+                conv = Path(tmp) / "map.jpg"
+                r = subprocess.run(["sips", "-s", "format", "jpeg", str(mp), "--out", str(conv)],
+                                   capture_output=True)
+                if r.returncode == 0 and conv.is_file():
+                    mapimg = conv
+        if mapimg is not None:
+            try:
+                compose(icon, mapimg, img)
+                return "icon + map"
+            except Exception as e:  # fall back to the icon alone
+                print(f"compose with map failed ({e}); using icon only", file=sys.stderr)
+        compose(icon, None, img)
+        return "icon only"
+
+
+def auto(today: str) -> int:
+    page = (DOCS / "index.html").read_text(encoding="utf-8")
+    plans = [p for p in parse_plans(page) if p["data-date"] >= today]
+    if not plans:
+        print(f"no outing on or after {today}; no change")
+        return 0
+    plan = plans[0]
+    date = plan["data-date"]
+    mmdd = date[5:7] + date[8:10]
+    custom = {}
+    cj = DOCS / "plans" / "og-cards.json"
+    if cj.is_file():
+        custom = json.loads(cj.read_text(encoding="utf-8")).get(date, {})
+    title = custom.get("title") or derive_title(plan.get("data-label", ""), plan.get("data-meet", ""))
+    desc = custom.get("desc") or strip_tags(plan.get("data-title", ""))
+
+    changed = []
+    img = DOCS / "plans" / f"og-{mmdd}.png"
+    how = "existing image"
+    if not img.exists():
+        how = build_image(plan, img)
+        changed.append(f"docs/plans/{img.name}")
+    changed += apply_card(mmdd, title, desc)
+    if not changed:
+        print(f"no change ({date}: {title})")
+    else:
+        print(f"card set for {date} ({how}): " + ", ".join(changed))
+    return 0
+
+
+def today_taipei() -> str:
+    return datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d")
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--auto", action="store_true", help="pick the next outing from docs/index.html")
+    ap.add_argument("--today", help="YYYY-MM-DD override for --auto (default: today in Asia/Taipei)")
+    ap.add_argument("--date", help="MMDD of the outing, e.g. 1209")
+    ap.add_argument("--title")
+    ap.add_argument("--desc")
+    ap.add_argument("--icon", type=Path)
+    ap.add_argument("--map", type=Path)
+    a = ap.parse_args()
+
+    if a.auto:
+        return auto(a.today or today_taipei())
+    if not (a.date and a.title and a.desc):
+        ap.error("--date, --title and --desc are required without --auto")
+    img = DOCS / "plans" / f"og-{a.date}.png"
+    if a.icon and a.map:
+        compose(a.icon, a.map, img)
+    if not img.exists():
+        sys.exit(f"missing {img}; pass --icon and --map to build it")
+    apply_card(a.date, a.title, a.desc)
+    print(f"card set: {img.relative_to(ROOT)}, docs/index.html, docs/preview/{a.date}.html")
     return 0
 
 
