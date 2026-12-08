@@ -113,7 +113,7 @@
     var today = /^\d{4}-\d{2}-\d{2}$/.test(todayOverride || '') ? todayOverride : dateInTaipei(new Date());
     var nowOverride = params.get('now');
     var style = document.createElement('style');
-    style.textContent = '.dayof{margin:14px 0;padding:14px;border:1px solid var(--line,#c6cbbb);border-left:5px solid #51775d;border-radius:8px;background:var(--paper,#faf8ef);color:var(--ink,#203d33);font:16px/1.55 system-ui,sans-serif}.dayof[hidden]{display:none!important}.dayof .dayof-title{font-size:19px;font-weight:750;margin:0 0 8px}.dayof p{margin:6px 0;white-space:pre-line}.dayof small{color:#c9d6c8!important;opacity:1;font-size:15px}.dayof .dayof-live-text{white-space:pre-line}.dayof button{font:inherit;min-height:48px;padding:8px 16px;border-radius:7px;border:1px solid currentColor;background:var(--paper,#faf8ef);color:inherit;font-weight:700}.dayof a{color:inherit;text-decoration:underline}.dayof .dayof-result{padding:8px 0}.dayof .dayof-map{width:100%;height:300px;margin:10px 0;border-radius:10px;overflow:hidden;background:#e6eadf}.dayof .dayof-map[hidden]{display:none}.dayof .dayof-privacy{font-size:14px}.dayof .dayof-locate a{width:44px;height:44px;line-height:44px;display:flex;align-items:center;justify-content:center;background:#fff}.dayof .dayof-maprow{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}.dayof .dayof-elev{font-size:20px;font-weight:750;font-variant-numeric:tabular-nums}.dayof .dayof-elev[hidden]{display:none}.dayof .leaflet-container{font:14px/1.5 system-ui,sans-serif}.dayof table tr.is-now{outline:3px solid #b38351;outline-offset:-3px;background:rgba(179,131,81,.18)}';
+    style.textContent = '.dayof{margin:10px 0;padding:8px 10px;border:1px solid var(--line,#c6cbbb);border-left:5px solid #51775d;border-radius:8px;background:var(--paper,#faf8ef);color:var(--ink,#203d33);font:16px/1.55 system-ui,sans-serif}.dayof[hidden]{display:none!important}.dayof .dayof-title{font-size:17px;font-weight:750;margin:6px 0 2px}.dayof p{margin:3px 0;white-space:pre-line}.dayof .dayof-wx{line-height:1.4}.dayof .dayof-wx-line{font-weight:700}.dayof .dayof-fine,.dayof .dayof-privacy{font-size:13px!important;opacity:.85;margin:2px 0}.dayof small{color:#c9d6c8!important;opacity:1;font-size:15px}.dayof .dayof-live-text{white-space:pre-line}.dayof button{font:inherit;min-height:40px;padding:4px 12px;border-radius:7px;border:1px solid currentColor;background:var(--paper,#faf8ef);color:inherit;font-weight:700}.dayof a{color:inherit;text-decoration:underline}.dayof .dayof-result{padding:8px 0}.dayof .dayof-map{width:100%;height:210px;margin:6px 0 2px;border-radius:10px;overflow:hidden;background:#e6eadf}.dayof .dayof-map[hidden]{display:none}.dayof .dayof-privacy{font-size:14px}.dayof-locate a{width:44px;height:44px;line-height:44px;display:flex;align-items:center;justify-content:center;background:#fff}.dayof .dayof-maprow{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin:4px 0}.dayof .dayof-maprow button{padding:4px 9px!important;font-size:15px!important;min-height:40px!important}.dayof .dayof-result{font-size:15px;padding:2px 0!important}.dayof .dayof-live-text{line-height:1.4}.dayof .dayof-elev{font-size:18px;font-weight:750;font-variant-numeric:tabular-nums}.dayof .dayof-elev[hidden]{display:none}.dayof-map.is-full{background:#e6eadf;position:fixed!important;left:0;top:0;right:0;bottom:0;width:100vw;height:100vh;height:100dvh;margin:0;border-radius:0;z-index:9999}.dayof-full a{width:auto!important;min-width:44px;height:44px!important;line-height:44px!important;padding:0 10px;font-size:16px;font-weight:700;background:#fff;color:#1d4937;white-space:nowrap}.dayof .leaflet-container{font:14px/1.5 system-ui,sans-serif}.dayof table tr.is-now{outline:3px solid #b38351;outline-offset:-3px;background:rgba(179,131,81,.18)}';
     document.head.appendChild(style);
 
     Array.prototype.forEach.call(document.querySelectorAll('section.plan[data-date]'), function (section) {
@@ -145,7 +145,8 @@
         var cwa = '<a href="' + CWA_URL + '" target="_blank" rel="noopener">中央氣象署縣市預報 ↗</a>';
         weatherRequest().then(function (data) {
           var summary = weatherSummary(data);
-          weatherBox.innerHTML = '<p class="dayof-title">出發日天氣（09:00–14:00）</p><p>' + (summary.low === summary.high ? summary.high : summary.low + '–' + summary.high) + '°C · 降雨機率最高 ' + summary.probability + '% · 累積雨量 ' + summary.rain.toFixed(1) + ' mm · 最大陣風 ' + summary.gust + ' km/h</p><p>' + summary.line + '</p><small>天氣資料：Open-Meteo</small><p>' + cwa + '</p>';
+          var md = Number(date.slice(5, 7)) + '/' + Number(date.slice(8, 10));
+          weatherBox.innerHTML = '<p class="dayof-wx"><b>' + md + ' 天氣 9–14 時</b> ' + (summary.low === summary.high ? summary.high : summary.low + '–' + summary.high) + '°C · 雨 ' + summary.probability + '% ' + summary.rain.toFixed(1) + 'mm · 陣風 ' + summary.gust + 'km/h<br><span class="dayof-wx-line">' + summary.line + '</span></p><p class="dayof-fine">Open-Meteo · <a href="' + CWA_URL + '" target="_blank" rel="noopener">氣象署預報 ↗</a></p>';
         }).catch(function () { weatherBox.innerHTML = '<p>' + cwa + '</p>'; });
 
         var isOutingDate = date === today;
@@ -154,12 +155,12 @@
         dayPanel.className = 'dayof-live';
         var liveHeading = document.createElement('p');
         liveHeading.className = 'dayof-title';
-        liveHeading.textContent = '健行當日資訊';
+        liveHeading.textContent = '健行中';
         var liveText = document.createElement('div');
         liveText.className = 'dayof-live-text';
         var gpsButton = document.createElement('button');
         gpsButton.type = 'button';
-        gpsButton.textContent = '📍 我在哪';
+        gpsButton.textContent = '📍我在哪';
         var gpsResult = document.createElement('div');
         gpsResult.className = 'dayof-result';
         gpsResult.setAttribute('aria-live', 'polite');
@@ -179,7 +180,7 @@
         mapBox.className = 'dayof-map';
         var mapCaption = document.createElement('p');
         mapCaption.className = 'dayof-privacy';
-        mapCaption.textContent = '路線為示意';
+        mapCaption.textContent = '路線為示意 · 位置只在你的手機上計算，不會傳出去';
         var mapError = document.createElement('p');
         mapError.className = 'dayof-result';
         mapError.hidden = true;
@@ -187,16 +188,13 @@
         privacy.className = 'dayof-privacy';
         privacy.textContent = '位置只在你的手機上計算，不會傳送出去；頁面開著時才會更新。';
         if (isOutingDate) {
-          dayPanel.appendChild(liveHeading);
           dayPanel.appendChild(liveText);
-          dayPanel.appendChild(gpsButton);
-          dayPanel.appendChild(gpsResult);
+          mapRow.insertBefore(gpsButton, mapToggle);
         }
         dayPanel.appendChild(mapRow);
-        if (!isOutingDate) dayPanel.appendChild(gpsResult);
+        dayPanel.appendChild(gpsResult);
         dayPanel.appendChild(mapBox);
         dayPanel.appendChild(mapCaption);
-        dayPanel.appendChild(privacy);
         dayPanel.appendChild(mapError);
         mount.innerHTML = '';
         mount.appendChild(weatherBox);
@@ -209,6 +207,7 @@
         var locateControl = null;
         var wantCenter = false;
         var following = false;
+        var mapHome = null;
         var routeFitted = false;
         function fitRoute() {
           if (!map) return;
@@ -325,6 +324,32 @@
               }});
               locateControl = new Locate().addTo(map);
               map.on('dragstart', function () { following = false; });
+              var Full = L.Control.extend({options:{position:'topright'}, onAdd: function () {
+                var box = L.DomUtil.create('div', 'leaflet-bar dayof-full');
+                var a = L.DomUtil.create('a', '', box);
+                a.href = '#'; a.setAttribute('role', 'button');
+                a.textContent = '⛶ 放大';
+                L.DomEvent.on(a, 'click', function (e) {
+                  L.DomEvent.stop(e);
+                  var full = !mapBox.classList.contains('is-full');
+                  if (full) {
+                    mapHome = document.createComment('dayof-map');
+                    mapBox.parentNode.insertBefore(mapHome, mapBox);
+                    document.body.appendChild(mapBox);
+                  } else if (mapHome && mapHome.parentNode) {
+                    mapHome.parentNode.insertBefore(mapBox, mapHome);
+                    mapHome.parentNode.removeChild(mapHome);
+                    mapHome = null;
+                  }
+                  mapBox.classList.toggle('is-full', full);
+                  a.textContent = full ? '✕ 縮回' : '⛶ 放大';
+                  document.documentElement.style.overflow = full ? 'hidden' : '';
+                  window.setTimeout(function () { map.invalidateSize(); if (!following) fitRoute(); }, 200);
+                });
+                L.DomEvent.disableClickPropagation(box);
+                return box;
+              }});
+              new Full().addTo(map);
             }
             map.invalidateSize();
             updateStyles(route, activeStep);
@@ -343,7 +368,7 @@
           var alt = position && position.coords ? position.coords.altitude : null;
           elevBox.hidden = false;
           if (typeof alt === 'number' && isFinite(alt)) {
-            elevBox.textContent = '海拔約 ' + Math.round(alt) + ' m';
+            elevBox.textContent = '海拔 ' + Math.round(alt) + 'm';
             elevBox.title = 'GPS 高度，誤差約 ±' + Math.round(position.coords.altitudeAccuracy || 20) + ' m';
           } else {
             elevBox.textContent = '海拔：手機未提供';
