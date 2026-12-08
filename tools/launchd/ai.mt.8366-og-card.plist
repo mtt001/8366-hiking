@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- Template. Replace REPO_PATH with the checkout that holds tools/og_autoupdate.sh
+     (the job itself works in its own clone under ~/Sidekick-AI/lead/HIKING-OG-AUTO/).
+     Install (owner/Lead decides):
+       cp this file ~/Library/LaunchAgents/ && launchctl load ~/Library/LaunchAgents/ai.mt.8366-og-card.plist
+     System clock is assumed to be Asia/Taipei. -->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>ai.mt.8366-og-card</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/zsh</string>
+    <string>REPO_PATH/tools/og_autoupdate.sh</string>
+  </array>
+  <key>StartCalendarInterval</key>
+  <array>
+    <dict><key>Hour</key><integer>6</integer><key>Minute</key><integer>0</integer></dict>
+    <dict><key>Hour</key><integer>21</integer><key>Minute</key><integer>0</integer></dict>
+  </array>
+  <key>StandardOutPath</key>
+  <string>/tmp/ai.mt.8366-og-card.out</string>
+  <key>StandardErrorPath</key>
+  <string>/tmp/ai.mt.8366-og-card.err</string>
+</dict>
+</plist>
