@@ -166,22 +166,18 @@
         var mapToggle = document.createElement('button');
         mapToggle.type = 'button';
         mapToggle.textContent = '看路線地圖';
-        mapToggle.hidden = isOutingDate;
-        mapToggle.setAttribute('aria-expanded', isOutingDate ? 'true' : 'false');
+        mapToggle.setAttribute('aria-label', '地圖回到目前路線');
         var mapBox = document.createElement('div');
         mapBox.className = 'dayof-map';
-        mapBox.hidden = !isOutingDate;
         var mapCaption = document.createElement('p');
         mapCaption.className = 'dayof-privacy';
         mapCaption.textContent = '路線為示意';
-        mapCaption.hidden = !isOutingDate;
         var mapError = document.createElement('p');
         mapError.className = 'dayof-result';
         mapError.hidden = true;
         var privacy = document.createElement('p');
         privacy.className = 'dayof-privacy';
         privacy.textContent = '位置只在你的手機上計算，不會傳送出去；頁面開著時才會更新。';
-        privacy.hidden = !isOutingDate;
         if (isOutingDate) {
           dayPanel.appendChild(liveHeading);
           dayPanel.appendChild(liveText);
@@ -205,6 +201,31 @@
         var locateControl = null;
         var wantCenter = false;
         var following = false;
+        var routeFitted = false;
+        function fitRoute() {
+          if (!map) return;
+          var route = selectedRoute();
+          if (!route) return;
+          var coords = (plan.paths || {})[route.id] || [];
+          var state = dayState(route, currentMinutes(), plan.meet && plan.meet.place);
+          if (inDayWindow() && state.kind !== 'finished') {
+            var step = state.index >= 0 ? state.index : (state.next ? route.steps.indexOf(state.next) : -1);
+            var seg = ((plan.path_segments || {})[route.id] || []).filter(function (x) { return x.step === step; })[0];
+            if (seg) coords = coords.slice(seg.start, seg.end + 1);
+          }
+          if (coords.length) map.fitBounds(coords, {padding:[28,28], maxZoom:16});
+        }
+        function showRoute() {
+          following = false;
+          wantCenter = false;
+          mapBox.hidden = false;
+          mapCaption.hidden = false;
+          privacy.hidden = false;
+          var route = selectedRoute();
+          var p = ensureMap(route, 0);
+          refresh();
+          if (p && p.then) p.then(fitRoute);
+        }
         var tracking = false;
         var watchId = null;
         var lastPosition = null;
@@ -374,7 +395,7 @@
           }
           var activeStep = state.index;
           if (activeStep < 0) activeStep = state.next ? route.steps.indexOf(state.next) : route.steps.length - 1;
-          if (!mapBox.hidden) ensureMap(route, activeStep);
+          if (!mapBox.hidden) ensureMap(route, activeStep).then(function () { if (!routeFitted && map) { routeFitted = true; fitRoute(); } });
           else if (map) updateStyles(route, activeStep);
           if (lastPosition && map && routeLayers[route.id]) {
             var best = Infinity, nearest = -1;
@@ -385,13 +406,11 @@
             if (best < 25) updateStyles(route, nearest);
           }
         }
-        mapToggle.addEventListener('click', function () {
-          mapBox.hidden = !mapBox.hidden;
-          mapToggle.setAttribute('aria-expanded', mapBox.hidden ? 'false' : 'true');
-          mapCaption.hidden = mapBox.hidden;
-          privacy.hidden = mapBox.hidden;
-          if (!mapBox.hidden) refresh();
-        });
+        mapToggle.addEventListener('click', showRoute);
+        document.addEventListener('click', function (e) {
+          var t = e.target && e.target.closest && e.target.closest('.timeline-tabs button');
+          if (t) window.setTimeout(function () { refresh(); if (!following) fitRoute(); }, 60);
+        }, true);
         refresh();
         window.setInterval(refresh, 60000);
         function stopWatching() {
