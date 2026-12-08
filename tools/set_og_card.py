@@ -25,6 +25,7 @@ What it does:
 import argparse
 import base64
 import html
+import hashlib
 import json
 import re
 import subprocess
@@ -106,7 +107,8 @@ def write_if_changed(path: Path, text: str) -> bool:
 def apply_card(mmdd: str, title: str, desc: str) -> list:
     """Point index.html and docs/preview/<mmdd>.html at the card. Returns changed files."""
     img = DOCS / "plans" / f"og-{mmdd}.png"
-    img_url = f"{SITE}plans/{img.name}"
+    version = hashlib.sha1(img.read_bytes()).hexdigest()[:8]
+    img_url = f"{SITE}plans/{img.name}?v={version}"
     changed = []
 
     index = DOCS / "index.html"
@@ -221,10 +223,36 @@ def auto(today: str) -> int:
 
     changed = []
     img = DOCS / "plans" / f"og-{mmdd}.png"
-    how = "existing image"
+    sidecar = img.with_suffix(".json")
+    source_paths = [strip_url(plan.get("data-art", ""))]
+    if plan.get("poster"):
+        source_paths.append(strip_url(plan["poster"]))
+    sources = []
+    for source in source_paths:
+        path = DOCS / source
+        sources.append({"path": source, "sha1": hashlib.sha1(path.read_bytes()).hexdigest() if path.is_file() else None})
+    record = {"date": date, "sources": sources}
+    old_record = json.loads(sidecar.read_text(encoding="utf-8")) if sidecar.is_file() else None
+    reason = None
     if not img.exists():
+        reason = "image missing"
+    elif old_record and old_record != record:
+        reason = "date or source changed"
+    elif not old_record:
+        reason = "sidecar missing; recorded current image without rebuilding"
+    if reason and (not img.exists() or old_record is not None):
+        how = f"rebuilt: {reason}"
         how = build_image(plan, img)
+        how = f"rebuilt: {reason} ({how})"
         changed.append(f"docs/plans/{img.name}")
+    elif reason:
+        how = reason
+    else:
+        how = "image and sources unchanged"
+    if old_record != record:
+        sidecar.parent.mkdir(parents=True, exist_ok=True)
+        sidecar.write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        changed.append(f"docs/plans/{sidecar.name}")
     changed += apply_card(mmdd, title, desc)
     if not changed:
         print(f"no change ({date}: {title})")
