@@ -56,10 +56,13 @@
       if (minutes(route.steps[i].start) > now) {
         if (now < minutes(route.steps[0].start)) {
           var meetTime = meet && meet.time || route.steps[0].start;
-          var remain = minutes(route.steps[0].start) - now;
           var meeting = meetTime + ' ' + (meet && meet.place || '集合');
+          var toMeet = minutes(meetTime) > now;
+          var remain = (toMeet ? minutes(meetTime) : minutes(route.steps[0].start)) - now;
+          var left = '還有 ' + (remain >= 60 ? Math.floor(remain / 60) + ' 小時' + (remain % 60 ? ' ' : '') : '') + (remain % 60 || remain < 60 ? (remain % 60) + ' 分鐘' : '');
           return {kind: 'before', index: -1, step: null, next: route.steps[0],
-            text: (meetTime === route.steps[0].start ? meeting + '集合' : meeting + '；第一段 ' + route.steps[0].start + ' 開始') + '，還有 ' + (remain >= 60 ? Math.floor(remain / 60) + ' 小時 ' : '') + (remain % 60) + ' 分鐘'};
+            text: meetTime === route.steps[0].start ? meeting + '集合，' + left :
+              (toMeet ? meeting + '，' + left + '\n' + route.steps[0].start + ' 開始走' : route.steps[0].start + ' 開始走，' + left)};
         }
         if (route.steps[i].mode === 'bus' && route.steps[i].wait_at) {
           return {kind: 'between', index: -1, step: null, next: route.steps[i],
