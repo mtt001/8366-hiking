@@ -113,7 +113,7 @@
     var today = /^\d{4}-\d{2}-\d{2}$/.test(todayOverride || '') ? todayOverride : dateInTaipei(new Date());
     var nowOverride = params.get('now');
     var style = document.createElement('style');
-    style.textContent = '.dayof{margin:14px 0;padding:14px;border:1px solid var(--line,#c6cbbb);border-left:5px solid #51775d;border-radius:8px;background:var(--paper,#faf8ef);color:var(--ink,#203d33);font:16px/1.55 system-ui,sans-serif}.dayof[hidden]{display:none!important}.dayof .dayof-title{font-size:19px;font-weight:750;margin:0 0 8px}.dayof p{margin:6px 0;white-space:pre-line}.dayof small{color:#c9d6c8!important;opacity:1;font-size:15px}.dayof .dayof-live-text{white-space:pre-line}.dayof button{font:inherit;min-height:48px;padding:8px 16px;border-radius:7px;border:1px solid currentColor;background:var(--paper,#faf8ef);color:inherit;font-weight:700}.dayof a{color:inherit;text-decoration:underline}.dayof .dayof-result{padding:8px 0}.dayof .dayof-map{width:100%;height:300px;margin:10px 0;border-radius:10px;overflow:hidden;background:#e6eadf}.dayof .dayof-map[hidden]{display:none}.dayof .dayof-privacy{font-size:14px}.dayof .dayof-locate a{width:44px;height:44px;line-height:44px;display:flex;align-items:center;justify-content:center;background:#fff}.dayof .leaflet-container{font:14px/1.5 system-ui,sans-serif}.dayof table tr.is-now{outline:3px solid #b38351;outline-offset:-3px;background:rgba(179,131,81,.18)}';
+    style.textContent = '.dayof{margin:14px 0;padding:14px;border:1px solid var(--line,#c6cbbb);border-left:5px solid #51775d;border-radius:8px;background:var(--paper,#faf8ef);color:var(--ink,#203d33);font:16px/1.55 system-ui,sans-serif}.dayof[hidden]{display:none!important}.dayof .dayof-title{font-size:19px;font-weight:750;margin:0 0 8px}.dayof p{margin:6px 0;white-space:pre-line}.dayof small{color:#c9d6c8!important;opacity:1;font-size:15px}.dayof .dayof-live-text{white-space:pre-line}.dayof button{font:inherit;min-height:48px;padding:8px 16px;border-radius:7px;border:1px solid currentColor;background:var(--paper,#faf8ef);color:inherit;font-weight:700}.dayof a{color:inherit;text-decoration:underline}.dayof .dayof-result{padding:8px 0}.dayof .dayof-map{width:100%;height:300px;margin:10px 0;border-radius:10px;overflow:hidden;background:#e6eadf}.dayof .dayof-map[hidden]{display:none}.dayof .dayof-privacy{font-size:14px}.dayof .dayof-locate a{width:44px;height:44px;line-height:44px;display:flex;align-items:center;justify-content:center;background:#fff}.dayof .dayof-maprow{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}.dayof .dayof-elev{font-size:20px;font-weight:750;font-variant-numeric:tabular-nums}.dayof .dayof-elev[hidden]{display:none}.dayof .leaflet-container{font:14px/1.5 system-ui,sans-serif}.dayof table tr.is-now{outline:3px solid #b38351;outline-offset:-3px;background:rgba(179,131,81,.18)}';
     document.head.appendChild(style);
 
     Array.prototype.forEach.call(document.querySelectorAll('section.plan[data-date]'), function (section) {
@@ -167,6 +167,14 @@
         mapToggle.type = 'button';
         mapToggle.textContent = '看路線地圖';
         mapToggle.setAttribute('aria-label', '地圖回到目前路線');
+        var mapRow = document.createElement('div');
+        mapRow.className = 'dayof-maprow';
+        var elevBox = document.createElement('span');
+        elevBox.className = 'dayof-elev';
+        elevBox.setAttribute('aria-live', 'polite');
+        elevBox.hidden = true;
+        mapRow.appendChild(mapToggle);
+        mapRow.appendChild(elevBox);
         var mapBox = document.createElement('div');
         mapBox.className = 'dayof-map';
         var mapCaption = document.createElement('p');
@@ -184,7 +192,7 @@
           dayPanel.appendChild(gpsButton);
           dayPanel.appendChild(gpsResult);
         }
-        dayPanel.appendChild(mapToggle);
+        dayPanel.appendChild(mapRow);
         if (!isOutingDate) dayPanel.appendChild(gpsResult);
         dayPanel.appendChild(mapBox);
         dayPanel.appendChild(mapCaption);
@@ -328,7 +336,22 @@
             mapError.hidden = false;
           });
         }
+        // Current elevation next to the route button. Route data (when a plan has
+        // it) can override this via plan.elevation in a later version; for now the
+        // phone's own GPS altitude, rounded. Nothing is sent anywhere.
+        function showElevation(position) {
+          var alt = position && position.coords ? position.coords.altitude : null;
+          elevBox.hidden = false;
+          if (typeof alt === 'number' && isFinite(alt)) {
+            elevBox.textContent = '海拔約 ' + Math.round(alt) + ' m';
+            elevBox.title = 'GPS 高度，誤差約 ±' + Math.round(position.coords.altitudeAccuracy || 20) + ' m';
+          } else {
+            elevBox.textContent = '海拔：手機未提供';
+            elevBox.title = '';
+          }
+        }
         function setUserMarker(L, position) {
+          showElevation(position);
           var latlng = [position.coords.latitude, position.coords.longitude];
           if (!userMarker) userMarker = L.circleMarker(latlng, {radius:9,color:'#fff',weight:3,fillColor:'#1687ff',fillOpacity:1}).bindPopup('你在這裡').addTo(map);
           else userMarker.setLatLng(latlng);
