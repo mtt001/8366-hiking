@@ -43,5 +43,16 @@
     "大橋人行道封閉：改走淡水河岸，從淡水站搭捷運。",
     "12/8 晚及出發前確認雨勢、橋上風況與渡輪營運。過橋與乘船依當日公告。"
   ],
-  "places": {}
+  "places": {
+    "紅樹林站 2 號出口": {"lat": 25.1539, "lon": 121.4592},
+    "淡水捷運站": {"lat": 25.1677, "lon": 121.4454},
+    "淡水海關碼頭": {"lat": 25.174482, "lon": 121.4321025},
+    "淡水端上橋": {"lat": 25.1842, "lon": 121.4180},
+    "八里端下橋": {"lat": 25.1582, "lon": 121.4058},
+    "八里渡船頭": {"lat": 25.1592918, "lon": 121.435885},
+    "淡水渡船頭": {"lat": 25.1695669, "lon": 121.439038},
+    "紅樹林輕軌站 V01": {"lat": 25.1539, "lon": 121.4592},
+    "淡水漁人碼頭站 V26": {"lat": 25.1822, "lon": 121.4128}
+  },
+  "places_source": "OpenStreetMap Nominatim (queried 2026-12-08); bridge/station pins approximate from OpenStreetMap and the official THB bridge corridor plan https://www.thb.gov.tw/FileResource.axd?path=html%2Fdoc%2F%E5%B7%A5%E7%A8%8B%E8%A8%88%E7%95%AB+-+%E9%87%8D%E5%A4%A7%E5%BB%BA%E8%A8%AD%E8%A8%88%E7%95%AB%2F%E6%B7%A1%E6%B1%9F%E5%A4%A7%E6%A9%8B%E5%8F%8A%E5%85%B6%E9%80%A3%E7%B5%A1%E9%81%93%E8%A6%8F%E5%8A%83%E5%A0%B1%E5%91%8A%E7%B6%9C%E5%90%88%E6%AA%A2%E8%A8%8E.pdf"
 }
