@@ -204,6 +204,7 @@
         var userMarker = null;
         var locateControl = null;
         var wantCenter = false;
+        var following = false;
         var tracking = false;
         var watchId = null;
         var lastPosition = null;
@@ -294,6 +295,7 @@
                 return box;
               }});
               locateControl = new Locate().addTo(map);
+              map.on('dragstart', function () { following = false; });
             }
             map.invalidateSize();
             updateStyles(route, activeStep);
@@ -310,7 +312,8 @@
           if (!userMarker) userMarker = L.circleMarker(latlng, {radius:9,color:'#fff',weight:3,fillColor:'#1687ff',fillOpacity:1}).bindPopup('你在這裡').addTo(map);
           else userMarker.setLatLng(latlng);
           userMarker.bringToFront();
-          if (wantCenter) { wantCenter = false; map.setView(latlng, Math.max(map.getZoom(), 15)); }
+          if (wantCenter) { wantCenter = false; following = true; map.setView(latlng, Math.max(map.getZoom(), 15)); }
+          else if (following) map.panTo(latlng, {animate:true});
           var route = selectedRoute();
           var nearest = -1;
           var best = Infinity;
