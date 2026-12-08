@@ -113,7 +113,7 @@
     var today = /^\d{4}-\d{2}-\d{2}$/.test(todayOverride || '') ? todayOverride : dateInTaipei(new Date());
     var nowOverride = params.get('now');
     var style = document.createElement('style');
-    style.textContent = '.dayof{margin:14px 0;padding:14px;border:1px solid var(--line,#c6cbbb);border-left:5px solid #51775d;border-radius:8px;background:var(--paper,#faf8ef);color:var(--ink,#203d33);font:16px/1.55 system-ui,sans-serif}.dayof[hidden]{display:none!important}.dayof .dayof-title{font-size:19px;font-weight:750;margin:0 0 8px}.dayof p{margin:6px 0;white-space:pre-line}.dayof small{color:#c9d6c8!important;opacity:1;font-size:15px}.dayof .dayof-live-text{white-space:pre-line}.dayof button{font:inherit;min-height:48px;padding:8px 16px;border-radius:7px;border:1px solid currentColor;background:var(--paper,#faf8ef);color:inherit;font-weight:700}.dayof a{color:inherit;text-decoration:underline}.dayof .dayof-result{padding:8px 0}.dayof .dayof-map{width:100%;height:300px;margin:10px 0;border-radius:10px;overflow:hidden;background:#e6eadf}.dayof .dayof-map[hidden]{display:none}.dayof .dayof-privacy{font-size:14px}.dayof .leaflet-container{font:14px/1.5 system-ui,sans-serif}.dayof table tr.is-now{outline:3px solid #b38351;outline-offset:-3px;background:rgba(179,131,81,.18)}';
+    style.textContent = '.dayof{margin:14px 0;padding:14px;border:1px solid var(--line,#c6cbbb);border-left:5px solid #51775d;border-radius:8px;background:var(--paper,#faf8ef);color:var(--ink,#203d33);font:16px/1.55 system-ui,sans-serif}.dayof[hidden]{display:none!important}.dayof .dayof-title{font-size:19px;font-weight:750;margin:0 0 8px}.dayof p{margin:6px 0;white-space:pre-line}.dayof small{color:#c9d6c8!important;opacity:1;font-size:15px}.dayof .dayof-live-text{white-space:pre-line}.dayof button{font:inherit;min-height:48px;padding:8px 16px;border-radius:7px;border:1px solid currentColor;background:var(--paper,#faf8ef);color:inherit;font-weight:700}.dayof a{color:inherit;text-decoration:underline}.dayof .dayof-result{padding:8px 0}.dayof .dayof-map{width:100%;height:300px;margin:10px 0;border-radius:10px;overflow:hidden;background:#e6eadf}.dayof .dayof-map[hidden]{display:none}.dayof .dayof-privacy{font-size:14px}.dayof .dayof-locate a{width:44px;height:44px;line-height:44px;display:flex;align-items:center;justify-content:center;background:#fff}.dayof .leaflet-container{font:14px/1.5 system-ui,sans-serif}.dayof table tr.is-now{outline:3px solid #b38351;outline-offset:-3px;background:rgba(179,131,81,.18)}';
     document.head.appendChild(style);
 
     Array.prototype.forEach.call(document.querySelectorAll('section.plan[data-date]'), function (section) {
@@ -189,6 +189,7 @@
           dayPanel.appendChild(gpsResult);
         }
         dayPanel.appendChild(mapToggle);
+        if (!isOutingDate) dayPanel.appendChild(gpsResult);
         dayPanel.appendChild(mapBox);
         dayPanel.appendChild(mapCaption);
         dayPanel.appendChild(privacy);
@@ -201,6 +202,9 @@
         var map = null;
         var routeLayers = {};
         var userMarker = null;
+        var locateControl = null;
+        var wantCenter = false;
+        var tracking = false;
         var watchId = null;
         var lastPosition = null;
         var allTimes = {};
@@ -278,6 +282,19 @@
                 var marker = L.circleMarker([place.lat,place.lon], {radius:6,color:'#1d4937',weight:2,fillColor:'#fff',fillOpacity:1}).bindPopup(popup).addTo(map);
               });
             }
+            if (!locateControl) {
+              var Locate = L.Control.extend({options:{position:'topleft'}, onAdd: function () {
+                var box = L.DomUtil.create('div', 'leaflet-bar dayof-locate');
+                var a = L.DomUtil.create('a', '', box);
+                a.href = '#'; a.setAttribute('role', 'button');
+                a.title = '回到我的位置'; a.setAttribute('aria-label', '回到我的位置');
+                a.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="#1687ff"/><circle cx="12" cy="12" r="8" fill="none" stroke="#1d4937" stroke-width="2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="#1d4937" stroke-width="2"/></svg>';
+                L.DomEvent.on(a, 'click', function (e) { L.DomEvent.stop(e); startLocate(true); });
+                L.DomEvent.disableClickPropagation(box);
+                return box;
+              }});
+              locateControl = new Locate().addTo(map);
+            }
             map.invalidateSize();
             updateStyles(route, activeStep);
             if (lastPosition && !userMarker) setUserMarker(L, lastPosition);
@@ -292,6 +309,8 @@
           var latlng = [position.coords.latitude, position.coords.longitude];
           if (!userMarker) userMarker = L.circleMarker(latlng, {radius:9,color:'#fff',weight:3,fillColor:'#1687ff',fillOpacity:1}).bindPopup('你在這裡').addTo(map);
           else userMarker.setLatLng(latlng);
+          userMarker.bringToFront();
+          if (wantCenter) { wantCenter = false; map.setView(latlng, Math.max(map.getZoom(), 15)); }
           var route = selectedRoute();
           var nearest = -1;
           var best = Infinity;
@@ -312,8 +331,12 @@
             gpsResult.textContent = '你不在路線附近。';
             return;
           }
+          if (!isOutingDate) {
+            gpsResult.textContent = '你在 ' + closestName + ' 附近，約 ' + formatDistance(closest) + '。';
+            return;
+          }
           var state = dayState(route, currentMinutes(), plan.meet && plan.meet.place);
-          var target = state.next || state.step || route.steps[route.steps.length - 1];
+          var target = state.step || state.next || route.steps[route.steps.length - 1];
           gpsResult.textContent = '你在 ' + closestName + ' 附近，約 ' + formatDistance(closest) + '。' +
             (target && places[target.to] ? ' 到 ' + target.to + ' 還有約 ' + formatDistance(distanceKm({lat:latlng[0],lon:latlng[1]}, places[target.to])) + '（直線）。' : '');
           if (target && places[target.to]) {
@@ -368,37 +391,46 @@
         });
         refresh();
         window.setInterval(refresh, 60000);
-        if (isOutingDate) {
-          gpsButton.addEventListener('click', function () {
-            if (watchId !== null) return;
-            gpsResult.textContent = '正在取得位置…';
-            if (!navigator.geolocation) { gpsResult.textContent = locationHint(); return; }
+        function stopWatching() {
+          if (watchId !== null && navigator.geolocation) navigator.geolocation.clearWatch(watchId);
+          watchId = null;
+        }
+        function startLocate(center) {
+          tracking = true;
+          if (center) wantCenter = true;
+          if (mapBox.hidden) {
             mapBox.hidden = false;
             mapToggle.setAttribute('aria-expanded', 'true');
             mapCaption.hidden = false;
             privacy.hidden = false;
             refresh();
-            try {
-              watchId = navigator.geolocation.watchPosition(function (position) {
-                lastPosition = position;
-                if (map) setUserMarker(window.L, position);
-              }, function () {
-                gpsResult.textContent = locationHint();
-                if (watchId !== null) navigator.geolocation.clearWatch(watchId);
-                watchId = null;
-              }, {enableHighAccuracy:true,maximumAge:10000,timeout:15000});
-            } catch (_) {
-              watchId = null;
-              gpsResult.textContent = locationHint();
-            }
-          });
-          function stopWatching() {
-            if (watchId !== null && navigator.geolocation) navigator.geolocation.clearWatch(watchId);
-            watchId = null;
           }
-          window.addEventListener('pagehide', stopWatching);
-          document.addEventListener('visibilitychange', function () { if (document.hidden) stopWatching(); });
+          if (lastPosition && map) setUserMarker(window.L, lastPosition);
+          if (watchId !== null) return;
+          if (!navigator.geolocation) { gpsResult.textContent = locationHint(); return; }
+          if (!lastPosition) gpsResult.textContent = '正在取得位置…';
+          try {
+            watchId = navigator.geolocation.watchPosition(function (position) {
+              lastPosition = position;
+              if (map) setUserMarker(window.L, position);
+              else ensureMap(selectedRoute(), 0).then(function () { if (map) setUserMarker(window.L, position); });
+            }, function () {
+              gpsResult.textContent = locationHint();
+              stopWatching();
+              tracking = false;
+            }, {enableHighAccuracy:true,maximumAge:10000,timeout:15000});
+          } catch (_) {
+            watchId = null;
+            tracking = false;
+            gpsResult.textContent = locationHint();
+          }
         }
+        gpsButton.addEventListener('click', function () { startLocate(true); });
+        window.addEventListener('pagehide', stopWatching);
+        document.addEventListener('visibilitychange', function () {
+          if (document.hidden) stopWatching();
+          else if (tracking) startLocate(false);
+        });
       }).catch(function () { /* A missing plan or mount/table is an intentional no-op. */ });
     });
   }
