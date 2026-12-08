@@ -50,14 +50,14 @@
       var following = route.steps[idx + 1];
       return {kind: 'active', index: idx, step: route.steps[idx], next: following || null,
         text: '現在大約在：' + route.steps[idx].label + '（' + route.steps[idx].start + '–' + route.steps[idx].end + '）' +
-          (following ? '　下一站：' + following.to + '，預計 ' + following.end : '')};
+          '\n下一站：' + route.steps[idx].to + '，預計 ' + route.steps[idx].end};
     }
     for (var i = 0; i < route.steps.length; i += 1) {
       if (minutes(route.steps[i].start) > now) {
         if (now < minutes(route.steps[0].start)) {
           var remain = minutes(route.steps[0].start) - now;
           return {kind: 'before', index: -1, step: null, next: route.steps[0],
-            text: '09:00 ' + (meetPlace || '集合') + '集合倒數 ' + Math.floor(remain / 60) + ' 小時 ' + (remain % 60) + ' 分鐘'};
+            text: '09:00 ' + (meetPlace || '集合') + '集合，還有 ' + (remain >= 60 ? Math.floor(remain / 60) + ' 小時 ' : '') + (remain % 60) + ' 分鐘'};
         }
         return {kind: 'between', index: -1, step: null, next: route.steps[i],
           text: '目前是行程空檔。下一站：' + route.steps[i].to + '，預計 ' + route.steps[i].start};
@@ -113,7 +113,7 @@
     var today = /^\d{4}-\d{2}-\d{2}$/.test(todayOverride || '') ? todayOverride : dateInTaipei(new Date());
     var nowOverride = params.get('now');
     var style = document.createElement('style');
-    style.textContent = '.dayof{margin:14px 0;padding:14px;border:1px solid var(--line,#c6cbbb);border-left:5px solid #51775d;border-radius:8px;background:var(--paper,#faf8ef);color:var(--ink,#203d33);font:16px/1.55 system-ui,sans-serif}.dayof[hidden]{display:none!important}.dayof .dayof-title{font-size:19px;font-weight:750;margin:0 0 8px}.dayof p{margin:6px 0}.dayof button{font:inherit;min-height:48px;padding:8px 16px;border-radius:7px;border:1px solid currentColor;background:var(--paper,#faf8ef);color:inherit;font-weight:700}.dayof a{color:inherit;text-decoration:underline}.dayof .dayof-result{padding:8px 0}.dayof .dayof-map{width:100%;height:300px;margin:10px 0;border-radius:10px;overflow:hidden;background:#e6eadf}.dayof .dayof-map[hidden]{display:none}.dayof .dayof-privacy{font-size:14px}.dayof .leaflet-container{font:14px/1.5 system-ui,sans-serif}.dayof table tr.is-now{outline:3px solid #b38351;outline-offset:-3px;background:rgba(179,131,81,.18)}';
+    style.textContent = '.dayof{margin:14px 0;padding:14px;border:1px solid var(--line,#c6cbbb);border-left:5px solid #51775d;border-radius:8px;background:var(--paper,#faf8ef);color:var(--ink,#203d33);font:16px/1.55 system-ui,sans-serif}.dayof[hidden]{display:none!important}.dayof .dayof-title{font-size:19px;font-weight:750;margin:0 0 8px}.dayof p{margin:6px 0;white-space:pre-line}.dayof small{color:#c9d6c8!important;opacity:1;font-size:15px}.dayof .dayof-live-text{white-space:pre-line}.dayof button{font:inherit;min-height:48px;padding:8px 16px;border-radius:7px;border:1px solid currentColor;background:var(--paper,#faf8ef);color:inherit;font-weight:700}.dayof a{color:inherit;text-decoration:underline}.dayof .dayof-result{padding:8px 0}.dayof .dayof-map{width:100%;height:300px;margin:10px 0;border-radius:10px;overflow:hidden;background:#e6eadf}.dayof .dayof-map[hidden]{display:none}.dayof .dayof-privacy{font-size:14px}.dayof .leaflet-container{font:14px/1.5 system-ui,sans-serif}.dayof table tr.is-now{outline:3px solid #b38351;outline-offset:-3px;background:rgba(179,131,81,.18)}';
     document.head.appendChild(style);
 
     Array.prototype.forEach.call(document.querySelectorAll('section.plan[data-date]'), function (section) {
@@ -145,7 +145,7 @@
         var cwa = '<a href="' + CWA_URL + '" target="_blank" rel="noopener">中央氣象署縣市預報 ↗</a>';
         weatherRequest().then(function (data) {
           var summary = weatherSummary(data);
-          weatherBox.innerHTML = '<p class="dayof-title">出發日天氣（09:00–14:00）</p><p>' + summary.low + '–' + summary.high + '°C · 降雨機率最高 ' + summary.probability + '% · 累積雨量 ' + summary.rain.toFixed(1) + ' mm · 最大陣風 ' + summary.gust + ' km/h</p><p>' + summary.line + '</p><small>天氣資料：Open-Meteo</small><p>' + cwa + '</p>';
+          weatherBox.innerHTML = '<p class="dayof-title">出發日天氣（09:00–14:00）</p><p>' + (summary.low === summary.high ? summary.high : summary.low + '–' + summary.high) + '°C · 降雨機率最高 ' + summary.probability + '% · 累積雨量 ' + summary.rain.toFixed(1) + ' mm · 最大陣風 ' + summary.gust + ' km/h</p><p>' + summary.line + '</p><small>天氣資料：Open-Meteo</small><p>' + cwa + '</p>';
         }).catch(function () { weatherBox.innerHTML = '<p>' + cwa + '</p>'; });
 
         var isOutingDate = date === today;
@@ -259,9 +259,12 @@
                 maxZoom: 19, attribution: '© OpenStreetMap contributors'
               }).addTo(map);
               var bounds = [];
+              Object.keys(plan.paths || {}).forEach(function (id) { bounds = bounds.concat(plan.paths[id]); });
+              Object.keys(plan.places || {}).forEach(function (name) { bounds.push([plan.places[name].lat, plan.places[name].lon]); });
+              // Leaflet needs a view before vector layers are added.
+              if (bounds.length) map.fitBounds(bounds, {padding:[18,18]}); else map.setView([25.168,121.44], 13);
               Object.keys(plan.paths || {}).forEach(function (id) {
                 var coords = plan.paths[id];
-                bounds = bounds.concat(coords);
                 var group = L.layerGroup().addTo(map);
                 routeLayers[id] = (plan.path_segments && plan.path_segments[id] || [{start:0,end:coords.length-1,step:-1,mode:'walk'}]).map(function (segment) {
                   var line = L.polyline(coords.slice(segment.start, segment.end + 1), {color:'#24714c',weight:5}).addTo(group);
@@ -273,15 +276,14 @@
                 var times = allTimes[name] || [];
                 var popup = '<strong>' + name + '</strong>' + (times.length ? '<br>預計 ' + times.join('、') : '');
                 var marker = L.circleMarker([place.lat,place.lon], {radius:6,color:'#1d4937',weight:2,fillColor:'#fff',fillOpacity:1}).bindPopup(popup).addTo(map);
-                bounds.push([place.lat,place.lon]);
               });
-              if (bounds.length) map.fitBounds(bounds, {padding:[18,18]});
             }
             map.invalidateSize();
             updateStyles(route, activeStep);
             if (lastPosition && !userMarker) setUserMarker(L, lastPosition);
             return L;
-          }).catch(function () {
+          }).catch(function (err) {
+            if (window.console) console.warn('dayof map', err);
             mapError.textContent = '地圖暫時無法載入，請確認網路連線後重新開啟。';
             mapError.hidden = false;
           });
