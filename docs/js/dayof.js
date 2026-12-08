@@ -223,7 +223,7 @@
           addBlock(route.name, 'bold 42px system-ui,"PingFang TC","Noto Sans TC",sans-serif', 22);
           addBlock('集合 ' + (plan.meet.time || '') + ' · ' + (plan.meet.place || ''), '38px system-ui,"PingFang TC","Noto Sans TC",sans-serif', 34);
           route.steps.forEach(function (step) {
-            var distance = '  ' + (step.km == null ? '—' : step.km) + ' km';
+            var distance = step.km == null ? (step.mode === 'bus' ? '  搭車' : '') : '  ' + step.km + ' km';
             addBlock(step.start + '–' + step.end + '  ' + step.label + distance, '36px system-ui,"PingFang TC","Noto Sans TC",sans-serif', 14);
           });
           var generated = dateInTaipei(new Date()) + ' ' + new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());
