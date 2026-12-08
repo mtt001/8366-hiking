@@ -96,7 +96,7 @@
     if (!temps.length) throw new Error('temperature missing');
     var maxProb = Math.max.apply(null, rainProb.length ? rainProb : [0]);
     var maxGust = Math.max.apply(null, gust.length ? gust : [0]);
-    var line = maxGust >= 40 ? '陣風強，過橋注意' :
+    var line = maxGust >= 40 ? '陣風強，空曠處注意' :
       (maxProb >= 50 ? '可能下雨，請帶雨具' :
         (maxProb >= 30 ? '有短暫降雨機會，建議帶雨具' : '降雨機率 ' + maxProb + '%，大致不會下雨'));
     return {
@@ -113,7 +113,7 @@
     var today = /^\d{4}-\d{2}-\d{2}$/.test(todayOverride || '') ? todayOverride : dateInTaipei(new Date());
     var nowOverride = params.get('now');
     var style = document.createElement('style');
-    style.textContent = '.dayof{margin:10px 0;padding:8px 10px;border:1px solid var(--line,#c6cbbb);border-left:5px solid #51775d;border-radius:8px;background:var(--paper,#faf8ef);color:var(--ink,#203d33);font:16px/1.55 system-ui,sans-serif}.dayof[hidden]{display:none!important}.dayof .dayof-title{font-size:17px;font-weight:750;margin:6px 0 2px}.dayof p{margin:3px 0;white-space:pre-line}.dayof .dayof-wx{line-height:1.4}.dayof .dayof-wx-line{font-weight:700}.dayof .dayof-fine,.dayof .dayof-privacy{font-size:13px!important;opacity:.85;margin:2px 0}.dayof small{color:#c9d6c8!important;opacity:1;font-size:15px}.dayof .dayof-live-text{white-space:pre-line}.dayof button{font:inherit;min-height:40px;padding:4px 12px;border-radius:7px;border:1px solid currentColor;background:var(--paper,#faf8ef);color:inherit;font-weight:700}.dayof a{color:inherit;text-decoration:underline}.dayof .dayof-result{padding:8px 0}.dayof .dayof-map{width:100%;height:210px;margin:6px 0 2px;border-radius:10px;overflow:hidden;background:#e6eadf}.dayof .dayof-map[hidden]{display:none}.dayof .dayof-privacy{font-size:14px}.dayof-locate a{width:44px;height:44px;line-height:44px;display:flex;align-items:center;justify-content:center;background:#fff}.dayof .dayof-maprow{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin:4px 0}.dayof .dayof-maprow button{padding:4px 9px!important;font-size:15px!important;min-height:40px!important}.dayof .dayof-result{font-size:15px;padding:2px 0!important}.dayof .dayof-live-text{line-height:1.4}.dayof .dayof-elev{font-size:18px;font-weight:750;font-variant-numeric:tabular-nums}.dayof .dayof-elev[hidden]{display:none}.dayof-map.is-full{background:#e6eadf;position:fixed!important;left:0;top:0;right:0;bottom:0;width:100vw;height:100vh;height:100dvh;margin:0;border-radius:0;z-index:9999}.dayof-full a{width:auto!important;min-width:44px;height:44px!important;line-height:44px!important;padding:0 10px;font-size:16px;font-weight:700;background:#fff;color:#1d4937;white-space:nowrap}.dayof .leaflet-container{font:14px/1.5 system-ui,sans-serif}.dayof table tr.is-now{outline:3px solid #b38351;outline-offset:-3px;background:rgba(179,131,81,.18)}';
+    style.textContent = '.dayof{margin:10px 0;padding:8px 10px;border:1px solid var(--line,#c6cbbb);border-left:5px solid #51775d;border-radius:8px;background:var(--paper,#faf8ef);color:var(--ink,#203d33);font:16px/1.55 system-ui,sans-serif}.dayof[hidden]{display:none!important}.dayof .dayof-title{font-size:17px;font-weight:750;margin:6px 0 2px}.dayof p{margin:3px 0;white-space:pre-line}.dayof .dayof-wx{line-height:1.4}.dayof .dayof-wx-line{font-weight:700}.dayof .dayof-fine,.dayof .dayof-privacy{font-size:13px!important;opacity:.85;margin:2px 0}.dayof small{color:#c9d6c8!important;opacity:1;font-size:15px}.dayof .dayof-live-text{white-space:pre-line}.dayof button{font:inherit;min-height:40px;padding:4px 12px;border-radius:7px;border:1px solid currentColor;background:var(--paper,#faf8ef);color:inherit;font-weight:700}.dayof a{color:inherit;text-decoration:underline}.dayof .dayof-result{padding:8px 0}.dayof .dayof-map{width:100%;height:210px;margin:6px 0 2px;border-radius:10px;overflow:hidden;background:#e6eadf}.dayof .dayof-map[hidden]{display:none}.dayof .dayof-privacy{font-size:14px}.dayof-locate a{width:44px;height:44px;line-height:44px;display:flex;align-items:center;justify-content:center;background:#fff}.dayof .dayof-maprow{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin:4px 0}.dayof .dayof-maprow button{padding:4px 9px!important;font-size:15px!important;min-height:40px!important}.dayof .dayof-result{font-size:15px;padding:2px 0!important}.dayof .dayof-live-text{line-height:1.4}.dayof .dayof-elev{font-size:18px;font-weight:750;font-variant-numeric:tabular-nums}.dayof .dayof-elev[hidden]{display:none}.dayof-map.is-full{background:#e6eadf;position:fixed!important;left:0;top:0;right:0;bottom:0;width:100vw;height:100vh;height:100dvh;margin:0;border-radius:0;z-index:9999}.dayof-full a{width:auto!important;min-width:44px;height:44px!important;line-height:44px!important;padding:0 10px;font-size:16px;font-weight:700;background:#fff;color:#1d4937;white-space:nowrap}.dayof .dayof-profile{margin:4px 0 2px;padding:4px 7px;border-radius:8px;background:#142f27;color:#f4f3e8}.dayof .dayof-profile[hidden],.dayof-profile-status:empty{display:none}.dayof .dayof-profile-summary,.dayof .dayof-profile-status{font-size:13px;line-height:1.25;margin:2px 0}.dayof .dayof-profile svg{display:block;width:100%;height:auto;max-height:110px}.dayof .dayof-profile svg text{font:13px system-ui,sans-serif;fill:#f4f3e8}.dayof .dayof-profile .grid{stroke:#668075;stroke-width:1}.dayof .dayof-profile .area{fill:#337458;opacity:.55}.dayof .dayof-profile .line{fill:none;stroke:#9ce0b5;stroke-width:3}.dayof .dayof-profile .you{fill:#ffca58;stroke:#fff;stroke-width:2}..dayof .leaflet-container{font:14px/1.5 system-ui,sans-serif}.dayof table tr.is-now{outline:3px solid #b38351;outline-offset:-3px;background:rgba(179,131,81,.18)}';
     document.head.appendChild(style);
 
     Array.prototype.forEach.call(document.querySelectorAll('section.plan[data-date]'), function (section) {
@@ -180,13 +180,19 @@
         mapBox.className = 'dayof-map';
         var mapCaption = document.createElement('p');
         mapCaption.className = 'dayof-privacy';
-        mapCaption.textContent = '路線為示意 · 位置只在你的手機上計算，不會傳出去';
+        mapCaption.textContent = '路線示意 · 位置只在手機上計算，不會傳出去';
+        var profileBox = document.createElement('div');
+        profileBox.className = 'dayof-profile';
+        var profileSummary = document.createElement('p');
+        profileSummary.className = 'dayof-profile-summary';
+        var profileStatus = document.createElement('p');
+        profileStatus.className = 'dayof-profile-status';
+        profileStatus.setAttribute('aria-live', 'polite');
+        profileBox.hidden = !(plan.elevation && plan.paths);
+        if (!profileBox.hidden) profileBox.appendChild(profileSummary);
         var mapError = document.createElement('p');
         mapError.className = 'dayof-result';
         mapError.hidden = true;
-        var privacy = document.createElement('p');
-        privacy.className = 'dayof-privacy';
-        privacy.textContent = '位置只在你的手機上計算，不會傳送出去；頁面開著時才會更新。';
         if (isOutingDate) {
           dayPanel.appendChild(liveText);
           mapRow.insertBefore(gpsButton, mapToggle);
@@ -194,6 +200,7 @@
         dayPanel.appendChild(mapRow);
         dayPanel.appendChild(gpsResult);
         dayPanel.appendChild(mapBox);
+        if (!profileBox.hidden) { profileBox.appendChild(profileStatus); dayPanel.appendChild(profileBox); }
         dayPanel.appendChild(mapCaption);
         dayPanel.appendChild(mapError);
         mount.innerHTML = '';
@@ -361,19 +368,56 @@
             mapError.hidden = false;
           });
         }
-        // Current elevation next to the route button. Route data (when a plan has
-        // it) can override this via plan.elevation in a later version; for now the
-        // phone's own GPS altitude, rounded. Nothing is sent anywhere.
+        function routeSnap(position, route) {
+          var path = (plan.paths || {})[route.id] || [], heights = (plan.elevation || {})[route.id] || [];
+          if (path.length < 2 || heights.length !== path.length) return null;
+          var cumulative = [0], best = {distance: Infinity};
+          for (var i = 1; i < path.length; i += 1) {
+            var a = path[i - 1], b = path[i], cos = Math.cos(position.coords.latitude * Math.PI / 180);
+            var ax = (a[1] - position.coords.longitude) * 111320 * cos, ay = (a[0] - position.coords.latitude) * 111320;
+            var bx = (b[1] - position.coords.longitude) * 111320 * cos, by = (b[0] - position.coords.latitude) * 111320;
+            var dx = bx - ax, dy = by - ay, den = dx * dx + dy * dy;
+            var t = den ? Math.max(0, Math.min(1, -(ax * dx + ay * dy) / den)) : 0;
+            var dist = Math.hypot(ax + t * dx, ay + t * dy);
+            if (dist < best.distance) best = {distance:dist,index:i-1,t:t,elevation:heights[i-1] + (heights[i]-heights[i-1])*t};
+            cumulative.push(cumulative[i-1] + distanceKm({lat:a[0],lon:a[1]},{lat:b[0],lon:b[1]}) * 1000);
+          }
+          best.distanceAlong = cumulative[best.index] + (cumulative[best.index+1]-cumulative[best.index])*best.t;
+          best.pointIndex = best.index + best.t;
+          return best;
+        }
+        function drawElevation(route, snap) {
+          if (profileBox.hidden || !route) return;
+          var path = plan.paths[route.id], heights = plan.elevation[route.id], profile = (plan.profile || {})[route.id];
+          if (!path || !heights || heights.length !== path.length) return;
+          var cumulative=[0]; for(var i=1;i<path.length;i++) cumulative.push(cumulative[i-1]+distanceKm({lat:path[i-1][0],lon:path[i-1][1]},{lat:path[i][0],lon:path[i][1]}));
+          var total=cumulative[cumulative.length-1]||1, max=Math.max.apply(null,heights), min=Math.min.apply(null,heights), maxIndex=heights.indexOf(max);
+          var left=36,right=354,top=8,bottom=64,span=Math.max(1,max-min),xy=function(i){return [left+(cumulative[i]/total)*(right-left),bottom-((heights[i]-min)/span)*(bottom-top)]};
+          var points=heights.map(function(_,i){var p=xy(i);return p[0].toFixed(1)+','+p[1].toFixed(1)}).join(' '), maxXY=xy(maxIndex);
+          var dot='';
+          if(snap&&snap.distance<=300){var sx=left+(snap.distanceAlong/(total*1000))*(right-left), sy=bottom-((snap.elevation-min)/span)*(bottom-top);dot='<circle class="you" cx="'+sx.toFixed(1)+'" cy="'+sy.toFixed(1)+'" r="6"/><text x="'+(sx > 195 ? sx-9 : sx+9).toFixed(1)+'" y="'+Math.min(60,sy+16).toFixed(1)+'" text-anchor="'+(sx > 195 ? 'end' : 'start')+'">你在這裡</text>'}
+          var ascent=profile&&Number.isFinite(profile.ascent_m)?profile.ascent_m:0;
+          profileSummary.textContent='最高 約 '+max+' m（'+((profile&&profile.max_place)||'路線高點')+'） · 總爬升 約 '+ascent+' m';
+          var ticks=[0,Math.round(total/2),Math.round(total)];
+          profileBox.querySelector('svg')?.remove();
+          var svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 360 90');svg.setAttribute('role','img');svg.setAttribute('aria-label','路線海拔剖面，最高約 '+max+' 公尺，總爬升約 '+ascent+' 公尺');
+          svg.innerHTML='<line class="grid" x1="36" y1="64" x2="354" y2="64"/><line class="grid" x1="36" y1="8" x2="36" y2="64"/><polygon class="area" points="36,64 '+points+' 354,64"/><polyline class="line" points="'+points+'"/><text x="36" y="84">0 km</text><text x="158" y="84">'+(total/2).toFixed(1)+' km</text><text x="300" y="84">'+total.toFixed(1)+' km</text><text x="40" y="18">'+max+' m</text><text x="'+Math.min(330,Math.max(70,maxXY[0])).toFixed(1)+'" y="'+Math.max(13,maxXY[1]-7).toFixed(1)+'" text-anchor="middle">最高點</text>'+dot;
+          profileBox.insertBefore(svg,profileStatus);
+        }
         function showElevation(position) {
           var alt = position && position.coords ? position.coords.altitude : null;
+          var route = selectedRoute(), snap = route && position && plan.elevation ? routeSnap(position, route) : null;
           elevBox.hidden = false;
-          if (typeof alt === 'number' && isFinite(alt)) {
-            elevBox.textContent = '海拔 ' + Math.round(alt) + 'm';
-            elevBox.title = 'GPS 高度，誤差約 ±' + Math.round(position.coords.altitudeAccuracy || 20) + ' m';
+          if (snap && snap.distance <= 300) {
+            elevBox.textContent = '海拔 ' + Math.round(snap.elevation) + 'm'; elevBox.title = '依路線海拔剖面估算';
+            var maxIndex=(plan.elevation[route.id]||[]).indexOf(Math.max.apply(null,plan.elevation[route.id]||[0]));
+            if(snap.pointIndex <= maxIndex){var climb=0,hs=plan.elevation[route.id];for(var i=Math.floor(snap.pointIndex);i<maxIndex;i++)climb+=Math.max(0,hs[i+1]-hs[i]);profileStatus.textContent='路線海拔約 '+Math.round(snap.elevation)+' m · 到最高點還要爬約 '+climb+' m'}else profileStatus.textContent='路線海拔約 '+Math.round(snap.elevation)+' m · 已過最高點';
           } else {
-            elevBox.textContent = '海拔：手機未提供';
-            elevBox.title = '';
+            if(plan.elevation){profileStatus.textContent='你不在路線上';} else profileStatus.textContent='';
+            if (typeof alt === 'number' && isFinite(alt)) { elevBox.textContent='海拔 '+Math.round(alt)+'m';elevBox.title='GPS 高度，誤差約 ±'+Math.round(position.coords.altitudeAccuracy||20)+' m'; }
+            else { elevBox.textContent='海拔：手機未提供';elevBox.title=''; }
           }
+          drawElevation(route,snap);
         }
         function setUserMarker(L, position) {
           showElevation(position);
@@ -443,6 +487,7 @@
           }
           var activeStep = state.index;
           if (activeStep < 0) activeStep = state.next ? route.steps.indexOf(state.next) : route.steps.length - 1;
+          if (plan.elevation) { var profileSnap = lastPosition ? routeSnap(lastPosition, route) : null; drawElevation(route, profileSnap); if (lastPosition) showElevation(lastPosition); }
           if (!mapBox.hidden) ensureMap(route, activeStep).then(function () { if (!routeFitted && map) { routeFitted = true; fitRoute(); } });
           else if (map) updateStyles(route, activeStep);
           if (lastPosition && map && routeLayers[route.id]) {
