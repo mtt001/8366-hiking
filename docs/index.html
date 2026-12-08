@@ -546,4 +546,4 @@ fetch(url).then(r=>{if(!r.ok)throw Error('fetch');return r.json()}).then(data=>{
  draw(data.routes.find(r=>r.id===selected)||data.routes[0]);if(data.notes?.length){const h=document.createElement('h3');h.className='plan-notes-title';h.textContent='出發前請留意';const ul=document.createElement('ul');ul.className='timeline-notes';ul.id='timeline-notes-'+data.date;data.notes.forEach((note,i)=>{const li=document.createElement('li');li.id=`timeline-note-${data.date}-${i+1}`;li.textContent=note;ul.append(li)});box.append(h,ul);const chips=document.getElementById('quick-glance');const addChip=(label,target)=>{if(chips&&target&&![...chips.querySelectorAll('a')].some(a=>a.textContent===label)){const a=document.createElement('a');a.href='#'+target.id;a.textContent=label;chips.append(a)}};if(/渡輪停航|封閉|封橋/.test(data.notes.join(' ')))addChip('☔ 雨天／封橋備案',ul);const ferryNote=[...ul.children].find(li=>/NT\$40/.test(li.textContent));if(ferryNote)addChip('⛴ 渡輪 NT$40',ferryNote);}
  }).catch(()=>{});
 })();
-</script><script src="js/dayof.js?v=82" defer></script></html>
+</script><script src="js/dayof.js?v=84" defer></script></html>
