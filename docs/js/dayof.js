@@ -122,7 +122,7 @@
     var today = /^\d{4}-\d{2}-\d{2}$/.test(todayOverride || '') ? todayOverride : dateInTaipei(new Date());
     var nowOverride = params.get('now');
     var style = document.createElement('style');
-    style.textContent = '.dayof{margin:10px 0;padding:8px 10px;border:1px solid var(--line,#c6cbbb);border-left:5px solid #51775d;border-radius:8px;background:var(--paper,#faf8ef);color:var(--ink,#203d33);font:16px/1.55 system-ui,sans-serif}.dayof[hidden]{display:none!important}.dayof .dayof-title{font-size:17px;font-weight:750;margin:6px 0 2px}.dayof p{margin:3px 0;white-space:pre-line}.dayof .dayof-wx{line-height:1.4}.dayof .dayof-wx-line{font-weight:700}.dayof .dayof-fine,.dayof .dayof-privacy{font-size:13px!important;opacity:.85;margin:2px 0}.dayof small{color:#c9d6c8!important;opacity:1;font-size:15px}.dayof .dayof-live-text{white-space:pre-line}.dayof button{font:inherit;min-height:40px;padding:4px 12px;border-radius:7px;border:1px solid currentColor;background:var(--paper,#faf8ef);color:inherit;font-weight:700}.dayof a{color:inherit;text-decoration:underline}.dayof .dayof-result{padding:8px 0}.dayof .dayof-map{width:100%;height:210px;margin:6px 0 2px;border-radius:10px;overflow:hidden;background:#e6eadf}.dayof .dayof-map[hidden]{display:none}.dayof .dayof-privacy{font-size:14px}.dayof-locate a{width:44px;height:44px;line-height:44px;display:flex;align-items:center;justify-content:center;background:#fff}.dayof .dayof-maprow{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin:4px 0}.dayof .dayof-maprow button{padding:4px 9px!important;font-size:15px!important;min-height:40px!important}.dayof .dayof-result{font-size:15px;padding:2px 0!important}.dayof .dayof-live-text{line-height:1.4}.dayof .dayof-elev{font-size:18px;font-weight:750;font-variant-numeric:tabular-nums}.dayof .dayof-elev[hidden]{display:none}.dayof-map.is-full{background:#e6eadf;position:fixed!important;left:0;top:0;right:0;bottom:0;width:100vw;height:100vh;height:100dvh;margin:0;border-radius:0;z-index:9999}.dayof-full a{width:auto!important;min-width:44px;height:44px!important;line-height:44px!important;padding:0 10px;font-size:16px;font-weight:700;background:#fff;color:#1d4937;white-space:nowrap}.dayof .dayof-profile{margin:4px 0 2px;padding:4px 7px;border-radius:8px;background:#142f27;color:#f4f3e8}.dayof .dayof-profile[hidden],.dayof-profile-status:empty{display:none}.dayof .dayof-profile-summary,.dayof .dayof-profile-status{font-size:13px;line-height:1.25;margin:2px 0}.dayof .dayof-profile svg{display:block;width:100%;height:auto;max-height:110px}.dayof .dayof-profile svg text{font:13px system-ui,sans-serif;fill:#f4f3e8}.dayof .dayof-profile .grid{stroke:#668075;stroke-width:1}.dayof .dayof-profile .area{fill:#337458;opacity:.55}.dayof .dayof-profile .line{fill:none;stroke:#9ce0b5;stroke-width:3}.dayof .dayof-profile .you{fill:#ffca58;stroke:#fff;stroke-width:2}.dayof .leaflet-container{font:14px/1.5 system-ui,sans-serif}.dayof table tr.is-now{outline:3px solid #b38351;outline-offset:-3px;background:rgba(179,131,81,.18)}';
+    style.textContent = '.dayof{margin:10px 0;padding:8px 10px;border:1px solid var(--line,#c6cbbb);border-left:5px solid #51775d;border-radius:8px;background:var(--paper,#faf8ef);color:var(--ink,#203d33);font:16px/1.55 system-ui,sans-serif}.dayof[hidden]{display:none!important}.dayof .dayof-title{font-size:17px;font-weight:750;margin:6px 0 2px}.dayof p{margin:3px 0;white-space:pre-line}.dayof .dayof-wx{line-height:1.4}.dayof .dayof-wx-line{font-weight:700}.dayof .dayof-fine,.dayof .dayof-privacy{font-size:13px!important;opacity:.85;margin:2px 0}.dayof small{color:#c9d6c8!important;opacity:1;font-size:15px}.dayof .dayof-live-text{white-space:pre-line}.dayof button{font:inherit;min-height:40px;padding:4px 12px;border-radius:7px;border:1px solid currentColor;background:var(--paper,#faf8ef);color:inherit;font-weight:700}.dayof a{color:inherit;text-decoration:underline}.dayof .dayof-result{padding:8px 0}.dayof .dayof-map{width:100%;height:210px;margin:6px 0 2px;border-radius:10px;overflow:hidden;background:#e6eadf}.dayof .dayof-map[hidden]{display:none}.dayof .dayof-privacy{font-size:14px}.dayof-locate a{width:44px;height:44px;line-height:44px;display:flex;align-items:center;justify-content:center;background:#fff}.dayof .dayof-maprow{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin:4px 0}.dayof .dayof-maprow button{padding:4px 9px!important;font-size:15px!important;min-height:40px!important}.dayof .dayof-result{font-size:15px;padding:2px 0!important}.dayof .dayof-live-text{line-height:1.4}.dayof .dayof-elev{font-size:18px;font-weight:750;font-variant-numeric:tabular-nums}.dayof .dayof-elev[hidden]{display:none}.dayof-map.is-full{background:#e6eadf;position:fixed!important;left:0;top:0;right:0;bottom:0;width:100vw;height:100vh;height:100dvh;margin:0;border-radius:0;z-index:9999}.dayof-full a{width:auto!important;min-width:44px;height:44px!important;line-height:44px!important;padding:0 10px;font-size:16px;font-weight:700;background:#fff;color:#1d4937;white-space:nowrap}.dayof .dayof-profile{margin:4px 0 2px;padding:4px 7px;border-radius:8px;background:#142f27;color:#f4f3e8}.dayof .dayof-profile[hidden],.dayof-profile-status:empty{display:none}.dayof .dayof-profile-summary,.dayof .dayof-profile-status{font-size:13px;line-height:1.25;margin:2px 0}.dayof .dayof-profile svg{display:block;width:100%;height:auto;max-height:110px}.dayof .dayof-profile svg text{font:13px system-ui,sans-serif;fill:#f4f3e8}.dayof .dayof-profile .grid{stroke:#668075;stroke-width:1}.dayof .dayof-profile .area{fill:#337458;opacity:.55}.dayof .dayof-profile .line{fill:none;stroke:#9ce0b5;stroke-width:3}.dayof .dayof-profile .you{fill:#ffca58;stroke:#fff;stroke-width:2}.dayof .leaflet-container{font:14px/1.5 system-ui,sans-serif}.dayof table tr.is-now{outline:3px solid #b38351;outline-offset:-3px;background:rgba(179,131,81,.18)}html.text-large .dayof .dayof-live-text{font-size:20px;font-weight:700}html.text-large .dayof .dayof-result{font-size:18px}html.text-large .dayof .dayof-maprow button{font-size:18px!important}html.text-large .dayof .dayof-profile-summary,html.text-large .dayof .dayof-profile-status{font-size:15px}';
     document.head.appendChild(style);
 
     Array.prototype.forEach.call(document.querySelectorAll('section.plan[data-date]'), function (section) {
@@ -225,6 +225,7 @@
         var map = null;
         var routeLayers = {};
         var userMarker = null;
+        var accuracyCircle = null;
         var locateControl = null;
         var wantCenter = false;
         var following = false;
@@ -451,6 +452,11 @@
         function setUserMarker(L, position) {
           showElevation(position);
           var latlng = [position.coords.latitude, position.coords.longitude];
+          var accuracy = Number(position.coords.accuracy);
+          if (isFinite(accuracy) && accuracy > 0) {
+            if (!accuracyCircle) accuracyCircle = L.circle(latlng, {radius:accuracy,color:'#1687ff',weight:1,fillColor:'#1687ff',fillOpacity:.12}).addTo(map);
+            else accuracyCircle.setLatLng(latlng).setRadius(accuracy);
+          }
           if (!userMarker) userMarker = L.circleMarker(latlng, {radius:9,color:'#fff',weight:3,fillColor:'#1687ff',fillOpacity:1}).bindPopup('你在這裡').addTo(map);
           else userMarker.setLatLng(latlng);
           userMarker.bringToFront();
@@ -472,17 +478,23 @@
             var d = distanceKm({lat:latlng[0],lon:latlng[1]}, places[name]);
             if (d < closest) { closest = d; closestName = name; }
           });
+          var accuracy = Number(position.coords.accuracy);
+          var accuracyNote = isFinite(accuracy) && accuracy > 50 ? '精度約 ±' + Math.round(accuracy) + ' 公尺，' : '';
+          if (isFinite(accuracy) && accuracy > 200) {
+            gpsResult.textContent = '定位不準（±' + Math.round(accuracy) + ' 公尺），先別依此判斷是否偏離路線';
+            return;
+          }
           if (closest > 5) {
-            gpsResult.textContent = '你不在路線附近。';
+            gpsResult.textContent = accuracyNote + '你不在路線附近。';
             return;
           }
           if (!isOutingDate) {
-            gpsResult.textContent = '你在 ' + closestName + ' 附近，約 ' + formatDistance(closest) + '。';
+            gpsResult.textContent = accuracyNote + '你在 ' + closestName + ' 附近，約 ' + formatDistance(closest) + '。';
             return;
           }
           var state = dayState(route, currentMinutes(), plan.meet);
           var target = state.step || state.next || route.steps[route.steps.length - 1];
-          gpsResult.textContent = '你在 ' + closestName + ' 附近，約 ' + formatDistance(closest) + '。' +
+          gpsResult.textContent = accuracyNote + '你在 ' + closestName + ' 附近，約 ' + formatDistance(closest) + '。' +
             (target && places[target.to] ? ' 到 ' + target.to + ' 還有約 ' + formatDistance(distanceKm({lat:latlng[0],lon:latlng[1]}, places[target.to])) + '（直線）。' : '');
           if (target && places[target.to]) {
             var link = document.createElement('a');
@@ -539,8 +551,17 @@
           if (watchId !== null && navigator.geolocation) navigator.geolocation.clearWatch(watchId);
           watchId = null;
         }
+        function stopLocate() {
+          stopWatching(); tracking = false; following = false; wantCenter = false; lastPosition = null;
+          if (userMarker) { userMarker.remove(); userMarker = null; }
+          if (accuracyCircle) { accuracyCircle.remove(); accuracyCircle = null; }
+          elevBox.hidden = true; profileStatus.textContent = '';
+          gpsResult.textContent = '';
+          gpsButton.textContent = '📍我在哪';
+        }
         function startLocate(center) {
           tracking = true;
+          gpsButton.textContent = '⏹ 停止定位';
           if (center) wantCenter = true;
           if (mapBox.hidden) {
             mapBox.hidden = false;
@@ -551,7 +572,7 @@
           }
           if (lastPosition && map) setUserMarker(window.L, lastPosition);
           if (watchId !== null) return;
-          if (!navigator.geolocation) { gpsResult.textContent = locationHint(); return; }
+          if (!navigator.geolocation) { tracking = false; gpsButton.textContent = '📍我在哪'; gpsResult.textContent = locationHint(); return; }
           if (!lastPosition) gpsResult.textContent = '正在取得位置…';
           try {
             watchId = navigator.geolocation.watchPosition(function (position) {
@@ -562,14 +583,16 @@
               gpsResult.textContent = locationHint();
               stopWatching();
               tracking = false;
+              gpsButton.textContent = '📍我在哪';
             }, {enableHighAccuracy:true,maximumAge:10000,timeout:15000});
           } catch (_) {
             watchId = null;
             tracking = false;
+            gpsButton.textContent = '📍我在哪';
             gpsResult.textContent = locationHint();
           }
         }
-        gpsButton.addEventListener('click', function () { startLocate(true); });
+        gpsButton.addEventListener('click', function () { if (tracking) stopLocate(); else startLocate(true); });
         window.addEventListener('pagehide', stopWatching);
         document.addEventListener('visibilitychange', function () {
           if (document.hidden) stopWatching();
