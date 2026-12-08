@@ -285,6 +285,7 @@
         var accuracyCircle = null;
         var locateControl = null;
         var wantCenter = false;
+        var tileArea = null;
         var following = false;
         var mapHome = null;
         var routeFitted = false;
@@ -373,6 +374,7 @@
               bounds.forEach(function (p) { south = Math.min(south,p[0]); west = Math.min(west,p[1]); north = Math.max(north,p[0]); east = Math.max(east,p[1]); });
               var area = bounds.length ? [[south - 0.009, west - 0.011], [north + 0.009, east + 0.011]] : [[25.15,121.42],[25.19,121.46]];
               var tiles = L.latLngBounds(area);
+              tileArea = tiles;
               L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 bounds: tiles, minZoom: 11, maxNativeZoom: 15, maxZoom: 18,
                 attribution: '© OpenStreetMap contributors'
@@ -517,7 +519,12 @@
           if (!userMarker) userMarker = L.circleMarker(latlng, {radius:9,color:'#fff',weight:3,fillColor:'#1687ff',fillOpacity:1}).bindPopup('你在這裡').addTo(map);
           else userMarker.setLatLng(latlng);
           userMarker.bringToFront();
-          if (wantCenter) { wantCenter = false; following = true; map.setView(latlng, Math.max(map.getZoom(), 15)); }
+          var onMap = !tileArea || tileArea.contains(latlng);
+          if (!onMap) {
+            // Outside the preloaded route area there are no map tiles: keep showing the route.
+            if (wantCenter || following) fitRoute();
+            wantCenter = false; following = false;
+          } else if (wantCenter) { wantCenter = false; following = true; map.setView(latlng, Math.max(map.getZoom(), 15)); }
           else if (following) map.panTo(latlng, {animate:true});
           var route = selectedRoute();
           var nearest = -1;
@@ -541,8 +548,16 @@
             gpsResult.textContent = '定位不準（±' + Math.round(accuracy) + ' 公尺），先別依此判斷是否偏離路線';
             return;
           }
-          if (closest > 5) {
-            gpsResult.textContent = accuracyNote + '你不在路線附近。';
+          if (!onMap || closest > 5) {
+            var meetPlace = plan.meet && places[plan.meet.place] ? plan.meet.place : (places[route.steps[0].from] ? route.steps[0].from : Object.keys(places)[0]);
+            gpsResult.textContent = '你離路線還遠（最近的 ' + closestName + ' 約 ' + formatDistance(closest) + '），地圖先顯示路線；走到路線附近，藍點就會出現在地圖上。';
+            if (meetPlace && places[meetPlace]) {
+              var go = document.createElement('a');
+              go.href = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(places[meetPlace].lat + ',' + places[meetPlace].lon) + '&travelmode=transit';
+              go.target = '_blank'; go.rel = 'noopener'; go.textContent = '導航到 ' + meetPlace;
+              gpsResult.appendChild(document.createTextNode(' '));
+              gpsResult.appendChild(go);
+            }
             return;
           }
           if (!isOutingDate) {
