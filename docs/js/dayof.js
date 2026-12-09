@@ -122,7 +122,7 @@
     var today = /^\d{4}-\d{2}-\d{2}$/.test(todayOverride || '') ? todayOverride : dateInTaipei(new Date());
     var nowOverride = params.get('now');
     var style = document.createElement('style');
-    style.textContent = '.dayof{margin:10px 0;padding:8px 10px;border:1px solid var(--line,#c6cbbb);border-left:5px solid #51775d;border-radius:8px;background:var(--paper,#faf8ef);color:var(--ink,#203d33);font:16px/1.55 system-ui,sans-serif}.dayof[hidden]{display:none!important}.dayof .dayof-title{font-size:17px;font-weight:750;margin:6px 0 2px}.dayof p{margin:3px 0;white-space:pre-line}.dayof .dayof-wx{line-height:1.4}.dayof .dayof-wx-line{font-weight:700}.dayof .dayof-fine,.dayof .dayof-privacy{font-size:13px!important;opacity:.85;margin:2px 0}.dayof small{color:#c9d6c8!important;opacity:1;font-size:15px}.dayof .dayof-live-text{white-space:pre-line}.dayof button{font:inherit;min-height:40px;padding:4px 12px;border-radius:7px;border:1px solid currentColor;background:var(--paper,#faf8ef);color:inherit;font-weight:700}.dayof a{color:inherit;text-decoration:underline}.dayof .dayof-result{padding:8px 0}.dayof .dayof-map{width:100%;height:210px;margin:6px 0 2px;border-radius:10px;overflow:hidden;background:#e6eadf}.dayof .dayof-map[hidden]{display:none}.dayof .dayof-privacy{font-size:14px}.dayof-locate a{width:44px;height:44px;line-height:44px;display:flex;align-items:center;justify-content:center;background:#fff}.dayof .dayof-maprow{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin:4px 0}.dayof .dayof-maprow button{padding:4px 9px!important;font-size:15px!important;min-height:40px!important}.dayof .dayof-result{font-size:15px;padding:2px 0!important}.dayof .dayof-live-text{line-height:1.4}.dayof .dayof-elev{font-size:18px;font-weight:750;font-variant-numeric:tabular-nums}.dayof .dayof-elev[hidden]{display:none}.dayof-map.is-full{background:#e6eadf;position:fixed!important;left:0;top:0;right:0;bottom:0;width:100vw;height:100vh;height:100dvh;margin:0;border-radius:0;z-index:9999}.dayof-full a{width:auto!important;min-width:44px;height:44px!important;line-height:44px!important;padding:0 10px;font-size:16px;font-weight:700;background:#fff;color:#1d4937;white-space:nowrap}.dayof .dayof-profile{margin:4px 0 2px;padding:4px 7px;border-radius:8px;background:#142f27;color:#f4f3e8}.dayof .dayof-profile[hidden],.dayof-profile-status:empty{display:none}.dayof .dayof-profile-summary,.dayof .dayof-profile-status{font-size:13px;line-height:1.25;margin:2px 0}.dayof .dayof-profile svg{display:block;width:100%;height:auto;max-height:110px}.dayof .dayof-profile svg text{font:13px system-ui,sans-serif;fill:#f4f3e8}.dayof .dayof-profile .grid{stroke:#668075;stroke-width:1}.dayof .dayof-profile .area{fill:#337458;opacity:.55}.dayof .dayof-profile .line{fill:none;stroke:#9ce0b5;stroke-width:3}.dayof .dayof-profile .you{fill:#ffca58;stroke:#fff;stroke-width:2}.dayof .leaflet-container{font:14px/1.5 system-ui,sans-serif}.dayof table tr.is-now{outline:3px solid #b38351;outline-offset:-3px;background:rgba(179,131,81,.18)}.dayof-card-overlay{position:fixed;inset:0;z-index:10001;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px;background:rgba(8,20,16,.96);color:#f4f3e8;font:16px/1.4 system-ui,sans-serif;box-sizing:border-box}.dayof-card-overlay[hidden]{display:none}.dayof-card-overlay img{display:block;max-width:100%;max-height:calc(100dvh - 140px);object-fit:contain;-webkit-touch-callout:default!important;-webkit-user-select:auto!important;user-select:auto!important;pointer-events:auto!important}.dayof-card-overlay p{margin:0;text-align:center}.dayof-card-overlay button,.dayof-card-overlay a{display:inline-flex;align-items:center;box-sizing:border-box;min-height:44px;border:0;text-decoration:none;padding:8px 14px;border-radius:7px;background:#f4f3e8;color:#142f27;font:700 16px/1.4 system-ui,sans-serif}.dayof-card-overlay [hidden]{display:none!important}.dayof-card-overlay .dayof-card-save{background:#f2c14e!important;color:#142f27!important;font-size:18px!important}.dayof-card-overlay .dayof-card-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:center}html.text-large .dayof .dayof-live-text{font-size:20px;font-weight:700}html.text-large .dayof .dayof-result{font-size:18px}html.text-large .dayof .dayof-maprow button{font-size:18px!important}html.text-large .dayof .dayof-profile-summary,html.text-large .dayof .dayof-profile-status{font-size:15px}';
+    style.textContent = '.dayof{margin:10px 0;padding:8px 10px;border:1px solid var(--line,#c6cbbb);border-left:5px solid #51775d;border-radius:8px;background:var(--paper,#faf8ef);color:var(--ink,#203d33);font:16px/1.55 system-ui,sans-serif}.dayof[hidden]{display:none!important}.dayof .dayof-title{font-size:17px;font-weight:750;margin:6px 0 2px}.dayof p{margin:3px 0;white-space:pre-line}.dayof .dayof-wx{line-height:1.4}.dayof .dayof-wx-line{font-weight:700}.dayof .dayof-fine,.dayof .dayof-privacy{font-size:13px!important;opacity:.85;margin:2px 0}.dayof small{color:#c9d6c8!important;opacity:1;font-size:15px}.dayof .dayof-live-text{white-space:pre-line}.dayof button{font:inherit;min-height:40px;padding:4px 12px;border-radius:7px;border:1px solid currentColor;background:var(--paper,#faf8ef);color:inherit;font-weight:700}.dayof a{color:inherit;text-decoration:underline}.dayof .dayof-result{padding:8px 0}.dayof .dayof-map{width:100%;height:210px;margin:6px 0 2px;border-radius:10px;overflow:hidden;background:#e6eadf}.dayof .dayof-map[hidden]{display:none}.dayof .dayof-privacy{font-size:14px}.dayof-locate a{width:44px;height:44px;line-height:44px;display:flex;align-items:center;justify-content:center;background:#fff}.dayof .dayof-maprow{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin:4px 0}.dayof .dayof-maprow button{padding:4px 9px!important;font-size:15px!important;min-height:40px!important}.dayof .dayof-result{font-size:15px;padding:2px 0!important}.dayof .dayof-live-text{line-height:1.4}.dayof .dayof-elev{font-size:18px;font-weight:750;font-variant-numeric:tabular-nums}.dayof .dayof-elev[hidden]{display:none}.dayof-map.is-full{background:#e6eadf;position:fixed!important;left:0;top:0;right:0;bottom:0;width:100vw;height:100vh;height:100dvh;margin:0;border-radius:0;z-index:9999}.dayof-full a{width:auto!important;min-width:44px;height:44px!important;line-height:44px!important;padding:0 10px;font-size:16px;font-weight:700;background:#fff;color:#1d4937;white-space:nowrap}.dayof .dayof-profile{margin:4px 0 2px;padding:4px 7px;border-radius:8px;background:#142f27;color:#f4f3e8}.dayof .dayof-profile[hidden],.dayof-profile-status:empty{display:none}.dayof .dayof-profile-summary,.dayof .dayof-profile-status{font-size:13px;line-height:1.25;margin:2px 0}.dayof .dayof-profile svg{display:block;width:100%;height:auto;max-height:110px}.dayof .dayof-profile svg text{font:13px system-ui,sans-serif;fill:#f4f3e8}.dayof .dayof-profile .grid{stroke:#668075;stroke-width:1}.dayof .dayof-profile .area{fill:#337458;opacity:.55}.dayof .dayof-profile .line{fill:none;stroke:#9ce0b5;stroke-width:3}.dayof .dayof-profile .you{fill:#ffca58;stroke:#fff;stroke-width:2}.dayof .leaflet-container{font:14px/1.5 system-ui,sans-serif}.dayof table tr.is-now{outline:3px solid #b38351;outline-offset:-3px;background:rgba(179,131,81,.18)}html.text-large .dayof .dayof-live-text{font-size:20px;font-weight:700}html.text-large .dayof .dayof-result{font-size:18px}html.text-large .dayof .dayof-maprow button{font-size:18px!important}html.text-large .dayof .dayof-profile-summary,html.text-large .dayof .dayof-profile-status{font-size:15px}';
     document.head.appendChild(style);
 
     Array.prototype.forEach.call(document.querySelectorAll('section.plan[data-date]'), function (section) {
@@ -184,10 +184,6 @@
         mapToggle.setAttribute('aria-label', '地圖回到目前路線');
         var mapRow = document.createElement('div');
         mapRow.className = 'dayof-maprow';
-        var cardButton = document.createElement('button');
-        cardButton.type = 'button';
-        cardButton.textContent = '💾 存行程卡';
-        mapRow.appendChild(cardButton);
         var elevBox = document.createElement('span');
         elevBox.className = 'dayof-elev';
         elevBox.setAttribute('aria-live', 'polite');
@@ -195,72 +191,6 @@
         mapRow.appendChild(mapToggle);
         mapRow.appendChild(elevBox);
 
-        cardButton.addEventListener('click', function () {
-          var route = selectedRoute();
-          if (!route) return;
-          var canvas = document.createElement('canvas');
-          var ctx = canvas.getContext('2d');
-          if (!ctx) return;
-          var width = 1080, pad = 64, contentWidth = width - pad * 2;
-          var lines = [];
-          function wrap(text, font) {
-            ctx.font = font;
-            var out = [], line = '';
-            Array.from(String(text)).forEach(function (ch) {
-              if (line && ctx.measureText(line + ch).width > contentWidth) { out.push(line); line = ch; }
-              else line += ch;
-            });
-            if (line) out.push(line);
-            return out;
-          }
-          function addBlock(text, font, gap) {
-            wrap(text, font).forEach(function (line) { lines.push({text:line,font:font,gap:gap}); });
-          }
-          var dateObj = new Date(date + 'T12:00:00+08:00');
-          var weekday = new Intl.DateTimeFormat('zh-TW', {timeZone:'Asia/Taipei',weekday:'short'}).format(dateObj);
-          var md = Number(date.slice(5, 7)) + '/' + Number(date.slice(8, 10));
-          addBlock('8366 ' + md + '(' + weekday + ') ' + plan.title, 'bold 44px system-ui,"PingFang TC","Noto Sans TC",sans-serif', 22);
-          addBlock(route.name, 'bold 42px system-ui,"PingFang TC","Noto Sans TC",sans-serif', 22);
-          addBlock('集合 ' + (plan.meet.time || '') + ' · ' + (plan.meet.place || ''), '38px system-ui,"PingFang TC","Noto Sans TC",sans-serif', 34);
-          route.steps.forEach(function (step) {
-            var distance = step.km == null ? (step.mode === 'bus' ? '  搭車' : '') : '  ' + step.km + ' km';
-            addBlock(step.start + '–' + step.end + '  ' + step.label + distance, '36px system-ui,"PingFang TC","Noto Sans TC",sans-serif', 14);
-          });
-          var generated = dateInTaipei(new Date()) + ' ' + new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date());
-          addBlock('8366 Go Hiking! · 行程版本 ' + generated + ' · 以現場領隊為準', '30px system-ui,"PingFang TC","Noto Sans TC",sans-serif', 14);
-          var y = pad;
-          lines.forEach(function (item) { y += parseInt(item.font.match(/(\d+)px/)[1], 10) + item.gap; });
-          canvas.width = width;
-          canvas.height = y + pad;
-          ctx.fillStyle = '#142f27'; ctx.fillRect(0, 0, canvas.width, canvas.height);
-          ctx.fillStyle = '#f4f3e8'; ctx.textBaseline = 'top'; y = pad;
-          lines.forEach(function (item) { ctx.font = item.font; ctx.fillText(item.text, pad, y); y += parseInt(item.font.match(/(\d+)px/)[1], 10) + item.gap; });
-          var imageUrl = canvas.toDataURL('image/png');
-          var overlay = document.createElement('div');
-          overlay.className = 'dayof-card-overlay'; overlay.setAttribute('role', 'dialog'); overlay.setAttribute('aria-label', '行程卡');
-          var image = document.createElement('img'); image.alt = '8366 ' + md + ' ' + plan.title + ' ' + route.name + ' 行程卡'; image.src = imageUrl;
-          var fileName = '8366-' + date + '-' + route.id + '.png';
-          var hint = document.createElement('p'); hint.textContent = '按「存到相簿」→ 選「儲存影像」；或長按圖片儲存（沒訊號也能看）';
-          var actions = document.createElement('div'); actions.className = 'dayof-card-actions';
-          var save = document.createElement('button'); save.type = 'button'; save.className = 'dayof-card-save'; save.textContent = '📥 存到相簿'; save.hidden = true;
-          var cardFile = null;
-          canvas.toBlob(function (blob) {
-            if (!blob || typeof File !== 'function' || !navigator.canShare) return;
-            var f = new File([blob], fileName, {type: 'image/png'});
-            try { if (navigator.canShare({files: [f]})) { cardFile = f; save.hidden = false; } } catch (_) {}
-          }, 'image/png');
-          save.addEventListener('click', function () {
-            if (!cardFile) return;
-            navigator.share({files: [cardFile]}).catch(function (err) {
-              if (err && err.name !== 'AbortError') hint.textContent = '這個瀏覽器無法直接存，請長按圖片 → 儲存影像，或螢幕截圖';
-            });
-          });
-          var download = document.createElement('a'); download.href = imageUrl; download.download = fileName; download.textContent = '下載圖片';
-          var close = document.createElement('button'); close.type = 'button'; close.textContent = '✕ 關閉'; close.addEventListener('click', function () { overlay.remove(); });
-          actions.append(save, download, close); overlay.append(image, hint, actions);
-          overlay.addEventListener('click', function (event) { if (event.target === overlay) overlay.remove(); });
-          document.body.appendChild(overlay);
-        });
         var mapBox = document.createElement('div');
         mapBox.className = 'dayof-map';
         var mapCaption = document.createElement('p');
