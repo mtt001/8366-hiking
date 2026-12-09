@@ -168,7 +168,7 @@
         weatherBox.className = 'dayof-weather';
         var weatherRequest = function () {
           var cached;
-          try { cached = sessionStorage.getItem('dayof-weather-' + date); } catch (_) {}
+          try { cached = sessionStorage.getItem('dayof-weather-' + date + '@' + plan.weather.lat); } catch (_) {}
           if (cached) {
             var saved = JSON.parse(cached);
             return Promise.resolve(saved.data ? saved : {data:saved, fetchedAt:Date.now()});
@@ -178,7 +178,7 @@
             '&hourly=temperature_2m,precipitation_probability,precipitation,wind_speed_10m,wind_gusts_10m&timezone=Asia%2FTaipei&start_date=' + date + '&end_date=' + date;
           return fetch(url).then(function (r) { if (!r.ok) throw new Error('weather fetch failed'); return r.json(); }).then(function (data) {
             var result = {data:data, fetchedAt:Date.now()};
-            try { sessionStorage.setItem('dayof-weather-' + date, JSON.stringify(result)); } catch (_) {}
+            try { sessionStorage.setItem('dayof-weather-' + date + '@' + plan.weather.lat, JSON.stringify(result)); } catch (_) {}
             return result;
           });
         };
@@ -190,6 +190,13 @@
           weatherBox.innerHTML = '<p class="dayof-wx"><b>' + md + ' 天氣 9–14 時</b> ' + (summary.low === summary.high ? summary.high : summary.low + '–' + summary.high) + '°C · 雨 ' + summary.probability + '% ' + summary.rain.toFixed(1) + 'mm · 陣風 ' + summary.gust + 'km/h<br><span class="dayof-wx-line">' + summary.line + '</span></p><p class="dayof-fine">Open-Meteo ' + fetched + ' 取得 · <a href="' + CWA_URL + '" target="_blank" rel="noopener">氣象署預報 ↗</a></p>';
         }).catch(function () { weatherBox.innerHTML = '<p>天氣資料不足 · ' + cwa + '</p>'; });
 
+        // A plan without a mapped route (only meeting point and lunch) shows the weather alone.
+        if (!(plan.routes || []).length) {
+          mount.innerHTML = '';
+          mount.appendChild(weatherBox);
+          mount.hidden = false;
+          return;
+        }
         var isOutingDate = date === today;
         function inDayWindow() { var t = currentMinutes(); return isOutingDate && t >= 420 && t <= 1080; }
         var dayPanel = document.createElement('div');
