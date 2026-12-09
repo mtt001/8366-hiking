@@ -1,0 +1,124 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="still" viewBox="0 -18 180 164">
+  <title>虎頭山與桃園神社：唐破風銅綠門廊、紫色門簾與兩盞御神燈的神社拜殿，前方朱紅鳥居與參道，後方虎頭山稜線與涼亭，五位登山客沿山徑往上走，鳥兒來回飛過</title>
+  <style>
+    .cloud { animation: cloud 40s linear -12s infinite; }
+    .cloud.c2 { animation-duration: 55s; animation-delay: -35s; }
+    .bird { animation: fly 15s linear infinite; }
+    .bird.b2 { animation-duration: 19s; animation-delay: -7s; }
+    .bird.b3 { animation-duration: 23s; animation-delay: -15s; }
+    .wing { animation: flap .7s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+    .hiker { animation: hike 25s linear infinite; }
+    .step { animation: step .45s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 0; }
+    .glow { animation: glow 3.2s ease-in-out infinite alternate; }
+    .glow.g2 { animation-delay: -1.6s; }
+    .leaf { animation: sway 4.2s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+    .leaf.l2 { animation-duration: 3.3s; animation-delay: -1.4s; }
+    .noren { animation: noren 3s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 0; }
+    @keyframes cloud { from { transform: translateX(-70px); } to { transform: translateX(200px); } }
+    @keyframes fly { 0% { transform: translate(-70px,6px); opacity: 0; } 5% { opacity: 1; } 50% { transform: translate(40px,-4px); } 95% { opacity: 1; } 100% { transform: translate(160px,4px); opacity: 0; } }
+    @keyframes flap { from { transform: scaleY(1); } to { transform: scaleY(-.6); } }
+    @keyframes hike { 0% { transform: translate(0,0); opacity: 0; } 6% { opacity: 1; } 92% { opacity: 1; } 100% { transform: translate(78px,-29px); opacity: 0; } }
+    @keyframes step { from { transform: rotate(-16deg); } to { transform: rotate(16deg); } }
+    @keyframes glow { from { opacity: .6; } to { opacity: 1; } }
+    @keyframes sway { from { transform: rotate(-2deg); } to { transform: rotate(2deg); } }
+    @keyframes noren { from { transform: skewX(-2deg); } to { transform: skewX(2deg); } }
+    :root:target .cloud,:root:target .bird,:root:target .wing,:root:target .hiker,:root:target .step,:root:target .glow,:root:target .leaf,:root:target .noren { animation: none; }
+    @media (prefers-reduced-motion: reduce) { .cloud,.bird,.wing,.hiker,.step,.glow,.leaf,.noren { animation: none; } }
+    @keyframes hike0 { 0% { transform: translate(-0.0px,0.0px); opacity: 0; } 6% { opacity: 1; } 92% { opacity: 1; } 100% { transform: translate(64.0px,-24.0px); opacity: 0; } }
+    @keyframes hike1 { 0% { transform: translate(-12.8px,4.8px); opacity: 0; } 6% { opacity: 1; } 92% { opacity: 1; } 100% { transform: translate(51.2px,-19.2px); opacity: 0; } }
+    @keyframes hike2 { 0% { transform: translate(-25.6px,9.6px); opacity: 0; } 6% { opacity: 1; } 92% { opacity: 1; } 100% { transform: translate(38.4px,-14.4px); opacity: 0; } }
+    @keyframes hike3 { 0% { transform: translate(-38.4px,14.4px); opacity: 0; } 6% { opacity: 1; } 92% { opacity: 1; } 100% { transform: translate(25.6px,-9.6px); opacity: 0; } }
+    @keyframes hike4 { 0% { transform: translate(-51.2px,19.2px); opacity: 0; } 6% { opacity: 1; } 92% { opacity: 1; } 100% { transform: translate(12.8px,-4.8px); opacity: 0; } }
+  </style>
+  <defs><clipPath id="frame"><rect x="4" y="-14" width="172" height="156" rx="26"/></clipPath>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe2f2"/><stop offset="1" stop-color="#f3efdf"/></linearGradient></defs>
+  <g clip-path="url(#frame)">
+  <rect x="0" y="-18" width="180" height="164" fill="url(#sky)"/>
+  
+  <circle cx="148" cy="4" r="8" fill="#efcd8c"/>
+  <g class="cloud"><path d="M10 4q4-7 11-4 5-6 12-1 7 0 6 6H8Z" fill="#fffaf0"/></g>
+  <g class="cloud c2"><path d="M40 -8q4-6 10-3 5-5 11 0 6 1 5 5H38Z" fill="#fffaf0" opacity=".9"/></g>
+  <g class="bird "><g transform="translate(40 8) scale(1.3)" fill="none" stroke="#33473f" stroke-width=".9" stroke-linecap="round">
+    <path class="wing" d="M-4.5-1Q-2.2-3.4 0 0"/><path class="wing" d="M0 0Q2.2-3.4 4.5-1"/></g></g><g class="bird b2"><g transform="translate(62 -2) scale(1.1)" fill="none" stroke="#33473f" stroke-width=".9" stroke-linecap="round">
+    <path class="wing" d="M-4.5-1Q-2.2-3.4 0 0"/><path class="wing" d="M0 0Q2.2-3.4 4.5-1"/></g></g><g class="bird b3"><g transform="translate(24 14) scale(0.95)" fill="none" stroke="#33473f" stroke-width=".9" stroke-linecap="round">
+    <path class="wing" d="M-4.5-1Q-2.2-3.4 0 0"/><path class="wing" d="M0 0Q2.2-3.4 4.5-1"/></g></g>
+  
+  <!-- 虎頭山 ridge, summit pavilion and the trail the hikers climb -->
+  <path d="M-4 66Q16 50 34 50Q52 30 74 30Q90 14 106 20Q124 10 140 26Q162 34 186 54V104H-4Z" fill="#a8c7a2"/>
+  <g transform="translate(103 19)"><path d="M-7 0 0-6 7 0Z" fill="#9d5b3e"/><path d="M-5 0v5M5 0v5" stroke="#6b4a36" stroke-width="1"/><path d="M-6 5h12" stroke="#6b4a36"/></g>
+  <path d="M36 48 100 24" fill="none" stroke="#efe3bb" stroke-width="1.5" stroke-dasharray="3 2" stroke-linecap="round"/>
+  <g class="hiker" style="animation-name:hike0;animation-delay:-0.0s"><g transform="translate(36.0 48.0)">
+    <circle cx="0" cy="-6.4" r="1.2" fill="#5b3b2a"/><path d="M-1-5.2h2l.4 3.4h-2.8Z" fill="#d9583b"/>
+    <path d="M-1.4-4.9l-1.4 1v2.1l1.2-.5Z" fill="#7a5a3a"/>
+    <path class="step" d="M-.4-1.9-1.3 0" stroke="#3d4a45" stroke-width=".8" stroke-linecap="round"/>
+    <path class="step" style="animation-direction:alternate-reverse" d="M.4-1.9 1.3 0" stroke="#3d4a45" stroke-width=".8" stroke-linecap="round"/>
+    <path d="M1.4-5l1.3 5" stroke="#8a6a44" stroke-width=".45"/></g></g>
+  <g class="hiker" style="animation-name:hike1;animation-delay:-5.0s"><g transform="translate(48.8 43.2)">
+    <circle cx="0" cy="-6.4" r="1.2" fill="#5b3b2a"/><path d="M-1-5.2h2l.4 3.4h-2.8Z" fill="#3c78b5"/>
+    <path d="M-1.4-4.9l-1.4 1v2.1l1.2-.5Z" fill="#7a5a3a"/>
+    <path class="step" d="M-.4-1.9-1.3 0" stroke="#3d4a45" stroke-width=".8" stroke-linecap="round"/>
+    <path class="step" style="animation-direction:alternate-reverse" d="M.4-1.9 1.3 0" stroke="#3d4a45" stroke-width=".8" stroke-linecap="round"/>
+    <path d="M1.4-5l1.3 5" stroke="#8a6a44" stroke-width=".45"/></g></g>
+  <g class="hiker" style="animation-name:hike2;animation-delay:-10.0s"><g transform="translate(61.6 38.4)">
+    <circle cx="0" cy="-6.4" r="1.2" fill="#5b3b2a"/><path d="M-1-5.2h2l.4 3.4h-2.8Z" fill="#e0a53a"/>
+    <path d="M-1.4-4.9l-1.4 1v2.1l1.2-.5Z" fill="#7a5a3a"/>
+    <path class="step" d="M-.4-1.9-1.3 0" stroke="#3d4a45" stroke-width=".8" stroke-linecap="round"/>
+    <path class="step" style="animation-direction:alternate-reverse" d="M.4-1.9 1.3 0" stroke="#3d4a45" stroke-width=".8" stroke-linecap="round"/>
+    <path d="M1.4-5l1.3 5" stroke="#8a6a44" stroke-width=".45"/></g></g>
+  <g class="hiker" style="animation-name:hike3;animation-delay:-15.0s"><g transform="translate(74.4 33.6)">
+    <circle cx="0" cy="-6.4" r="1.2" fill="#5b3b2a"/><path d="M-1-5.2h2l.4 3.4h-2.8Z" fill="#7a4f9a"/>
+    <path d="M-1.4-4.9l-1.4 1v2.1l1.2-.5Z" fill="#7a5a3a"/>
+    <path class="step" d="M-.4-1.9-1.3 0" stroke="#3d4a45" stroke-width=".8" stroke-linecap="round"/>
+    <path class="step" style="animation-direction:alternate-reverse" d="M.4-1.9 1.3 0" stroke="#3d4a45" stroke-width=".8" stroke-linecap="round"/>
+    <path d="M1.4-5l1.3 5" stroke="#8a6a44" stroke-width=".45"/></g></g>
+  <g class="hiker" style="animation-name:hike4;animation-delay:-20.0s"><g transform="translate(87.2 28.8)">
+    <circle cx="0" cy="-6.4" r="1.2" fill="#5b3b2a"/><path d="M-1-5.2h2l.4 3.4h-2.8Z" fill="#2f8a6a"/>
+    <path d="M-1.4-4.9l-1.4 1v2.1l1.2-.5Z" fill="#7a5a3a"/>
+    <path class="step" d="M-.4-1.9-1.3 0" stroke="#3d4a45" stroke-width=".8" stroke-linecap="round"/>
+    <path class="step" style="animation-direction:alternate-reverse" d="M.4-1.9 1.3 0" stroke="#3d4a45" stroke-width=".8" stroke-linecap="round"/>
+    <path d="M1.4-5l1.3 5" stroke="#8a6a44" stroke-width=".45"/></g></g>
+  <path d="M-4 78Q30 62 60 66Q90 56 120 62Q150 54 186 66V118H-4Z" fill="#86ad84"/>
+  <!-- Tall broadleaf trees behind the hall -->
+  <g transform="translate(12 84) scale(1.5)"><g class="leaf "><rect x="-1.2" y="0" width="2.4" height="14" fill="#5d4632"/><path d="M-12 2q-6-8 2-13-2-9 9-9 6-7 13 0 10 1 7 10 7 6 0 12-6 4-14 2-9 3-17-2Z" fill="#3d6a4c"/></g></g><g transform="translate(40 82) scale(1.2)"><g class="leaf l2"><rect x="-1.2" y="0" width="2.4" height="14" fill="#5d4632"/><path d="M-12 2q-6-8 2-13-2-9 9-9 6-7 13 0 10 1 7 10 7 6 0 12-6 4-14 2-9 3-17-2Z" fill="#4b7a57"/></g></g><g transform="translate(140 80) scale(1.3)"><g class="leaf "><rect x="-1.2" y="0" width="2.4" height="14" fill="#5d4632"/><path d="M-12 2q-6-8 2-13-2-9 9-9 6-7 13 0 10 1 7 10 7 6 0 12-6 4-14 2-9 3-17-2Z" fill="#4b7a57"/></g></g><g transform="translate(168 84) scale(1.5)"><g class="leaf l2"><rect x="-1.2" y="0" width="2.4" height="14" fill="#5d4632"/><path d="M-12 2q-6-8 2-13-2-9 9-9 6-7 13 0 10 1 7 10 7 6 0 12-6 4-14 2-9 3-17-2Z" fill="#3d6a4c"/></g></g><g transform="translate(92 76) scale(1.0)"><g class="leaf "><rect x="-1.2" y="0" width="2.4" height="14" fill="#5d4632"/><path d="M-12 2q-6-8 2-13-2-9 9-9 6-7 13 0 10 1 7 10 7 6 0 12-6 4-14 2-9 3-17-2Z" fill="#557f5d"/></g></g>
+  <!-- Hall: grey tiled hip roof, white band, lattice windows, dark timber -->
+  <path d="M22 96 40 82h100l18 14Z" fill="#7d8486"/>
+  <path d="M26 93h128M31 89h118M36 85.5h108" stroke="#666d70" stroke-width=".6"/>
+  <rect x="26" y="96" width="128" height="3" fill="#efe9d8"/>
+  <rect x="26" y="99" width="128" height="19" fill="#5d4130"/>
+  <g fill="#30312f"><rect x="29" y="100.5" width="15" height="9"/><rect x="46" y="100.5" width="15" height="9"/><rect x="119" y="100.5" width="15" height="9"/><rect x="136" y="100.5" width="15" height="9"/></g>
+  <path d="M34 100.5v9M39 100.5v9M51 100.5v9M56 100.5v9M124 100.5v9M129 100.5v9M141 100.5v9M146 100.5v9M29 105h32M119 105h32" stroke="#b9b7ab" stroke-width=".45"/>
+  <path d="M26 111h128M26 114.5h128" stroke="#7a573f" stroke-width=".8"/>
+  <rect x="24" y="118" width="132" height="3" fill="#a9a597"/>
+  <!-- Karahafu porch: undulating copper-green gable with ornament -->
+  <path d="M64 92q4-1 8-5 8-9 18-9t18 9q4 4 8 5l-2 2.4q-5-.6-9-4-7-6-15-6t-15 6q-4 3.4-9 4Z" fill="#4f9483"/>
+  <path d="M68 92.5q12-10 22-10t22 10" fill="none" stroke="#2f6457" stroke-width="1.1"/>
+  <path d="M86 78.5q4-4 8 0l-1-3h-6Z" fill="#3f7a6b"/><circle cx="90" cy="75" r="1.6" fill="#3f7a6b"/>
+  <path d="M70 94q9-9.5 20-9.5t20 9.5Z" fill="#3b2a20"/><path d="M72 94h36v3H72Z" fill="#4a3426"/>
+  <path d="M74 97v24M106 97v24" stroke="#4a3426" stroke-width="2"/>
+  <rect x="88" y="87.4" width="4" height="6" fill="#a8743f"/>
+  <!-- Purple noren with two crests, shide paper streamers -->
+  <g class="noren"><path d="M75 97h30v10q-7 2-15-.6-8 2.6-15 .6Z" fill="#7b3fa0"/>
+  <circle cx="82" cy="103.4" r="2.4" fill="none" stroke="#f3eefa" stroke-width=".7"/><circle cx="98" cy="103.4" r="2.4" fill="none" stroke="#f3eefa" stroke-width=".7"/>
+  <path d="M78 97l.5 1.3-.6.9M86 97l.5 1.3-.6.9M94 97l.5 1.3-.6.9M102 97l.5 1.3-.6.9" stroke="#fff" stroke-width=".7" fill="none"/></g>
+  <!-- Offering box -->
+  <path d="M83 112h14v7H83Z" fill="#d9b277"/><path d="M82 111h16v1.6H82Z" fill="#b8915a"/><circle cx="90" cy="115.5" r="1.2" fill="#8a6634"/>
+  <g transform="translate(66 108)"><path d="M0 0v13" stroke="#3b2a20" stroke-width="1"/>
+    <path d="M-3.4-12h6.8l1.2 1.4v-1.2H-4.6v1.2Z" fill="#4a3a30"/>
+    <ellipse class="glow " cx="0" cy="-6" rx="3.8" ry="5.6" fill="#fbf7ea" stroke="#cfc6ad" stroke-width=".4"/>
+    <path d="M-1-9.5h2m-2 2h2m-2 2.2h2m-2 2h2" stroke="#2b2420" stroke-width=".6"/></g><g transform="translate(114 108)"><path d="M0 0v13" stroke="#3b2a20" stroke-width="1"/>
+    <path d="M-3.4-12h6.8l1.2 1.4v-1.2H-4.6v1.2Z" fill="#4a3a30"/>
+    <ellipse class="glow g2" cx="0" cy="-6" rx="3.8" ry="5.6" fill="#fbf7ea" stroke="#cfc6ad" stroke-width=".4"/>
+    <path d="M-1-9.5h2m-2 2h2m-2 2.2h2m-2 2h2" stroke="#2b2420" stroke-width=".6"/></g>
+  <!-- Lawn and stone approach -->
+  <path d="M-4 121h188v30H-4Z" fill="#8fbf6a"/>
+  <path d="M80 121h20l8 25H72Z" fill="#8f9396"/><path d="M78 127h24M76 133h28M74 140h32" stroke="#787c7f" stroke-width=".6"/>
+  <g transform="translate(60 134)"><path d="M-2.2 0h4.4l-.6-6h-3.2Z" fill="#e9e4d2" stroke="#7d776a" stroke-width=".5"/><rect class="glow g2" x="-1.2" y="-5" width="2.4" height="3.6" fill="#f6d27e"/><path d="M-2.6-6h5.2l-2.6-2Z" fill="#7d776a"/></g><g transform="translate(120 134)"><path d="M-2.2 0h4.4l-.6-6h-3.2Z" fill="#e9e4d2" stroke="#7d776a" stroke-width=".5"/><rect class="glow " x="-1.2" y="-5" width="2.4" height="3.6" fill="#f6d27e"/><path d="M-2.6-6h5.2l-2.6-2Z" fill="#7d776a"/></g>
+  <!-- Vermilion torii framing the whole hall -->
+  <g><path d="M6 59q84-8 168 0l-2 4q-82-6-164 0Z" fill="#2b2622"/>
+  <path d="M10 63h160v3.4H10Z" fill="#c8452f"/>
+  <path d="M14 69.5h152v2.6H14Z" fill="#c8452f"/><rect x="88.2" y="66.4" width="3.6" height="3.1" fill="#c8452f"/>
+  <path d="M17 66h5l1.4 80h-7.8ZM158 66h5l1.4 80h-7.8Z" fill="#c8452f"/>
+  <path d="M14.8 140h10v6h-10ZM155.8 140h10v6h-10Z" fill="#2b2622"/></g>
+  
+  </g>
+</svg>
