@@ -404,6 +404,33 @@
                   var image = new Image(); image.src = 'https://tile.openstreetmap.org/' + z + '/' + tx + '/' + ty + '.png'; prefetched += 1;
                 }
               }
+              // Sharp close-up tiles (z16-17) only along the route corridor. The whole corridor is
+              // fetched at once the first time someone zooms in, so requests never follow the GPS position.
+              var corridor = {}, corridorList = [];
+              function addTile(z, x, y) { var k = z + '/' + x + '/' + y; if (!corridor[k]) { corridor[k] = 1; corridorList.push(k); } }
+              var pts = bounds.slice();
+              [16, 17].forEach(function (z) {
+                var n = Math.pow(2, z);
+                pts.forEach(function (p) {
+                  var x = Math.floor((p[1] + 180) / 360 * n), y = tileY(p[0], z);
+                  var r = z === 16 ? 1 : 0;
+                  for (var dx = -r; dx <= r; dx += 1) for (var dy = -r; dy <= r; dy += 1) addTile(z, x + dx, y + dy);
+                });
+              });
+              var blankTile = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+              var CorridorLayer = L.TileLayer.extend({
+                getTileUrl: function (c) { var k = c.z + '/' + c.x + '/' + c.y; return corridor[k] ? 'https://tile.openstreetmap.org/' + k + '.png' : blankTile; }
+              });
+              var corridorFetched = false;
+              function fetchCorridor() {
+                if (corridorFetched) return; corridorFetched = true;
+                corridorList.slice(0, 900).forEach(function (k) { var im = new Image(); im.src = 'https://tile.openstreetmap.org/' + k + '.png'; });
+              }
+              var userTouched = false;
+              ['touchstart','wheel','mousedown','dblclick'].forEach(function (ev) { mapBox.addEventListener(ev, function () { userTouched = true; }, {passive: true}); });
+              map.on('zoomend', function () { if (userTouched && map.getZoom() >= 15) fetchCorridor(); });
+              map.fetchCorridor = fetchCorridor;
+              new CorridorLayer('', {minZoom: 16, maxNativeZoom: 17, maxZoom: 18, bounds: tiles, errorTileUrl: blankTile}).addTo(map);
               // Leaflet needs a view before vector layers are added.
               if (bounds.length) map.fitBounds(bounds, {padding:[18,18]}); else map.setView([25.168,121.44], 13);
               Object.keys(plan.paths || {}).forEach(function (id) {
@@ -442,6 +469,7 @@
                 L.DomEvent.on(a, 'click', function (e) {
                   L.DomEvent.stop(e);
                   var full = !mapBox.classList.contains('is-full');
+                  if (map.fetchCorridor) map.fetchCorridor();
                   if (full) {
                     mapHome = document.createComment('dayof-map');
                     mapBox.parentNode.insertBefore(mapHome, mapBox);
@@ -649,6 +677,7 @@
           tracking = true;
           gpsButton.textContent = '⏹ 停止定位';
           if (center) wantCenter = true;
+          if (map && map.fetchCorridor) map.fetchCorridor();
           if (mapBox.hidden) {
             mapBox.hidden = false;
             mapToggle.setAttribute('aria-expanded', 'true');
