@@ -334,33 +334,48 @@
                   var image = new Image(); image.src = 'https://tile.openstreetmap.org/' + z + '/' + tx + '/' + ty + '.png'; prefetched += 1;
                 }
               }
-              // Sharp close-up tiles (z16-17) only along the route corridor. The whole corridor is
-              // fetched at once the first time someone zooms in, so requests never follow the GPS position.
-              var corridor = {}, corridorList = [];
-              function addTile(z, x, y) { var k = z + '/' + x + '/' + y; if (!corridor[k]) { corridor[k] = 1; corridorList.push(k); } }
-              var pts = bounds.slice();
-              [16, 17].forEach(function (z) {
-                var n = Math.pow(2, z);
-                pts.forEach(function (p) {
-                  var x = Math.floor((p[1] + 180) / 360 * n), y = tileY(p[0], z);
-                  var r = z === 16 ? 1 : 0;
-                  for (var dx = -r; dx <= r; dx += 1) for (var dy = -r; dy <= r; dy += 1) addTile(z, x + dx, y + dy);
+              // High-resolution map, downloaded as a whole (like an offline map): z16 for the full
+              // route area and z17 for a ~600 m band around the route. Requests never follow the GPS position.
+              var osm = 'https://tile.openstreetmap.org/';
+              var hiList = [], band = {};
+              (function () {
+                var n = Math.pow(2, 16), xMin = Math.floor((area[0][1] + 180) / 360 * n), xMax = Math.floor((area[1][1] + 180) / 360 * n);
+                var yMin = tileY(area[1][0], 16), yMax = tileY(area[0][0], 16);
+                for (var tx = xMin; tx <= xMax; tx += 1) for (var ty = yMin; ty <= yMax; ty += 1) hiList.push('16/' + tx + '/' + ty);
+                var n17 = Math.pow(2, 17);
+                bounds.forEach(function (p) {
+                  var x = Math.floor((p[1] + 180) / 360 * n17), y = tileY(p[0], 17);
+                  for (var dx = -2; dx <= 2; dx += 1) for (var dy = -2; dy <= 2; dy += 1) {
+                    var k = '17/' + (x + dx) + '/' + (y + dy);
+                    if (!band[k]) { band[k] = 1; hiList.push(k); }
+                  }
                 });
-              });
+              })();
               var blankTile = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
-              var CorridorLayer = L.TileLayer.extend({
-                getTileUrl: function (c) { var k = c.z + '/' + c.x + '/' + c.y; return corridor[k] ? 'https://tile.openstreetmap.org/' + k + '.png' : blankTile; }
+              var BandLayer = L.TileLayer.extend({
+                getTileUrl: function (c) { var k = c.z + '/' + c.x + '/' + c.y; return band[k] ? osm + k + '.png' : blankTile; }
               });
-              var corridorFetched = false;
-              function fetchCorridor() {
-                if (corridorFetched) return; corridorFetched = true;
-                corridorList.slice(0, 900).forEach(function (k) { var im = new Image(); im.src = 'https://tile.openstreetmap.org/' + k + '.png'; });
+              var hiStarted = false;
+              function fetchHiRes() {
+                if (hiStarted) return; hiStarted = true;
+                var queue = hiList.slice(0, 700), running = 0;
+                function next() {
+                  while (running < 6 && queue.length) {
+                    running += 1;
+                    var im = new Image();
+                    im.onload = im.onerror = function () { running -= 1; next(); };
+                    im.src = osm + queue.shift() + '.png';
+                  }
+                }
+                next();
               }
               var userTouched = false;
               ['touchstart','wheel','mousedown','dblclick'].forEach(function (ev) { mapBox.addEventListener(ev, function () { userTouched = true; }, {passive: true}); });
-              map.on('zoomend', function () { if (userTouched && map.getZoom() >= 15) fetchCorridor(); });
-              map.fetchCorridor = fetchCorridor;
-              new CorridorLayer('', {minZoom: 16, maxNativeZoom: 17, maxZoom: 18, bounds: tiles, errorTileUrl: blankTile}).addTo(map);
+              map.on('zoomend', function () { if (userTouched && map.getZoom() >= 15) fetchHiRes(); });
+              map.fetchCorridor = fetchHiRes;
+              if (isOutingDate) window.setTimeout(fetchHiRes, 1500);
+              L.tileLayer(osm + '{z}/{x}/{y}.png', {bounds: tiles, minZoom: 16, maxNativeZoom: 16, maxZoom: 18}).addTo(map);
+              new BandLayer('', {minZoom: 17, maxNativeZoom: 17, maxZoom: 18, bounds: tiles, errorTileUrl: blankTile}).addTo(map);
               // Leaflet needs a view before vector layers are added.
               if (bounds.length) map.fitBounds(bounds, {padding:[18,18]}); else map.setView([25.168,121.44], 13);
               Object.keys(plan.paths || {}).forEach(function (id) {
