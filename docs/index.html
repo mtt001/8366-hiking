@@ -41,7 +41,7 @@
 #club8366 .plan-notes{margin:0;padding-left:1.2em;font-size:16px;line-height:1.6}
 #club8366 .plan-notes li{margin:4px 0}
 #club8366 .plan-notes strong{font-variant-numeric:tabular-nums}
-#club8366 .plan-links{margin:10px 0 0;gap:8px}
+#club8366 .plan-links{margin:10px 0 0;gap:8px}#club8366 .draft-toggle{display:block;width:100%;min-height:44px;margin:8px 0 0;padding:0 12px;border:1px solid #a6b5a6;border-radius:7px;background:#fffef9;color:#1f5c45;font:650 15px/1.2 system-ui,sans-serif;cursor:pointer}#club8366 .draft-body[hidden]{display:none}
 #club8366 .plan-links a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid #a6b5a6;border-radius:7px;background:#fffef9;color:inherit;font-size:14px;font-weight:650;text-decoration:none}
 #club8366 .actions a[hidden]{display:none}
 #club8366 #upload-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin:10px 0;padding:0;list-style:none}
@@ -530,6 +530,17 @@ const box=Object.assign(document.createElement('section'),{className:'later-plan
 const head=Object.assign(document.createElement('h2'),{id:'later-head',innerHTML:'其他行程規劃 <small>規劃中 · '+later.length+' 項</small>'});
 later[0].before(box);box.append(head,...later);
 for(const plan of later){plan.querySelector('h2')?.remove();plan.removeAttribute('aria-labelledby');plan.classList.add('later-plan');}
+// 規劃中・日期未定 plans start folded: only the title row and one button show until tapped.
+for(const plan of later.filter(p=>p.classList.contains('plan-draft'))){
+  const head=plan.querySelector('.plan-intro-row')||plan.querySelector('.plan-intro');if(!head) continue;
+  const body=Object.assign(document.createElement('div'),{className:'draft-body',hidden:true});
+  body.id=plan.id+'-body';
+  body.append(...[...plan.children].filter(el=>el!==head&&!el.classList.contains('art-open')));
+  const btn=Object.assign(document.createElement('button'),{type:'button',className:'draft-toggle',textContent:'▾ 點開看規劃內容'});
+  btn.setAttribute('aria-expanded','false');btn.setAttribute('aria-controls',body.id);
+  btn.onclick=()=>{const open=body.hidden;body.hidden=!open;btn.setAttribute('aria-expanded',String(open));btn.textContent=open?'▴ 收起':'▾ 點開看規劃內容';if(!open) plan.scrollIntoView({block:'nearest',behavior:'smooth'});};
+  head.after(btn);btn.after(body);
+}
 })();
 </script><script src="album.js?v=stats-4"></script><script>
 const shareLink=document.getElementById('line-share');
