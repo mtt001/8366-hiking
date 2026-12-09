@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="still" viewBox="0 -18 180 164">
+  <title>虎頭山與桃園神社：銅綠屋頂的神社拜殿、兩側石燈籠，後方虎頭山稜線與觀景涼亭，山徑上有登山客走過，天上白雲飄動、兩隻鳥飛過</title>
+  <style>
+    .cloud { animation: cloud 40s linear -12s infinite; }
+    .cloud.c2 { animation-duration: 55s; animation-delay: -35s; }
+    .bird { animation: fly 22s linear -9s infinite; }
+    .bird.b2 { animation-duration: 27s; animation-delay: -20s; }
+    .wing { animation: flap .9s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+    .hiker { animation: hike 30s linear -4s infinite; }
+    .hiker.h2 { animation-delay: -16s; }
+    .step { animation: step .45s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 0; }
+    .glow { animation: glow 3.2s ease-in-out infinite alternate; }
+    .glow.g2 { animation-delay: -1.6s; }
+    .leaf { animation: sway 3.6s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: 50% 100%; }
+    .leaf.l2 { animation-duration: 2.9s; animation-delay: -1.1s; }
+    @keyframes cloud { from { transform: translateX(-70px); } to { transform: translateX(200px); } }
+    @keyframes fly { 0% { transform: translate(-40px,14px); opacity: 0; } 8% { opacity: 1; } 90% { opacity: 1; } 100% { transform: translate(210px,-10px); opacity: 0; } }
+    @keyframes flap { from { transform: scaleY(1); } to { transform: scaleY(-.5); } }
+    @keyframes hike { 0% { transform: translate(0,0); opacity: 0; } 6% { opacity: 1; } 47% { transform: translate(38px,-17px); } 53% { transform: translate(38px,-17px); } 94% { opacity: 1; } 100% { transform: translate(78px,-30px); opacity: 0; } }
+    @keyframes step { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+    @keyframes glow { from { opacity: .55; } to { opacity: 1; } }
+    @keyframes sway { from { transform: rotate(-2.5deg); } to { transform: rotate(2.5deg); } }
+    :root:target .cloud,:root:target .bird,:root:target .wing,:root:target .hiker,:root:target .step,:root:target .glow,:root:target .leaf { animation: none; }
+    @media (prefers-reduced-motion: reduce) { .cloud,.bird,.wing,.hiker,.step,.glow,.leaf { animation: none; } }
+  </style>
+  <defs><clipPath id="frame"><rect x="4" y="-14" width="172" height="156" rx="26"/></clipPath>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dcebf0"/><stop offset="1" stop-color="#f3efdf"/></linearGradient></defs>
+  <g clip-path="url(#frame)">
+  <rect x="0" y="-18" width="180" height="164" fill="url(#sky)"/>
+  
+  <circle cx="146" cy="6" r="9" fill="#efcd8c"/>
+  <g class="cloud"><path d="M10 6q4-7 11-4 5-6 12-1 7 0 6 6H8Z" fill="#fffaf0"/></g>
+  <g class="cloud c2"><path d="M40 -6q4-6 10-3 5-5 11 0 6 1 5 5H38Z" fill="#fffaf0" opacity=".9"/></g>
+  <g class="bird "><g transform="translate(20 14)" fill="none" stroke="#3f554d" stroke-width="1" stroke-linecap="round">
+    <path class="wing" d="M-4-1Q-2-3 0 0"/><path class="wing" d="M0 0Q2-3 4-1"/></g></g><g class="bird b2"><g transform="translate(36 6)" fill="none" stroke="#3f554d" stroke-width="1" stroke-linecap="round">
+    <path class="wing" d="M-4-1Q-2-3 0 0"/><path class="wing" d="M0 0Q2-3 4-1"/></g></g>
+  
+  <!-- 虎頭山 ridges with the summit pavilion -->
+  <path d="M-4 66Q16 50 34 52Q52 30 74 32Q90 16 106 22Q124 12 140 28Q162 36 186 56V104H-4Z" fill="#a8c7a2"/>
+  <g transform="translate(103 21)"><path d="M-7 0 0-6 7 0Z" fill="#9d5b3e"/><path d="M-5 0v5M5 0v5" stroke="#6b4a36" stroke-width="1"/><path d="M-6 5h12" stroke="#6b4a36"/></g>
+  <path d="M-4 84Q24 62 56 68Q84 52 112 60Q146 50 186 70V118H-4Z" fill="#78a37b"/>
+  <path d="M30 86q16-6 26-12t20-8q14-6 22-10" fill="none" stroke="#e6d9ae" stroke-width="1.4" stroke-dasharray="3 2" stroke-linecap="round"/>
+  <g class="hiker "><g transform="translate(34 86)">
+    <circle cx="0" cy="-7.6" r="1.4" fill="#5b3b2a"/><path d="M-1.2-6.2h2.4l.4 4h-3.2Z" fill="#d9583b"/>
+    <path d="M-1.6-5.8l-1.6 1.2v2.4l1.4-.6Z" fill="#7a5a3a"/>
+    <path class="step" d="M-.5-2.4 -1.6 0" stroke="#3d4a45" stroke-width=".9" stroke-linecap="round"/>
+    <path class="step" style="animation-direction:alternate-reverse" d="M.5-2.4 1.6 0" stroke="#3d4a45" stroke-width=".9" stroke-linecap="round"/>
+    <path d="M1.6-6l1.4 6" stroke="#8a6a44" stroke-width=".5"/></g></g>
+  <g class="hiker h2"><g transform="translate(34 86)">
+    <circle cx="0" cy="-7.6" r="1.4" fill="#5b3b2a"/><path d="M-1.2-6.2h2.4l.4 4h-3.2Z" fill="#3c78b5"/>
+    <path d="M-1.6-5.8l-1.6 1.2v2.4l1.4-.6Z" fill="#7a5a3a"/>
+    <path class="step" d="M-.5-2.4 -1.6 0" stroke="#3d4a45" stroke-width=".9" stroke-linecap="round"/>
+    <path class="step" style="animation-direction:alternate-reverse" d="M.5-2.4 1.6 0" stroke="#3d4a45" stroke-width=".9" stroke-linecap="round"/>
+    <path d="M1.6-6l1.4 6" stroke="#8a6a44" stroke-width=".5"/></g></g>
+  <g class="leaf "><path transform="translate(14 92) scale(0.9)" d="M0-22C-4-16-8-12-9-5c-1 4 2 6 9 6s10-2 9-6C8-12 4-16 0-22Z" fill="#4f7d5a"/><rect x="13.28" y="92" width="1.4400000000000002" height="3.6" fill="#5d4632"/></g><g class="leaf l2"><path transform="translate(166 90) scale(1.0)" d="M0-22C-4-16-8-12-9-5c-1 4 2 6 9 6s10-2 9-6C8-12 4-16 0-22Z" fill="#4f7d5a"/><rect x="165.2" y="90" width="1.6" height="4.0" fill="#5d4632"/></g>
+  <!-- Cedar trees flanking the shrine -->
+  <g class="leaf l2"><path transform="translate(24 116) scale(1.25)" d="M0-22C-4-16-8-12-9-5c-1 4 2 6 9 6s10-2 9-6C8-12 4-16 0-22Z" fill="#3f6b50"/><rect x="23.0" y="116" width="2.0" height="5.0" fill="#5d4632"/></g><g class="leaf "><path transform="translate(156 116) scale(1.3)" d="M0-22C-4-16-8-12-9-5c-1 4 2 6 9 6s10-2 9-6C8-12 4-16 0-22Z" fill="#3f6b50"/><rect x="154.96" y="116" width="2.08" height="5.2" fill="#5d4632"/></g><g class="leaf l2"><path transform="translate(40 112) scale(0.95)" d="M0-22C-4-16-8-12-9-5c-1 4 2 6 9 6s10-2 9-6C8-12 4-16 0-22Z" fill="#47755a"/><rect x="39.24" y="112" width="1.52" height="3.8" fill="#5d4632"/></g><g class="leaf "><path transform="translate(141 112) scale(0.95)" d="M0-22C-4-16-8-12-9-5c-1 4 2 6 9 6s10-2 9-6C8-12 4-16 0-22Z" fill="#47755a"/><rect x="140.24" y="112" width="1.52" height="3.8" fill="#5d4632"/></g>
+  <!-- Stone platform and steps -->
+  <path d="M44 118h92l4 6H40Z" fill="#c9c2ad"/><path d="M40 124h100l3 5H37Z" fill="#b9b19b"/>
+  <path d="M74 129h32l4 10H70Z" fill="#cfc8b3"/><path d="M71 133h38M70 136h40" stroke="#ada48d" stroke-width=".6"/>
+  <!-- Main hall: cypress walls, copper-green irimoya roof, katsuogi and chigi -->
+  <rect x="56" y="98" width="68" height="20" fill="#8b5d3f"/>
+  <path d="M58 100v18M122 100v18M68 100v18M112 100v18" stroke="#5c3b28" stroke-width="1.6"/>
+  <rect x="74" y="101" width="32" height="17" fill="#3b2a20"/>
+  <path d="M78 101v17M86 101v17M94 101v17M102 101v17" stroke="#9c6d48" stroke-width="1"/>
+  <path d="M46 99Q58 96 64 88L90 74 116 88Q122 96 134 99L128 101H52Z" fill="#4c8070"/>
+  <path d="M60 89 90 76 120 89" fill="none" stroke="#2f5d51" stroke-width="1.2"/>
+  <path d="M50 99Q90 95 130 99" fill="none" stroke="#2c564b" stroke-width="1.6"/>
+  <path d="M74 92q16-8 32 0l4 6H70Z" fill="#5c9282"/>
+  <rect x="78" y="73" width="24" height="2.6" rx="1" fill="#2f5d51"/>
+  <path d="M82 72.5h2.4m4 0h2.4m4 0h2.4" stroke="#d2b268" stroke-width="2.2"/>
+  <path d="M74 76l5-9M79 76l-5-9M101 76l5-9M106 76l-5-9" stroke="#2f5d51" stroke-width="1.4" stroke-linecap="round"/>
+  <path d="M86 92h8v4h-8Z" fill="#f3ead0"/><path d="M88 96v2.5M92 96v2.5" stroke="#f3ead0" stroke-width=".5"/>
+  <path d="M62 99h56" stroke="#e0c58e" stroke-width=".8"/>
+  <g transform="translate(48 124)">
+    <path d="M-6 0h12l-2-3h-8Z" fill="#a9a493"/><rect x="-2" y="-14" width="4" height="11" fill="#bdb8a6"/>
+    <path d="M-5-15h10v-2h-10Z" fill="#a9a493"/><rect x="-4" y="-24" width="8" height="7" fill="#c9c4b1"/>
+    <rect class="glow " x="-2.4" y="-22.6" width="4.8" height="4.4" fill="#f6d27e"/>
+    <path d="M-7-24 0-30 7-24Z" fill="#8f8a79"/><circle cx="0" cy="-31" r="1.3" fill="#8f8a79"/></g><g transform="translate(132 124)">
+    <path d="M-6 0h12l-2-3h-8Z" fill="#a9a493"/><rect x="-2" y="-14" width="4" height="11" fill="#bdb8a6"/>
+    <path d="M-5-15h10v-2h-10Z" fill="#a9a493"/><rect x="-4" y="-24" width="8" height="7" fill="#c9c4b1"/>
+    <rect class="glow g2" x="-2.4" y="-22.6" width="4.8" height="4.4" fill="#f6d27e"/>
+    <path d="M-7-24 0-30 7-24Z" fill="#8f8a79"/><circle cx="0" cy="-31" r="1.3" fill="#8f8a79"/></g>
+  
+  <path d="M-4 139h188v10H-4Z" fill="#9fbf98"/>
+  </g>
+</svg>
