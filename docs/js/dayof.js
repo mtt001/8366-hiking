@@ -116,13 +116,40 @@
   }
 
   function init() {
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1' || location.hostname === 'localhost')) {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    }
+    if (window.caches) {
+      window.addEventListener('load', function () {
+        window.setTimeout(function () {
+          // Keep a copy of the page and its files for use with no signal.
+          var urls = [location.pathname];
+          performance.getEntriesByType('resource').forEach(function (e) {
+            var u = new URL(e.name);
+            if ((u.origin === location.origin && !/\/photos\//.test(u.pathname)) || u.hostname === 'cdnjs.cloudflare.com') urls.push(u.href);
+          });
+          caches.open('shell-v1').then(function (c) {
+            urls.slice(0, 120).forEach(function (u) {
+              c.match(u).then(function (hit) { if (!hit) return fetch(u).then(function (res) { if (res.status === 200) return c.put(u, res); }); }).catch(function () {});
+            });
+          });
+          // Drop map tiles of outings more than a week old.
+          caches.keys().then(function (keys) {
+            keys.forEach(function (k) {
+              var m = /^tiles-(\d{4}-\d{2}-\d{2})$/.exec(k);
+              if (m && Date.now() - Date.parse(m[1] + 'T00:00:00Z') > 8 * 86400000) caches.delete(k);
+            });
+          });
+        }, 3000);
+      });
+    }
     if (typeof document === 'undefined') return;
     var params = new URLSearchParams(location.search);
     var todayOverride = params.get('today');
     var today = /^\d{4}-\d{2}-\d{2}$/.test(todayOverride || '') ? todayOverride : dateInTaipei(new Date());
     var nowOverride = params.get('now');
     var style = document.createElement('style');
-    style.textContent = '.dayof{margin:10px 0;padding:8px 10px;border:1px solid var(--line,#c6cbbb);border-left:5px solid #51775d;border-radius:8px;background:var(--paper,#faf8ef);color:var(--ink,#203d33);font:16px/1.55 system-ui,sans-serif}.dayof[hidden]{display:none!important}.dayof .dayof-title{font-size:17px;font-weight:750;margin:6px 0 2px}.dayof p{margin:3px 0;white-space:pre-line}.dayof .dayof-wx{line-height:1.4}.dayof .dayof-wx-line{font-weight:700}.dayof .dayof-fine,.dayof .dayof-privacy{font-size:13px!important;opacity:.85;margin:2px 0}.dayof small{color:#c9d6c8!important;opacity:1;font-size:15px}.dayof .dayof-live-text{white-space:pre-line}.dayof button{font:inherit;min-height:40px;padding:4px 12px;border-radius:7px;border:1px solid currentColor;background:var(--paper,#faf8ef);color:inherit;font-weight:700}.dayof a{color:inherit;text-decoration:underline}.dayof .dayof-result{padding:8px 0}.dayof .dayof-map{width:100%;height:210px;margin:6px 0 2px;border-radius:10px;overflow:hidden;background:#e6eadf}.dayof .dayof-map[hidden]{display:none}.dayof .dayof-privacy{font-size:14px}.dayof-locate a{width:44px;height:44px;line-height:44px;display:flex;align-items:center;justify-content:center;background:#fff}.dayof .dayof-maprow{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin:4px 0}.dayof .dayof-maprow button{padding:4px 9px!important;font-size:15px!important;min-height:40px!important}.dayof .dayof-result{font-size:15px;padding:2px 0!important}.dayof .dayof-live-text{line-height:1.4}.dayof .dayof-elev{font-size:18px;font-weight:750;font-variant-numeric:tabular-nums}.dayof .dayof-elev[hidden]{display:none}.dayof-map.is-full{background:#e6eadf;position:fixed!important;left:0;top:0;right:0;bottom:0;width:100vw;height:100vh;height:100dvh;margin:0;border-radius:0;z-index:9999}.dayof-full a{width:auto!important;min-width:44px;height:44px!important;line-height:44px!important;padding:0 10px;font-size:16px;font-weight:700;background:#fff;color:#1d4937;white-space:nowrap}.dayof .dayof-profile{margin:4px 0 2px;padding:4px 7px;border-radius:8px;background:#142f27;color:#f4f3e8}.dayof .dayof-profile[hidden],.dayof-profile-status:empty{display:none}.dayof .dayof-profile-summary,.dayof .dayof-profile-status{font-size:13px;line-height:1.25;margin:2px 0}.dayof .dayof-profile svg{display:block;width:100%;height:auto;max-height:110px}.dayof .dayof-profile svg text{font:13px system-ui,sans-serif;fill:#f4f3e8}.dayof .dayof-profile .grid{stroke:#668075;stroke-width:1}.dayof .dayof-profile .area{fill:#337458;opacity:.55}.dayof .dayof-profile .line{fill:none;stroke:#9ce0b5;stroke-width:3}.dayof .dayof-profile .you{fill:#ffca58;stroke:#fff;stroke-width:2}.dayof .leaflet-container{font:14px/1.5 system-ui,sans-serif}.dayof table tr.is-now{outline:3px solid #b38351;outline-offset:-3px;background:rgba(179,131,81,.18)}html.text-large .dayof .dayof-live-text{font-size:20px;font-weight:700}html.text-large .dayof .dayof-result{font-size:18px}html.text-large .dayof .dayof-maprow button{font-size:18px!important}html.text-large .dayof .dayof-profile-summary,html.text-large .dayof .dayof-profile-status{font-size:15px}';
+    style.textContent = '.dayof{margin:10px 0;padding:8px 10px;border:1px solid var(--line,#c6cbbb);border-left:5px solid #51775d;border-radius:8px;background:var(--paper,#faf8ef);color:var(--ink,#203d33);font:16px/1.55 system-ui,sans-serif}.dayof[hidden]{display:none!important}.dayof .dayof-title{font-size:17px;font-weight:750;margin:6px 0 2px}.dayof p{margin:3px 0;white-space:pre-line}.dayof .dayof-wx{line-height:1.4}.dayof .dayof-wx-line{font-weight:700}.dayof .dayof-fine,.dayof .dayof-privacy{font-size:13px!important;opacity:.85;margin:2px 0}.dayof small{color:#c9d6c8!important;opacity:1;font-size:15px}.dayof .dayof-live-text{white-space:pre-line}.dayof button{font:inherit;min-height:40px;padding:4px 12px;border-radius:7px;border:1px solid currentColor;background:var(--paper,#faf8ef);color:inherit;font-weight:700}.dayof a{color:inherit;text-decoration:underline}.dayof .dayof-result{padding:8px 0}.dayof .dayof-map{width:100%;height:210px;margin:6px 0 2px;border-radius:10px;overflow:hidden;background:#e6eadf}.dayof .dayof-map[hidden]{display:none}.dayof .dayof-privacy{font-size:14px}.dayof-locate a{width:44px;height:44px;line-height:44px;display:flex;align-items:center;justify-content:center;background:#fff}.dayof .dayof-maprow{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin:4px 0}.dayof .dayof-maprow button{padding:4px 9px!important;font-size:15px!important;min-height:40px!important}.dayof .dayof-result{font-size:15px;padding:2px 0!important}.dayof .dayof-live-text{line-height:1.4}.dayof .dayof-elev{font-size:18px;font-weight:750;font-variant-numeric:tabular-nums}.dayof .dayof-elev[hidden]{display:none}.dayof-map.is-full{background:#e6eadf;position:fixed!important;left:0;top:0;right:0;bottom:0;width:100vw;height:100vh;height:100dvh;margin:0;border-radius:0;z-index:9999}.dayof-full a{width:auto!important;min-width:44px;height:44px!important;line-height:44px!important;padding:0 10px;font-size:16px;font-weight:700;background:#fff;color:#1d4937;white-space:nowrap}.dayof .dayof-profile{margin:4px 0 2px;padding:4px 7px;border-radius:8px;background:#142f27;color:#f4f3e8}.dayof .dayof-profile[hidden],.dayof-profile-status:empty{display:none}.dayof .dayof-profile-summary,.dayof .dayof-profile-status{font-size:13px;line-height:1.25;margin:2px 0}.dayof .dayof-profile svg{display:block;width:100%;height:auto;max-height:110px}.dayof .dayof-profile svg text{font:13px system-ui,sans-serif;fill:#f4f3e8}.dayof .dayof-profile .grid{stroke:#668075;stroke-width:1}.dayof .dayof-profile .area{fill:#337458;opacity:.55}.dayof .dayof-profile .line{fill:none;stroke:#9ce0b5;stroke-width:3}.dayof .dayof-profile .you{fill:#ffca58;stroke:#fff;stroke-width:2}.dayof .leaflet-container{font:14px/1.5 system-ui,sans-serif}.dayof table tr.is-now{outline:3px solid #b38351;outline-offset:-3px;background:rgba(179,131,81,.18)}.dayof .dayof-offline{font-weight:700}.dayof .dayof-offline[data-tap="1"]{text-decoration:underline;cursor:pointer}html.text-large .dayof .dayof-live-text{font-size:20px;font-weight:700}html.text-large .dayof .dayof-result{font-size:18px}html.text-large .dayof .dayof-maprow button{font-size:18px!important}html.text-large .dayof .dayof-profile-summary,html.text-large .dayof .dayof-profile-status{font-size:15px}';
     document.head.appendChild(style);
 
     Array.prototype.forEach.call(document.querySelectorAll('section.plan[data-date]'), function (section) {
@@ -195,7 +222,16 @@
         mapBox.className = 'dayof-map';
         var mapCaption = document.createElement('p');
         mapCaption.className = 'dayof-privacy';
-        mapCaption.textContent = '路線為示意 · 地圖只預先載入路線範圍，位置不會傳出去';
+        mapCaption.textContent = '路線為示意 · 位置不會傳出去 · ';
+        var offlineBox = document.createElement('span');
+        offlineBox.className = 'dayof-offline';
+        offlineBox.textContent = '點此下載離線地圖';
+        offlineBox.setAttribute('role', 'button');
+        offlineBox.tabIndex = 0;
+        offlineBox.dataset.tap = '1';
+        mapCaption.appendChild(offlineBox);
+        function offlineNote(text, tappable) { offlineBox.textContent = text; offlineBox.dataset.tap = tappable ? '1' : ''; }
+        offlineBox.addEventListener('click', function () { if (offlineBox.dataset.tap && map && map.fetchCorridor) map.fetchCorridor(); });
         var profileBox = document.createElement('div');
         profileBox.className = 'dayof-profile';
         var profileSummary = document.createElement('p');
@@ -324,15 +360,13 @@
                 attribution: '© OpenStreetMap contributors'
               }).addTo(map);
               function tileY(lat, z) { var rad = lat * Math.PI / 180; return Math.floor((1 - Math.asinh(Math.tan(rad)) / Math.PI) / 2 * Math.pow(2,z)); }
-              var prefetched = 0;
+              var baseList = [];
               for (var z = 12; z <= 15; z += 1) {
                 var n = Math.pow(2,z), xMin = Math.floor((area[0][1] + 180) / 360 * n), xMax = Math.floor((area[1][1] + 180) / 360 * n);
                 var yMin = tileY(area[1][0],z), yMax = tileY(area[0][0],z);
                 var count = (xMax - xMin + 1) * (yMax - yMin + 1);
-                if (prefetched + count > 250) break;
-                for (var tx = xMin; tx <= xMax; tx += 1) for (var ty = yMin; ty <= yMax; ty += 1) {
-                  var image = new Image(); image.src = 'https://tile.openstreetmap.org/' + z + '/' + tx + '/' + ty + '.png'; prefetched += 1;
-                }
+                if (baseList.length + count > 250) break;
+                for (var tx = xMin; tx <= xMax; tx += 1) for (var ty = yMin; ty <= yMax; ty += 1) baseList.push(z + '/' + tx + '/' + ty);
               }
               // High-resolution map, downloaded as a whole (like an offline map): z16 for the full
               // route area and z17 for a ~600 m band around the route. Requests never follow the GPS position.
@@ -355,25 +389,54 @@
               var BandLayer = L.TileLayer.extend({
                 getTileUrl: function (c) { var k = c.z + '/' + c.x + '/' + c.y; return band[k] ? osm + k + '.png' : blankTile; }
               });
+              // Offline storage: tiles go into the Cache API (kept for use with no signal; sw.js serves them).
+              var tileCache = window.caches ? caches.open('tiles-' + date) : null;
+              function storeTile(key) {
+                var url = osm + key + '.png';
+                if (!tileCache) return new Promise(function (done) { var im = new Image(); im.onload = function () { done(true); }; im.onerror = function () { done(false); }; im.src = url; });
+                return tileCache.then(function (c) {
+                  return c.match(url).then(function (hit) {
+                    if (hit) return true;
+                    return fetch(url, {mode: 'cors'}).then(function (res) { if (res.status !== 200) return false; return c.put(url, res).then(function () { return true; }); });
+                  });
+                }).catch(function () { return false; });
+              }
+              function storeAll(list, onProgress) {
+                var queue = list.slice(), running = 0, ok = 0, done = 0;
+                return new Promise(function (resolve) {
+                  function next() {
+                    if (!queue.length && !running) { resolve(ok); return; }
+                    while (running < 6 && queue.length) {
+                      running += 1;
+                      storeTile(queue.shift()).then(function (good) { running -= 1; done += 1; if (good) ok += 1; if (onProgress) onProgress(ok, done); next(); });
+                    }
+                  }
+                  next();
+                });
+              }
               var hiStarted = false;
+              var offlineTotal = baseList.length + Math.min(hiList.length, 700);
               function fetchHiRes() {
                 if (hiStarted) return; hiStarted = true;
-                var queue = hiList.slice(0, 700), running = 0;
-                function next() {
-                  while (running < 6 && queue.length) {
-                    running += 1;
-                    var im = new Image();
-                    im.onload = im.onerror = function () { running -= 1; next(); };
-                    im.src = osm + queue.shift() + '.png';
-                  }
-                }
-                next();
+                if (navigator.storage && navigator.storage.persist) { try { navigator.storage.persist(); } catch (_) {} }
+                var baseOk = baseList.length;
+                offlineNote(tileCache ? '離線地圖下載中 0/' + offlineTotal : '地圖下載中');
+                storeAll(baseList).then(function (b) {
+                  baseOk = b;
+                  return storeAll(hiList.slice(0, 700), function (ok) { if (ok % 20 === 0) offlineNote((tileCache ? '離線地圖下載中 ' : '地圖下載中 ') + (baseOk + ok) + '/' + offlineTotal); });
+                }).then(function (h) {
+                  var got = baseOk + h;
+                  if (got >= offlineTotal) offlineNote(tileCache ? '離線地圖 ✓ 已存 ' + got + ' 張，沒訊號也能看' : '地圖已載入（此瀏覽器不保證離線，建議用 Safari／Chrome 開）');
+                  else { hiStarted = false; offlineNote('離線地圖只存了 ' + got + '/' + offlineTotal + '，點此再試', true); }
+                });
               }
+              storeAll(baseList);
               var userTouched = false;
               ['touchstart','wheel','mousedown','dblclick'].forEach(function (ev) { mapBox.addEventListener(ev, function () { userTouched = true; }, {passive: true}); });
               map.on('zoomend', function () { if (userTouched && map.getZoom() >= 15) fetchHiRes(); });
               map.fetchCorridor = fetchHiRes;
-              if (isOutingDate) window.setTimeout(fetchHiRes, 1500);
+              var daysAway = Math.round((Date.parse(date + 'T00:00:00Z') - Date.parse(today + 'T00:00:00Z')) / 86400000);
+              if (daysAway >= 0 && daysAway <= 2) window.setTimeout(fetchHiRes, 1500);
               L.tileLayer(osm + '{z}/{x}/{y}.png', {bounds: tiles, minZoom: 16, maxNativeZoom: 16, maxZoom: 18}).addTo(map);
               new BandLayer('', {minZoom: 17, maxNativeZoom: 17, maxZoom: 18, bounds: tiles, errorTileUrl: blankTile}).addTo(map);
               // Leaflet needs a view before vector layers are added.
