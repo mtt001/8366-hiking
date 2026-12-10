@@ -129,7 +129,7 @@
   /* The picture sits flush against the card's right edge, fills the space beside the text
      and fades out on its left, top and bottom edges into the card. */
   #club8366 .outing-summary.has-hutou-art{display:flex;flex-direction:column;justify-content:space-evenly;align-items:flex-start;position:relative;min-height:clamp(172px,46vw,204px)}
-  #club8366 .has-hutou-art>:not(.outing-art){position:relative;z-index:1;margin-inline:0;text-shadow:0 1px 10px rgba(16,28,24,.9)}
+  #club8366 .has-hutou-art>:not(.outing-art){position:relative;z-index:1;margin-inline:0;text-shadow:0 1px 10px light-dark(rgba(255,254,249,.95),rgba(16,28,24,.9))}
   #club8366 .outing-summary.has-hutou-art .outing-art{
     position:absolute;z-index:0;top:-9px;right:-13px;bottom:0;width:54%;min-height:0;overflow:hidden;pointer-events:none;
     -webkit-mask-image:linear-gradient(to right,transparent 0,rgba(0,0,0,.55) 24%,#000 48%,#000 94%,rgba(0,0,0,.7) 100%),linear-gradient(to bottom,transparent 0,#000 18%,#000 76%,transparent 100%);
@@ -155,6 +155,10 @@
 @media (max-width:600px) and (orientation:portrait){
   #club8366{padding-inline:10px}
   #club8366 header.summit{margin-inline:-10px}
+  /* The header picture fades softly into the card below it instead of ending in a hard line. */
+  #club8366 header.summit{background:light-dark(#fffef9,#22302b)}
+  #club8366 .summit img.landscape{-webkit-mask-image:linear-gradient(to bottom,#000 58%,rgba(0,0,0,.55) 80%,transparent);mask-image:linear-gradient(to bottom,#000 58%,rgba(0,0,0,.55) 80%,transparent)}
+  html:root #club8366 .outing{border-top-color:transparent}
   #club8366 .outing{margin-inline:-10px;padding-inline:13px}
   #club8366 .later-plans{margin-inline:-10px;padding-inline:10px}
 }
