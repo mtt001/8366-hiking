@@ -126,12 +126,18 @@
 }
 /* The mobile artwork shares the date, title and meeting rows. */
 @media (max-width:660px) and (orientation:portrait){
-  #club8366 .outing-summary.has-hutou-art{
-    grid-template-columns:minmax(0,1fr) clamp(85px,23vw,100px);
-    column-gap:8px;
+  /* The picture sits flush against the card's right edge, fills the space beside the text
+     and fades out on its left, top and bottom edges into the card. */
+  #club8366 .outing-summary.has-hutou-art{display:flex;flex-direction:column;justify-content:space-evenly;align-items:flex-start;position:relative;min-height:clamp(172px,46vw,204px)}
+  #club8366 .has-hutou-art>:not(.outing-art){position:relative;z-index:1;margin-inline:0;text-shadow:0 1px 10px rgba(16,28,24,.9)}
+  #club8366 .outing-summary.has-hutou-art .outing-art{
+    position:absolute;z-index:0;top:-9px;right:-13px;bottom:0;width:54%;min-height:0;overflow:hidden;pointer-events:none;
+    -webkit-mask-image:linear-gradient(to right,transparent 0,rgba(0,0,0,.55) 24%,#000 48%,#000 94%,rgba(0,0,0,.7) 100%),linear-gradient(to bottom,transparent 0,#000 18%,#000 76%,transparent 100%);
+    -webkit-mask-composite:source-in;
+    mask-image:linear-gradient(to right,transparent 0,rgba(0,0,0,.55) 24%,#000 48%,#000 94%,rgba(0,0,0,.7) 100%),linear-gradient(to bottom,transparent 0,#000 18%,#000 76%,transparent 100%);
+    mask-composite:intersect;
   }
-  #club8366 .has-hutou-art .outing-art{min-height:clamp(158px,41vw,180px)}
-  #club8366 .has-hutou-art .outing-art img{object-position:right center}
+  #club8366 .outing-summary.has-hutou-art .outing-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 35%;transform:scale(1.07);transform-origin:left 45%}
   #club8366 .has-hutou-art .date{
     display:flex;
     align-items:baseline;
@@ -432,7 +438,7 @@
 <div id="dayof-2026-12-09" class="dayof" hidden></div><div id="timeline-2026-12-09" class="timeline" aria-live="polite"></div><h3 class="plan-notes-title" id="lunch-2026-12-09">午餐選擇</h3><ol class="plan-notes"><li><strong>八里・佘家孔雀蛤大王</strong>（渡船頭街 22 號）：<strong>約 12:20</strong> 到八里渡船頭後吃午餐。1981 年開的老街熱炒店，招牌炒孔雀蛤，適合配啤酒。吃完再搭渡輪回淡水。</li><li><strong>淡水・黑殿飯店（右岸店）</strong>（中正路 11-10 號）：八里不吃午餐，直接搭船到淡水渡船頭，約 10–30 分鐘。店離渡船頭較近，招牌帶骨排骨飯、大滷湯。吃完步行約 3 分鐘到捷運淡水站解散。</li></ol><p class="plan-notes">營業時間以網路資料為準（黑殿右岸店約 11:00–20:30；佘家未查到週三營業時間）。人多可能要排隊，出發前請再確認。</p><nav class="plan-links" aria-label="午餐資料"><a href="https://www.google.com/maps/search/?api=1&amp;query=%E4%BD%98%E5%AE%B6%E5%AD%94%E9%9B%80%E8%9B%A4%E5%A4%A7%E7%8E%8B+%E5%85%AB%E9%87%8C">導航到佘家孔雀蛤</a><a href="tel:+886226103103">電話問佘家</a><a href="https://www.google.com/maps/search/?api=1&amp;query=%E9%BB%91%E6%AE%BF%E9%A3%AF%E5%BA%97+%E5%8F%B3%E5%B2%B8%E5%BA%97+%E6%B7%A1%E6%B0%B4">導航到黑殿右岸店</a><a href="https://www.fonfood.com/store/749527">黑殿右岸店菜單</a></nav>
 <small>原圖中的發車及抵達時間為行程估算。出發前請確認當天車船與橋面通行情況。</small>
 <nav class="plan-links" aria-label="12/9 參考資料"><a href="https://www.ntmetro.com.tw/basic/?mode=detail&amp;node=911">新北捷運班表公告</a><a href="https://www.shuf168.com.tw/price01.php">渡輪票價</a><a href="https://168.thb.gov.tw/thb168" title="公路局即時路況地圖；可在地圖搜尋「台61」或「淡江大橋」">淡江大橋即時路況（地圖搜尋台61）</a></nav></section>
-<section id="hutoushan-2026-12-16" class="plan" aria-labelledby="hutoushan-title" data-date="2026-12-16" data-label="12/16（三）" data-title="桃林鐵道/虎頭山" data-art="plans/1216-hutou-icon.svg?v=7" data-art-tall="plans/1216-hutou-icon-tall.svg?v=7" data-art-alt="虎頭山：五位登山客沿 Z 字形山徑穿過茂密樹林，走上山頂涼亭，山腳登山口立著朱紅鳥居，右下方是桃園神社拜殿，鳥兒來回飛過" data-meet="&lt;strong&gt;09:00&lt;/strong&gt; 桃園車站集合" data-compare="看集合與午餐 ↓" data-heading="當天行程資訊" data-ics="plans/2026-12-16.ics" data-json="plans/2026-12-16.json" data-nav="https://www.google.com/maps/dir/?api=1&amp;destination=%E6%A1%83%E5%9C%92%E8%BB%8A%E7%AB%99&amp;travelmode=transit" data-nav-label="導航到桃園車站">
+<section id="hutoushan-2026-12-16" class="plan" aria-labelledby="hutoushan-title" data-date="2026-12-16" data-label="12/16（三）" data-title="桃林鐵道/虎頭山" data-art="plans/1216-hutou-icon.svg?v=7" data-art-alt="虎頭山：五位登山客沿 Z 字形山徑穿過茂密樹林，走上山頂涼亭，山腳登山口立著朱紅鳥居，右下方是桃園神社拜殿，鳥兒來回飛過" data-meet="&lt;strong&gt;09:00&lt;/strong&gt; 桃園車站集合" data-compare="看集合與午餐 ↓" data-heading="當天行程資訊" data-ics="plans/2026-12-16.ics" data-json="plans/2026-12-16.json" data-nav="https://www.google.com/maps/dir/?api=1&amp;destination=%E6%A1%83%E5%9C%92%E8%BB%8A%E7%AB%99&amp;travelmode=transit" data-nav-label="導航到桃園車站">
 <h2 id="hutoushan-title">其他行程規劃</h2>
 <p class="plan-intro"><strong>桃林鐵道/虎頭山</strong> · <time datetime="2026-12-16">12/16（三）</time> · 09:00 桃園車站集合</p>
 <h3 class="plan-notes-title">集合與交通</h3>
