@@ -89,6 +89,7 @@
 
 }
 @media (pointer:coarse) and (orientation:landscape) and (max-height:540px) and (max-width:1024px){#club8366 .summit img.landscape{height:90px;object-fit:cover}}
+.outing .date span::after{content:"　｜　"}
 .outing .date time{display:inline-block;font-size:clamp(26px,6.4vw,34px);line-height:1.15;font-weight:750;color:#18392e;white-space:nowrap}
 #club8366 .hero-links{position:absolute;top:clamp(10px,3vw,38px);right:clamp(10px,3vw,38px);display:flex;gap:6px;margin:0}
 #club8366 .hero-links a{
@@ -122,6 +123,27 @@
   #club8366 .has-tall .outing-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
   #club8366 .outing-summary.has-hutou-art{grid-template-columns:minmax(0,1fr) clamp(92px,29vw,180px)}
   #club8366 .has-hutou-art .outing-art{min-height:clamp(168px,42vw,245px)}
+}
+/* The mobile artwork shares the date, title and meeting rows. */
+@media (max-width:660px) and (orientation:portrait){
+  #club8366 .outing-summary.has-hutou-art{
+    grid-template-columns:minmax(0,1fr) clamp(82px,23vw,125px);
+    column-gap:8px;
+  }
+  #club8366 .has-hutou-art .outing-art{min-height:clamp(137px,34vw,196px)}
+  #club8366 .has-hutou-art .date{
+    display:flex;
+    align-items:baseline;
+    gap:6px;
+    font-size:14px;
+    line-height:1.25;
+  }
+  #club8366 .has-hutou-art .date span::after{content:none}
+  #club8366 .has-hutou-art .date time{font-size:clamp(24px,6.3vw,30px)}
+  #club8366 .outing:has(.has-hutou-art) .actions{gap:5px;margin-block:5px 0}
+  #club8366 .outing:has(.has-hutou-art) .actions a{min-height:44px}
+  #club8366 .outing:has(.has-hutou-art) .quick-glance{margin-top:5px}
+  #club8366 .outing:has(.has-hutou-art) .quick-glance a{min-height:44px}
 }
 #club8366 #outing-highlights{grid-template-columns:repeat(4,minmax(0,1fr))}
 /* Each flight lane scales with the landscape; the silhouettes keep their proportions. */
@@ -397,7 +419,7 @@
   updateRoute();
 })();
 </script>
-<section class="outing"><div class="outing-summary"><picture class="outing-art"><source media="(prefers-reduced-motion: reduce)" srcset="plans/1209-icon.svg?v=sun-flight#still"><img src="plans/1209-icon.svg?v=sun-flight" width="180" height="164" alt="渡輪滑過淡江大橋下的河面，白鷺鷥飛越橋畔"></picture><p class="date">下次健行　｜　<time datetime="2026-12-09">12/9（三）</time></p><h1>淡江大橋, 八里水岸,輕舟淡水</h1><p class="meet"><strong>09:00</strong> 紅樹林站 2 號出口集合</p></div><nav class="actions"><a href="#choices">比較 A／B 路線 ↓</a><a class="cal" href="plans/2026-12-09.ics">加入行事曆</a><a class="go" href="https://www.google.com/maps/dir/?api=1&amp;destination=%E6%8D%B7%E9%81%8B%E7%B4%85%E6%A8%B9%E6%9E%97%E7%AB%992%E8%99%9F%E5%87%BA%E5%8F%A3&amp;travelmode=transit">導航到集合點</a><a id="line-share" href="https://social-plugins.line.me/lineit/share?url=https%3A%2F%2Fmtt001.github.io%2F8366-hiking%2F">分享到 LINE</a></nav><p class="line-hint" id="line-hint" hidden>在 LINE 裡開啟：加入行事曆會改用手機瀏覽器開啟</p><nav class="quick-glance" aria-label="快速前往" id="quick-glance"></nav></section>
+<section class="outing"><div class="outing-summary"><picture class="outing-art"><source media="(prefers-reduced-motion: reduce)" srcset="plans/1209-icon.svg?v=sun-flight#still"><img src="plans/1209-icon.svg?v=sun-flight" width="180" height="164" alt="渡輪滑過淡江大橋下的河面，白鷺鷥飛越橋畔"></picture><p class="date"><span>下次健行</span> <time datetime="2026-12-09">12/9（三）</time></p><h1>淡江大橋, 八里水岸,輕舟淡水</h1><p class="meet"><strong>09:00</strong> 紅樹林站 2 號出口集合</p></div><nav class="actions"><a href="#choices">比較 A／B 路線 ↓</a><a class="cal" href="plans/2026-12-09.ics">加入行事曆</a><a class="go" href="https://www.google.com/maps/dir/?api=1&amp;destination=%E6%8D%B7%E9%81%8B%E7%B4%85%E6%A8%B9%E6%9E%97%E7%AB%992%E8%99%9F%E5%87%BA%E5%8F%A3&amp;travelmode=transit">導航到集合點</a><a id="line-share" href="https://social-plugins.line.me/lineit/share?url=https%3A%2F%2Fmtt001.github.io%2F8366-hiking%2F">分享到 LINE</a></nav><p class="line-hint" id="line-hint" hidden>在 LINE 裡開啟：加入行事曆會改用手機瀏覽器開啟</p><nav class="quick-glance" aria-label="快速前往" id="quick-glance"></nav></section>
 <section id="plan-2026-12-09" class="plan" data-date="2026-12-09" data-label="12/9（三）" data-title="淡江大橋, 八里水岸,輕舟淡水" data-meet="&lt;strong&gt;09:00&lt;/strong&gt; 紅樹林站 2 號出口集合" data-compare="比較 A／B 路線 ↓" data-art="plans/1209-icon.svg?v=sun-flight" data-ics="plans/2026-12-09.ics" data-nav="https://www.google.com/maps/dir/?api=1&amp;destination=%E6%8D%B7%E9%81%8B%E7%B4%85%E6%A8%B9%E6%9E%97%E7%AB%992%E8%99%9F%E5%87%BA%E5%8F%A3&amp;travelmode=transit" data-nav-label="導航到集合點" data-json="plans/2026-12-09.json"><h2 id="choices">當天有兩種走法</h2>
 <div class="routes"><article><h3>A　全程步行</h3><p>紅樹林 → 淡水河岸 → 淡江大橋 → 八里 → 渡輪回淡水</p><strong>規劃步行約 11.2 公里</strong><a class="poster" href="plans/1209-walk.jpg" aria-label="開啟淡江大橋, 八里水岸,輕舟淡水完整規劃圖"><img decoding="async" src="plans/1209-walk-thumb.jpg" alt="淡江大橋, 八里水岸,輕舟淡水路線圖、分段行程及休息點"><span>查看完整規劃圖 ↗</span></a></article><article><h3>B　輕軌版</h3><p>紅樹林 → 搭淡海輕軌至淡水漁人碼頭 → 步行過淡江大橋 → 八里 → 渡輪回淡水</p><strong>規劃步行約 6 公里</strong><a class="poster" href="plans/1209-rail.jpg?v=0912" aria-label="開啟輕軌上橋・步行八里完整規劃圖"><img decoding="async" src="plans/1209-rail-thumb.jpg?v=0912" alt="輕軌上橋・步行八里路線圖、分段行程及休息點"><span>查看完整規劃圖 ↗</span></a></article></div>
 <div id="dayof-2026-12-09" class="dayof" hidden></div><div id="timeline-2026-12-09" class="timeline" aria-live="polite"></div><h3 class="plan-notes-title" id="lunch-2026-12-09">午餐選擇</h3><ol class="plan-notes"><li><strong>八里・佘家孔雀蛤大王</strong>（渡船頭街 22 號）：<strong>約 12:20</strong> 到八里渡船頭後吃午餐。1981 年開的老街熱炒店，招牌炒孔雀蛤，適合配啤酒。吃完再搭渡輪回淡水。</li><li><strong>淡水・黑殿飯店（右岸店）</strong>（中正路 11-10 號）：八里不吃午餐，直接搭船到淡水渡船頭，約 10–30 分鐘。店離渡船頭較近，招牌帶骨排骨飯、大滷湯。吃完步行約 3 分鐘到捷運淡水站解散。</li></ol><p class="plan-notes">營業時間以網路資料為準（黑殿右岸店約 11:00–20:30；佘家未查到週三營業時間）。人多可能要排隊，出發前請再確認。</p><nav class="plan-links" aria-label="午餐資料"><a href="https://www.google.com/maps/search/?api=1&amp;query=%E4%BD%98%E5%AE%B6%E5%AD%94%E9%9B%80%E8%9B%A4%E5%A4%A7%E7%8E%8B+%E5%85%AB%E9%87%8C">導航到佘家孔雀蛤</a><a href="tel:+886226103103">電話問佘家</a><a href="https://www.google.com/maps/search/?api=1&amp;query=%E9%BB%91%E6%AE%BF%E9%A3%AF%E5%BA%97+%E5%8F%B3%E5%B2%B8%E5%BA%97+%E6%B7%A1%E6%B0%B4">導航到黑殿右岸店</a><a href="https://www.fonfood.com/store/749527">黑殿右岸店菜單</a></nav>
