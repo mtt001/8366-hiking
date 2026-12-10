@@ -33,7 +33,14 @@
   <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfdaf0"/><stop offset="1" stop-color="#f6f0dc"/></linearGradient>
   <linearGradient id="hill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#bcd6ae"/><stop offset="1" stop-color="#93b98e"/></linearGradient>
   <linearGradient id="fore" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9cc392"/><stop offset="1" stop-color="#7fae7b"/></linearGradient>
-  <radialGradient id="halo"><stop offset="0" stop-color="#f7dc9a" stop-opacity=".7"/><stop offset="1" stop-color="#f7dc9a" stop-opacity="0"/></radialGradient></defs>
+  <radialGradient id="halo"><stop offset="0" stop-color="#f7dc9a" stop-opacity=".7"/><stop offset="1" stop-color="#f7dc9a" stop-opacity="0"/></radialGradient>
+  <g id="grove-crown">
+    <path d="M-1.1 2h2.2v9h-2.2z" fill="#665340"/>
+    <path d="M-11 2q-3-5 2-8 1-5 7-5 5-2 8 2 6 0 6 5 4 4 0 8-4 4-12 3-8 1-11-5z" fill="currentColor"/>
+    <path d="M-8-3q4-7 11-5 5 0 7 4-5-1-9 2-6-2-9-1z" fill="#d6e4b0" opacity=".24"/>
+    <path d="M-9 3q6 2 9 0 4 2 11-1-2 6-11 5-6 0-9-4z" fill="#173c31" opacity=".23"/>
+  </g>
+  </defs>
   <g clip-path="url(#frame)">
   <rect x="0" y="-18" width="180" height="164" fill="url(#sky)"/>
   <circle cx="150" cy="2" r="22" fill="url(#halo)"/><circle cx="150" cy="2" r="7.5" fill="#f2cf85"/>
@@ -47,6 +54,33 @@
   <path d="M-4 40Q20 30 40 22Q58 6 72 4Q84 0 98 8Q122 18 150 34Q168 44 186 50V150H-4Z" fill="url(#hill)"/>
   <path d="M72 4Q84 0 98 8Q122 18 150 34Q168 44 186 50V150H120Q128 60 72 4Z" fill="#3f6f55" opacity=".12"/>
   <path d="M-4 90Q40 74 80 80Q130 70 186 84V150H-4Z" fill="url(#fore)" opacity=".85"/>
+  <!-- Trees frame the trail. The trail and hikers render above the forest. -->
+  <g color="#759a6f">
+    <use href="#grove-crown" transform="translate(34 36) scale(0.65)"/>
+    <use href="#grove-crown" transform="translate(46 30) scale(0.55)"/>
+    <use href="#grove-crown" transform="translate(55 37) scale(0.6)"/>
+    <use href="#grove-crown" transform="translate(65 33) scale(0.53)"/>
+    <use href="#grove-crown" transform="translate(135 48) scale(0.64)"/>
+    <use href="#grove-crown" transform="translate(145 46) scale(0.72)"/>
+    <use href="#grove-crown" transform="translate(156 52) scale(0.6)"/>
+  </g>
+  <g color="#507c5a">
+    <use href="#grove-crown" transform="translate(39 58) scale(0.78)"/>
+    <use href="#grove-crown" transform="translate(53 53) scale(0.76)"/>
+    <use href="#grove-crown" transform="translate(65 44) scale(0.69)"/>
+    <use href="#grove-crown" transform="translate(141 59) scale(0.85)"/>
+    <use href="#grove-crown" transform="translate(155 62) scale(0.93)"/>
+    <use href="#grove-crown" transform="translate(164 69) scale(0.75)"/>
+  </g>
+  <g color="#3d6b4e">
+    <use href="#grove-crown" transform="translate(15 92) scale(0.83)"/>
+    <use href="#grove-crown" transform="translate(20 104) scale(0.74)"/>
+    <use href="#grove-crown" transform="translate(36 100) scale(0.84)"/>
+    <use href="#grove-crown" transform="translate(119 65) scale(0.8)"/>
+    <use href="#grove-crown" transform="translate(131 69) scale(0.92)"/>
+    <use href="#grove-crown" transform="translate(150 80) scale(1.02)"/>
+    <use href="#grove-crown" transform="translate(165 85) scale(0.92)"/>
+  </g>
   <g transform="translate(104 52) scale(0.45)"><ellipse cx="2" cy="14" rx="10" ry="1.9" fill="#2f5a3c" opacity=".2"/><g class="leaf "><rect x="-1.2" y="0" width="2.4" height="14" fill="#5d4632"/><path d="M-12 2q-6-8 2-13-2-9 9-9 6-7 13 0 10 1 7 10 7 6 0 12-6 4-14 2-9 3-17-2Z" fill="#6f9c6e"/><path d="M-9-6q-2-7 6-9 5-5 11-1-8 0-11 4-5 1-6 6Z" fill="#fff" opacity=".13"/><path d="M-8 4q8 3 15 1 6 1 10-3-1 7-9 7-8 3-16-5Z" fill="#17301f" opacity=".16"/></g></g><g transform="translate(140 56) scale(0.5)"><ellipse cx="2" cy="14" rx="10" ry="1.9" fill="#2f5a3c" opacity=".2"/><g class="leaf l2"><rect x="-1.2" y="0" width="2.4" height="14" fill="#5d4632"/><path d="M-12 2q-6-8 2-13-2-9 9-9 6-7 13 0 10 1 7 10 7 6 0 12-6 4-14 2-9 3-17-2Z" fill="#5f8c63"/><path d="M-9-6q-2-7 6-9 5-5 11-1-8 0-11 4-5 1-6 6Z" fill="#fff" opacity=".13"/><path d="M-8 4q8 3 15 1 6 1 10-3-1 7-9 7-8 3-16-5Z" fill="#17301f" opacity=".16"/></g></g><g transform="translate(160 70) scale(0.45)"><ellipse cx="2" cy="14" rx="10" ry="1.9" fill="#2f5a3c" opacity=".2"/><g class="leaf "><rect x="-1.2" y="0" width="2.4" height="14" fill="#5d4632"/><path d="M-12 2q-6-8 2-13-2-9 9-9 6-7 13 0 10 1 7 10 7 6 0 12-6 4-14 2-9 3-17-2Z" fill="#6f9c6e"/><path d="M-9-6q-2-7 6-9 5-5 11-1-8 0-11 4-5 1-6 6Z" fill="#fff" opacity=".13"/><path d="M-8 4q8 3 15 1 6 1 10-3-1 7-9 7-8 3-16-5Z" fill="#17301f" opacity=".16"/></g></g><g transform="translate(110 64) scale(0.4)"><ellipse cx="2" cy="14" rx="10" ry="1.9" fill="#2f5a3c" opacity=".2"/><g class="leaf l2"><rect x="-1.2" y="0" width="2.4" height="14" fill="#5d4632"/><path d="M-12 2q-6-8 2-13-2-9 9-9 6-7 13 0 10 1 7 10 7 6 0 12-6 4-14 2-9 3-17-2Z" fill="#5f8c63"/><path d="M-9-6q-2-7 6-9 5-5 11-1-8 0-11 4-5 1-6 6Z" fill="#fff" opacity=".13"/><path d="M-8 4q8 3 15 1 6 1 10-3-1 7-9 7-8 3-16-5Z" fill="#17301f" opacity=".16"/></g></g><g transform="translate(130 78) scale(0.45)"><ellipse cx="2" cy="14" rx="10" ry="1.9" fill="#2f5a3c" opacity=".2"/><g class="leaf "><rect x="-1.2" y="0" width="2.4" height="14" fill="#5d4632"/><path d="M-12 2q-6-8 2-13-2-9 9-9 6-7 13 0 10 1 7 10 7 6 0 12-6 4-14 2-9 3-17-2Z" fill="#6f9c6e"/><path d="M-9-6q-2-7 6-9 5-5 11-1-8 0-11 4-5 1-6 6Z" fill="#fff" opacity=".13"/><path d="M-8 4q8 3 15 1 6 1 10-3-1 7-9 7-8 3-16-5Z" fill="#17301f" opacity=".16"/></g></g><g transform="translate(98 30) scale(0.35)"><ellipse cx="2" cy="14" rx="10" ry="1.9" fill="#2f5a3c" opacity=".2"/><g class="leaf "><rect x="-1.2" y="0" width="2.4" height="14" fill="#5d4632"/><path d="M-12 2q-6-8 2-13-2-9 9-9 6-7 13 0 10 1 7 10 7 6 0 12-6 4-14 2-9 3-17-2Z" fill="#5f8c63"/><path d="M-9-6q-2-7 6-9 5-5 11-1-8 0-11 4-5 1-6 6Z" fill="#fff" opacity=".13"/><path d="M-8 4q8 3 15 1 6 1 10-3-1 7-9 7-8 3-16-5Z" fill="#17301f" opacity=".16"/></g></g><g transform="translate(8 60) scale(0.4)"><ellipse cx="2" cy="14" rx="10" ry="1.9" fill="#2f5a3c" opacity=".2"/><g class="leaf l2"><rect x="-1.2" y="0" width="2.4" height="14" fill="#5d4632"/><path d="M-12 2q-6-8 2-13-2-9 9-9 6-7 13 0 10 1 7 10 7 6 0 12-6 4-14 2-9 3-17-2Z" fill="#6f9c6e"/><path d="M-9-6q-2-7 6-9 5-5 11-1-8 0-11 4-5 1-6 6Z" fill="#fff" opacity=".13"/><path d="M-8 4q8 3 15 1 6 1 10-3-1 7-9 7-8 3-16-5Z" fill="#17301f" opacity=".16"/></g></g><g transform="translate(54 100) scale(0.38)"><ellipse cx="2" cy="14" rx="10" ry="1.9" fill="#2f5a3c" opacity=".2"/><g class="leaf "><rect x="-1.2" y="0" width="2.4" height="14" fill="#5d4632"/><path d="M-12 2q-6-8 2-13-2-9 9-9 6-7 13 0 10 1 7 10 7 6 0 12-6 4-14 2-9 3-17-2Z" fill="#5f8c63"/><path d="M-9-6q-2-7 6-9 5-5 11-1-8 0-11 4-5 1-6 6Z" fill="#fff" opacity=".13"/><path d="M-8 4q8 3 15 1 6 1 10-3-1 7-9 7-8 3-16-5Z" fill="#17301f" opacity=".16"/></g></g><g transform="translate(150 96) scale(0.4)"><ellipse cx="2" cy="14" rx="10" ry="1.9" fill="#2f5a3c" opacity=".2"/><g class="leaf "><rect x="-1.2" y="0" width="2.4" height="14" fill="#5d4632"/><path d="M-12 2q-6-8 2-13-2-9 9-9 6-7 13 0 10 1 7 10 7 6 0 12-6 4-14 2-9 3-17-2Z" fill="#5f8c63"/><path d="M-9-6q-2-7 6-9 5-5 11-1-8 0-11 4-5 1-6 6Z" fill="#fff" opacity=".13"/><path d="M-8 4q8 3 15 1 6 1 10-3-1 7-9 7-8 3-16-5Z" fill="#17301f" opacity=".16"/></g></g>
   <g transform="translate(72 4)"><ellipse cx="0" cy="5.6" rx="8" ry="1.3" fill="#2f5a3c" opacity=".22"/><path d="M-8 .4Q-4-1 0-6.4Q4-1 8 .4Z" fill="#a9573a"/><path d="M0-6.4Q4-1 8 .4H0Z" fill="#000" opacity=".12"/><path d="M-5 .4v5M5 .4v5M0 .4v5" stroke="#6b4a36" stroke-width=".9"/><path d="M-6 5.4h12M-5 2.6h10" stroke="#6b4a36" stroke-width=".7"/></g>
   <g transform="translate(22 70) scale(1.25)"><ellipse cx="2" cy="14" rx="10" ry="1.9" fill="#2f5a3c" opacity=".2"/><g class="leaf "><rect x="-1.2" y="0" width="2.4" height="14" fill="#5d4632"/><path d="M-12 2q-6-8 2-13-2-9 9-9 6-7 13 0 10 1 7 10 7 6 0 12-6 4-14 2-9 3-17-2Z" fill="#3d6a4c"/><path d="M-9-6q-2-7 6-9 5-5 11-1-8 0-11 4-5 1-6 6Z" fill="#fff" opacity=".13"/><path d="M-8 4q8 3 15 1 6 1 10-3-1 7-9 7-8 3-16-5Z" fill="#17301f" opacity=".16"/></g></g><g transform="translate(152 74) scale(1.35)"><ellipse cx="2" cy="14" rx="10" ry="1.9" fill="#2f5a3c" opacity=".2"/><g class="leaf l2"><rect x="-1.2" y="0" width="2.4" height="14" fill="#5d4632"/><path d="M-12 2q-6-8 2-13-2-9 9-9 6-7 13 0 10 1 7 10 7 6 0 12-6 4-14 2-9 3-17-2Z" fill="#4b7a57"/><path d="M-9-6q-2-7 6-9 5-5 11-1-8 0-11 4-5 1-6 6Z" fill="#fff" opacity=".13"/><path d="M-8 4q8 3 15 1 6 1 10-3-1 7-9 7-8 3-16-5Z" fill="#17301f" opacity=".16"/></g></g><g transform="translate(144 40) scale(0.95)"><ellipse cx="2" cy="14" rx="10" ry="1.9" fill="#2f5a3c" opacity=".2"/><g class="leaf "><rect x="-1.2" y="0" width="2.4" height="14" fill="#5d4632"/><path d="M-12 2q-6-8 2-13-2-9 9-9 6-7 13 0 10 1 7 10 7 6 0 12-6 4-14 2-9 3-17-2Z" fill="#4b7a57"/><path d="M-9-6q-2-7 6-9 5-5 11-1-8 0-11 4-5 1-6 6Z" fill="#fff" opacity=".13"/><path d="M-8 4q8 3 15 1 6 1 10-3-1 7-9 7-8 3-16-5Z" fill="#17301f" opacity=".16"/></g></g>
