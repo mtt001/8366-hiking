@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 180" role="img" aria-label="後慈湖的湖面、山林和小徑">
+<defs><clipPath id="c"><ellipse cx="100" cy="90" rx="99" ry="87"/></clipPath>
+<path id="tree" d="M0 0l-10 23h4l-9 16h6l-11 18h40L9 39h6L6 23h4Z"/></defs>
+<g clip-path="url(#c)">
+<path fill="#eaf0d9" d="M0 0h200v180H0z"/><circle fill="#f4bf67" cx="127" cy="42" r="20"/>
+<path fill="#88b293" d="M0 48l41-15 49 31 63-24 47 15v61H0Z"/>
+<path fill="#376f57" d="M0 52q80 6 98 30 44-26 102-28v55H0Z"/>
+<path fill="#6cb6af" d="M0 91H200v89H0z"/>
+<path stroke="#fff4be" stroke-width="2" stroke-linecap="round" d="M96 99h38m-31 6h43m-52 8h24m-40 10h48m-23 9h24"/>
+<path fill="#34735d" d="M0 83q135 18 44 31t108 38l48-20v48H0Z"/>
+<path fill="#f5d798" d="M21 112q-39 41 92 43l-43 25h50q68-27-2-33T21 112"/>
+<g fill="#164c40"><use href="#tree" x="30" y="45"/><use href="#tree" x="49" y="54"/><use href="#tree" transform="translate(170 44) scale(1.6)"/><use href="#tree" x="150" y="83"/></g>
+<path d="M68 41q7 0 10 5 4-6 11-7m-35-9q5 0 8 4 3-5 9-5" fill="none" stroke="#35594b" stroke-width="2"/>
+</g></svg>
