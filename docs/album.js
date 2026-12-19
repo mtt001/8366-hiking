@@ -92,6 +92,8 @@
         if (!/^\d{4}-\d{2}-\d{2}(~\d{1,3})?$/.test(date) || typeof raw !== 'string' || !raw.trim()) continue;
         let option = [...event.options].find(item => item.value === date);
         if (!option) { option = document.createElement('option'); option.value = date; event.append(option); }
+        // Keep the corrected HTML label until the original Drive folder is renamed.
+        if (date === '2026-12-16' && raw.trim() === '261216 草嶺古道(福隆-望遠坑-啞口-大里)' && option.textContent) continue;
         option.textContent = raw.trim().slice(0,80);
       }
       if (!userPicked) event.value = latestDone();
