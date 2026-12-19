@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 180" role="img" aria-label="後慈湖的湖面、山林和小徑">
-<defs><clipPath id="c"><ellipse cx="100" cy="90" rx="99" ry="87"/></clipPath>
+<defs>
 <path id="tree" d="M0 0l-10 23h4l-9 16h6l-11 18h40L9 39h6L6 23h4Z"/></defs>
-<g clip-path="url(#c)">
+<g>
 <path fill="#eaf0d9" d="M0 0h200v180H0z"/><circle fill="#f4bf67" cx="127" cy="42" r="20"/>
 <path fill="#88b293" d="M0 48l41-15 49 31 63-24 47 15v61H0Z"/>
 <path fill="#376f57" d="M0 52q80 6 98 30 44-26 102-28v55H0Z"/>

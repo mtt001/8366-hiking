@@ -1,4 +1,4 @@
-const events = {'2026-12-02': '261202 三貂嶺步道,三瀑連走(合谷,摩天,枇杷洞）', '2026-12-09': '261209 淡江大橋, 八里水岸,輕舟淡水', '2026-12-16': '261216 草嶺古道(福隆-望遠坑-啞口-大里)'};
+const events = {'2026-12-02': '261202 三貂嶺步道,三瀑連走(合谷,摩天,枇杷洞）', '2026-12-09': '261209 淡江大橋, 八里水岸,輕舟淡水', '2026-12-16': '261216 桃林鐵道/虎頭山'};
 const photoName = /^[a-f0-9]{64}\.jpg$/;
 // Photos the owner puts into an album folder by hand (e.g. 260224-01.jpg from a LINE album).
 // sha256 of the owner's album admin key (key itself kept outside the repo).
