@@ -218,8 +218,11 @@ def auto(today: str) -> int:
     cj = DOCS / "plans" / "og-cards.json"
     if cj.is_file():
         custom = json.loads(cj.read_text(encoding="utf-8")).get(date, {})
-    title = custom.get("title") or derive_title(plan.get("data-label", ""), plan.get("data-meet", ""))
-    desc = custom.get("desc") or strip_tags(plan.get("data-title", ""))
+    # Topic first: LINE cuts the title after about 12 Chinese characters.
+    topic = strip_tags(plan.get("data-title", ""))
+    meet = derive_title(plan.get("data-label", ""), plan.get("data-meet", ""))
+    title = custom.get("title") or (f"{int(date[5:7])}/{int(date[8:10])} {topic}｜8366 Go Hiking!" if topic else meet)
+    desc = custom.get("desc") or (meet.removeprefix("8366 Go Hiking!").strip() if topic else "")
 
     changed = []
     img = DOCS / "plans" / f"og-{mmdd}.png"
