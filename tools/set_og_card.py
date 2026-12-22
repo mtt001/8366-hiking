@@ -50,8 +50,12 @@ def compose(icon: Path, mapimg: "Path | None", out: Path) -> None:
     # freeze animations so the still frame is the resting pose
     inner = inner.replace("</style>", "*{animation:none!important}</style>")
     if mapimg is None:
+        # LINE crops the card to its centre square, so the art fills that square
+        # edge to edge on a plain pale background.
         mapxml = ""
-        icon_xml = f'<svg x="300" y="45" width="600" height="540" viewBox="{viewbox}">{inner}</svg>'
+        icon_xml = (f'<rect width="{W}" height="{H}" fill="#dce8e0"/>'
+                    f'<svg x="{(W - H) // 2}" y="0" width="{H}" height="{H}" viewBox="{viewbox}" '
+                    f'preserveAspectRatio="xMidYMid slice">{inner}</svg>')
     else:
         mime = "image/png" if mapimg.suffix.lower() == ".png" else "image/jpeg"
         raw = mapimg.read_bytes()
@@ -183,26 +187,8 @@ def build_image(plan: dict, img: Path) -> str:
     icon = DOCS / strip_url(plan.get("data-art", ""))
     if not icon.is_file():
         raise SystemExit(f"icon not found for {plan['data-date']}: {icon}")
-    mp = DOCS / strip_url(plan["poster"]) if plan.get("poster") else None
-    with tempfile.TemporaryDirectory() as tmp:
-        mapimg = None
-        if mp and mp.is_file():
-            if mp.suffix.lower() in (".jpg", ".jpeg", ".png"):
-                mapimg = mp
-            else:  # e.g. webp: convert to jpg first
-                conv = Path(tmp) / "map.jpg"
-                r = subprocess.run(["sips", "-s", "format", "jpeg", str(mp), "--out", str(conv)],
-                                   capture_output=True)
-                if r.returncode == 0 and conv.is_file():
-                    mapimg = conv
-        if mapimg is not None:
-            try:
-                compose(icon, mapimg, img)
-                return "icon + map"
-            except Exception as e:  # fall back to the icon alone
-                print(f"compose with map failed ({e}); using icon only", file=sys.stderr)
-        compose(icon, None, img)
-        return "icon only"
+    compose(icon, None, img)
+    return "activity art"
 
 
 def auto(today: str) -> int:
@@ -228,8 +214,6 @@ def auto(today: str) -> int:
     img = DOCS / "plans" / f"og-{mmdd}.png"
     sidecar = img.with_suffix(".json")
     source_paths = [strip_url(plan.get("data-art", ""))]
-    if plan.get("poster"):
-        source_paths.append(strip_url(plan["poster"]))
     sources = []
     for source in source_paths:
         path = DOCS / source
