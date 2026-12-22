@@ -8,7 +8,7 @@ LINE 等 App 的預覽卡讀的是 `docs/index.html` 的 `og:*` meta，爬蟲不
 
 1. 從 `docs/index.html` 找出所有 `<section class="plan" data-date=...>`，選第一個日期 >= 今天（Asia/Taipei）的行程。
 2. 文字：`docs/plans/og-cards.json` 有該日期就用裡面的 `title` / `desc`；沒有就自動產生，例如
-   `8366 Go Hiking!  12/16(三) 7:50臺北車站`，說明用 `data-title`。
+   `12/16 桃林鐵道/虎頭山｜8366 Go Hiking!`，說明用日期、時間與集合地點。日期和主題放最前面，因為 LINE 會截斷標題。
 3. 圖片：沿用 `docs/plans/og-<MMDD>.png`。缺圖時合成；旁邊的 `.json` 記錄日期及圖示／海報路徑與 SHA-1，來源或日期改變時才重建。舊圖第一次遇到缺少 sidecar 時只補記錄，不重新渲染。合成使用圖示及行程第一張路線海報（`a.poster`，webp 會先用 `sips` 轉 jpg），失敗時退回只放圖示。
 4. 改寫 `docs/index.html` 的 og 標籤並寫出 `docs/preview/<MMDD>.html`（分享用頁面，轉址到首頁）。
 5. `og:image` 加上圖片位元組 SHA-1 前八碼的 `?v=`，讓 LINE 在圖片更新後重新抓取。沒有任何變更就不寫檔，印出 `no change`，結束碼 0（可重複執行）。
@@ -21,7 +21,7 @@ LINE 等 App 的預覽卡讀的是 `docs/index.html` 的 `og:*` meta，爬蟲不
 
 ```json
 {
-  "2026-12-09": { "title": "8366 Go Hiking!  12/9(三) 9:00紅樹林站#2出口", "desc": "淡江大橋, 八里水岸, 船渡淡水" }
+  "2026-12-09": { "title": "12/9 淡江大橋・八里水岸｜8366 Go Hiking!", "desc": "9:00 紅樹林站 2 號出口集合，船渡淡水" }
 }
 ```
 
