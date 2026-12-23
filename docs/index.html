@@ -34,7 +34,7 @@
 #club8366 header.summit .club-description{font-size:clamp(11px,1.3vw,16px);line-height:1.2;margin:0}
 .summit .club-name{font:italic 700 clamp(36px,6.8vw,80px)/1.05 Georgia,serif}#club8366 header.summit .imprint small{margin:0;font-size:clamp(11px,1vw,13px);font-weight:400;line-height:1.2;letter-spacing:.06em;color:#ceded7}.summit .club-description{color:#f0f2df}
 #club8366 .outing{position:relative;margin:0;padding:clamp(16px,3vw,36px);background:#fffef9;border:1px solid #d0dacb;border-top:4px solid #9eae70;border-radius:12px;box-shadow:0 7px 25px #18362810}
-#club8366 .outing h1{font-size:clamp(26px,4.2vw,48px);margin:7px 0}.date{color:#50664e;font-weight:700}.meet{font-size:clamp(15px,2vw,21px)}.meet strong{font-variant-numeric:tabular-nums}#club8366 .meet-key{display:inline-block;background:#ffd97d;color:#173e37;font-size:19px;font-weight:750;line-height:1.35;padding:7px 13px;border-radius:10px}#club8366 .meet-key strong{font-size:28px;color:#a3260f;font-variant-numeric:tabular-nums}#club8366 .meet-key small{display:inline;color:inherit;font-size:16px}#club8366 .meet .meet-key,#club8366 .meet .meet-key *{text-shadow:none}#club8366 .meet .meet-key{font-size:18px;white-space:nowrap;padding:6px 11px}#club8366 .meet .meet-key strong{display:block;font-size:28px}#club8366 .has-hutou-art .meet.long-meet:has(.meet-key){max-width:none}
+#club8366 .outing h1{font-size:clamp(26px,4.2vw,48px);margin:7px 0}.date{color:#50664e;font-weight:700}.meet{font-size:clamp(15px,2vw,21px)}.meet strong{font-variant-numeric:tabular-nums}#club8366 .meet-key{display:inline-block;background:#ffd97d;color:#173e37;font-size:19px;font-weight:750;line-height:1.35;padding:7px 13px;border-radius:10px}#club8366 .meet-key strong{font-size:28px;color:#a3260f;font-variant-numeric:tabular-nums}#club8366 .meet-key small{display:inline;color:inherit;font-size:16px}#club8366 .meet-row{display:flex;align-items:stretch;gap:8px;margin:6px 0 10px}#club8366 .meet-row .meet-key{margin:0;display:flex;align-items:center;flex-wrap:wrap;gap:0 6px}#club8366 .poster-top{flex:1 0 82px;max-width:170px;display:flex;flex-wrap:wrap;align-items:center;align-content:center;justify-content:center;min-height:48px;padding:5px 8px;border-radius:10px;background:#1f5c45;color:#fff!important;font-size:18px;font-weight:750;line-height:1.25;text-decoration:none}#club8366 .poster-top span{white-space:nowrap}#club8366 .meet .meet-key,#club8366 .meet .meet-key *{text-shadow:none}#club8366 .meet .meet-key{font-size:18px;white-space:nowrap;padding:6px 11px}#club8366 .meet .meet-key strong{display:block;font-size:28px}#club8366 .has-hutou-art .meet.long-meet:has(.meet-key){max-width:none}
 #club8366 .actions{margin:14px 0 0;gap:8px}.actions a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid #a6b5a6;border-radius:7px;text-decoration:none;font-weight:bold}#club8366 .actions a:last-child{background:#214c3e;color:white;border-color:#214c3e}
 #club8366 footer{margin:32px 0;font-size:15px;color:#516554}
 #club8366 .plan>small{display:block;margin:10px 0 0;font-size:15px;line-height:1.55}
@@ -596,13 +596,20 @@ upcoming.forEach((plan,index)=>{
 });
 marker.replaceWith(...upcoming);
 const chips=document.getElementById('quick-glance');
-if(chips){const add=(label,target)=>{if(target){const a=document.createElement('a');a.href='#'+target.id;a.textContent=label;chips.append(a)}};const timeline=next.querySelector('.timeline');if(timeline&&next.dataset.json)add('🕘 行程表',timeline);const lunch=[...next.querySelectorAll('.plan-notes-title')].find(h=>h.textContent.includes('午餐'));if(lunch)add('🍽 午餐',lunch)}
+if(chips){const add=(label,target)=>{if(target){const a=document.createElement('a');a.href='#'+target.id;a.textContent=label;chips.append(a)}};const timeline=next.querySelector('.timeline');if(timeline&&next.dataset.json)add('🕘 行程表',timeline);const lunch=[...next.querySelectorAll('.plan-notes-title')].find(h=>h.textContent.includes('午餐'));if(lunch)add('🍽 午餐',lunch);const poster=next.querySelector('a.poster');if(poster){const a=Object.assign(document.createElement('a'),{href:poster.href,textContent:'🗺 完整行程圖'});a.onclick=e=>{e.preventDefault();poster.click()};chips.prepend(a)}}
 })();
 </script><script>
 // A later plan with its own animated picture gets a small thumbnail that opens it in the viewer.
 (()=>{
 for(const plan of document.querySelectorAll('#club8366 section.plan,#club8366 section.plan-draft')){
   const intro=plan.querySelector('.plan-intro');
+  // The one-page plan image is what most members open and save, so it also gets a button beside the meeting time.
+  const poster=plan.querySelector('a.poster'),meet=plan.querySelector('p.meet-key');
+  if(poster&&meet){
+    const open=Object.assign(document.createElement('a'),{className:'poster-top',href:poster.href,innerHTML:'<span>完整</span><span>行程圖</span>'});
+    open.setAttribute('aria-label','看完整行程圖');open.onclick=e=>{e.preventDefault();poster.click()};
+    const row=Object.assign(document.createElement('div'),{className:'meet-row'});meet.before(row);row.append(meet,open);
+  }
   if(!intro||!plan.dataset.art) continue;
   {
     // Tapping the thumbnail opens the animation right below; tapping either one again closes it.
@@ -699,7 +706,7 @@ fetch(url).then(r=>{if(!r.ok)throw Error('fetch');return r.json()}).then(data=>{
  }).catch(()=>{});
 });
 })();
-</script><script src="js/dayof.js?v=98" defer></script><script>
+</script><script src="js/dayof.js?v=99" defer></script><script>
 // Keep the 小油坑 steam on the painted vents: map it onto the part of the painting the header shows.
 (()=>{const h=document.querySelector('#club8366 header.summit'),img=h&&h.querySelector('img.landscape'),map=h&&h.querySelector('.steam-map');if(!map)return;
 const place=()=>{const W=img.clientWidth,H=img.clientHeight;if(!W||!H)return;const cs=getComputedStyle(img),c=cs.objectFit==='cover',sc=c?Math.max(W/1440,H/600):Math.min(W/1440,H/600),w=1440*sc,ht=600*sc,pos=cs.objectPosition.split(' ').map(v=>parseFloat(v)/100);
