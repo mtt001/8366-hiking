@@ -737,6 +737,19 @@
   const nextButton = dialog.querySelector('#view-next');
   const counter = dialog.querySelector('#view-count');
   let nav = null;
+  // The original opens inside this viewer: a home-screen app has no back button on a bare image.
+  const original = dialog.querySelector('#open-original');
+  function showOriginal(on) {
+    sheet.classList.remove('zoomed');
+    sheet.classList.toggle('original', on);
+    original.textContent = on ? '縮小看全圖' : '看原圖';
+    sheet.parentElement.scrollTop = 0;
+  }
+  original.addEventListener('click', e => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    showOriginal(!sheet.classList.contains('original'));
+  });
   window.setViewerNav = value => {
     nav = value;
     navBar.hidden = !nav || nav.total < 2;
@@ -769,16 +782,16 @@
   }, {passive:true});
   function openLink(link) {
       const id = ++generation;
-      const label = link.getAttribute('aria-label').replace(/^(放大|開啟|看大圖：)/,'');
+      const label = (link.getAttribute('aria-label') || link.textContent.replace('↗','').trim()).replace(/^(放大|開啟|看大圖：)/,'');
       document.querySelector('#route-name').textContent = label;
-      const original = document.querySelector('#open-original');
       original.hidden = false;
       document.querySelector('#view-save').hidden = true;
       original.href = link.href;
       sheet.alt = label;
-      sheet.classList.remove('zoomed');
+      showOriginal(false);
       dialog.classList.toggle('art', link.classList.contains('art-peek'));
-      sheet.src = link.querySelector('img').currentSrc || link.querySelector('img').src;
+      const preview = link.querySelector('img');
+      sheet.src = preview ? preview.currentSrc || preview.src : link.href;
       note.textContent = '顯示預覽，正在載入完整圖…';
       const group = link.closest('.falls-gallery');
       const siblings = group ? [...group.querySelectorAll('a')] : [link];
@@ -791,10 +804,10 @@
         sheet.src = full.src;
         note.textContent = link.dataset.note || '完整圖已載入 · 點圖可放大';
       };
-      full.onerror = () => { if(id === generation) note.textContent = '完整圖暫時無法載入，可重開原圖。'; };
+      full.onerror = () => { if(id === generation) note.textContent = '完整圖暫時無法載入，請關閉後再開一次。'; };
       full.src = link.href;
   }
-  for (const link of document.querySelectorAll('a.map, a.poster, .falls-gallery a')) {
+  for (const link of document.querySelectorAll('a.map, a.poster, .falls-gallery a, .plan-links a[href*=".png"]')) {
     link.addEventListener('click', e => {
       if(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
@@ -810,5 +823,5 @@
     }
   });
   document.querySelector('#dismiss-map').onclick = () => dialog.close();
-  dialog.addEventListener('close',()=>{generation++; window.setViewerNav(null);});
+  dialog.addEventListener('close',()=>{generation++; showOriginal(false); window.setViewerNav(null);});
 })();
