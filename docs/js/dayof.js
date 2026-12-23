@@ -357,6 +357,8 @@
               var bounds = [];
               Object.keys(plan.paths || {}).forEach(function (id) { bounds = bounds.concat(plan.paths[id]); });
               Object.keys(plan.places || {}).forEach(function (name) { bounds.push([plan.places[name].lat, plan.places[name].lon]); });
+              // No route or places yet: centre on the plan's own weather point, never on another hike's area.
+              if (!bounds.length && plan.weather && plan.weather.lat) bounds.push([plan.weather.lat, plan.weather.lon]);
               var south = 90, west = 180, north = -90, east = -180;
               bounds.forEach(function (p) { south = Math.min(south,p[0]); west = Math.min(west,p[1]); north = Math.max(north,p[0]); east = Math.max(east,p[1]); });
               var area = bounds.length ? [[south - 0.009, west - 0.011], [north + 0.009, east + 0.011]] : [[25.15,121.42],[25.19,121.46]];
@@ -447,7 +449,7 @@
               L.tileLayer(osm + '{z}/{x}/{y}.png', {bounds: tiles, minZoom: 16, maxNativeZoom: 16, maxZoom: 18}).addTo(map);
               new BandLayer('', {minZoom: 17, maxNativeZoom: 17, maxZoom: 18, bounds: tiles, errorTileUrl: blankTile}).addTo(map);
               // Leaflet needs a view before vector layers are added.
-              if (bounds.length) map.fitBounds(bounds, {padding:[18,18]}); else map.setView([25.168,121.44], 13);
+              if (bounds.length) map.fitBounds(bounds, {padding:[18,18], maxZoom:15}); else map.setView([25.168,121.44], 13);
               Object.keys(plan.paths || {}).forEach(function (id) {
                 var coords = plan.paths[id];
                 var group = L.layerGroup().addTo(map);
