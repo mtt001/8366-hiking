@@ -795,6 +795,10 @@
       note.textContent = '顯示預覽，正在載入完整圖…';
       const group = link.closest('.falls-gallery');
       const siblings = group ? [...group.querySelectorAll('a')] : [link];
+      // A single plan image fills the screen with only an ✕ on it, so screenshots stay clean.
+      const plain = siblings.length < 2 && !link.classList.contains('art-peek');
+      dialog.classList.toggle('plain', plain);
+      if (plain) showOriginal(true);
       window.setViewerNav({index:siblings.indexOf(link), total:siblings.length, go:i => openLink(siblings[i])});
       if (!dialog.open) dialog.showModal();
       sheet.parentElement.scrollTop = 0;
@@ -804,7 +808,7 @@
         sheet.src = full.src;
         note.textContent = link.dataset.note || '完整圖已載入 · 點圖可放大';
       };
-      full.onerror = () => { if(id === generation) note.textContent = '完整圖暫時無法載入，請關閉後再開一次。'; };
+      full.onerror = () => { if(id === generation) { dialog.classList.remove('plain'); note.textContent = '完整圖暫時無法載入，請關閉後再開一次。'; } };
       full.src = link.href;
   }
   for (const link of document.querySelectorAll('a.map, a.poster, .falls-gallery a, .plan-links a[href*=".png"]')) {
@@ -823,5 +827,5 @@
     }
   });
   document.querySelector('#dismiss-map').onclick = () => dialog.close();
-  dialog.addEventListener('close',()=>{generation++; showOriginal(false); window.setViewerNav(null);});
+  dialog.addEventListener('close',()=>{generation++; showOriginal(false); dialog.classList.remove('plain'); window.setViewerNav(null);});
 })();
