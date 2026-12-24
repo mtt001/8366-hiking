@@ -908,7 +908,7 @@
               team = team.filter(function (p) { return p.n !== mine; });
               end('正在停止…');
               post({stop: true}).then(function (data) { state.textContent = data.stopped ? '已停止分享，你的位置已刪除。' : '停止失敗，請再試一次。'; take(data); })
-                .catch(function () { state.textContent = '已停止更新，但沒訊號，大家還會看到你最後的位置（最多 12 小時）。'; });
+                .catch(function () { state.textContent = '已停止更新，但沒訊號，大家還會看到你最後的位置（最多 24 小時）。'; });
               return;
             }
             if (!navigator.geolocation) { state.textContent = locationHint(); return; }

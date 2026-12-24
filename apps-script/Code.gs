@@ -170,18 +170,19 @@ function showAlbumFolders() {
   }
 }
 // Positions the hikers choose to share for one outing (owner 2026-12-25). Only each phone's newest point is
-// kept; it disappears 12 hours after its fix, and stopping the share deletes it. MT needs the Admin password;
+// kept; it disappears 24 hours after its fix, and stopping the share deletes it. MT needs the Admin password;
 // other members share without one and get the next free number. Phone ids are never sent back to viewers.
 function teamKey_(event) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(event)) return '';
   const day = 86400000, today = Date.parse(Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd')), at = Date.parse(event);
-  return at >= today && at <= today + 21 * day ? 'team:' + event : '';
+  // The day after still counts, so a position can last its full 24 hours past midnight.
+  return at >= today - day && at <= today + 21 * day ? 'team:' + event : '';
 }
 function teamRead_(key) {
   try { return JSON.parse(PropertiesService.getScriptProperties().getProperty(key)) || {}; } catch { return {}; }
 }
 function teamView_(members) {
-  return Object.keys(members).map(id => members[id]).filter(m => m.at && Date.now() - m.at <= 12 * 3600000)
+  return Object.keys(members).map(id => members[id]).filter(m => m.at && Date.now() - m.at <= 24 * 3600000)
     .sort((a, b) => a.n - b.n).map(m => ({n:m.n, lat:m.lat, lon:m.lon, acc:m.acc, at:m.at}));
 }
 function teamGet_(event) {
