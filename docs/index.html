@@ -6,7 +6,10 @@
   const navigation = performance.getEntriesByType('navigation')[0];
   if (navigation?.type === 'back_forward') return;
   if (location.hash) {
-    if (!location.hash.startsWith('#photos-') && navigation?.type !== 'reload') return;
+    // A section address (such as #timeline-…) only counts when it is followed inside this site;
+    // a link opened from LINE or elsewhere starts at the top (owner 2026-12-24).
+    const inside = document.referrer.startsWith(location.origin + '/');
+    if (inside && !location.hash.startsWith('#photos-') && navigation?.type !== 'reload') return;
     history.replaceState(history.state, '', location.pathname + location.search);
   }
   history.scrollRestoration = 'manual';
@@ -684,7 +687,7 @@ const shareLink=document.getElementById('line-share');
 // LINE caches a preview card per URL, so the address carries a code that changes whenever the card does.
 const cardCode=(()=>{const tag=n=>document.querySelector('meta[property="og:'+n+'"]')?.content||'';const image=tag('image');let h=5381;for(const c of image+tag('title')+tag('description'))h=(h*33^c.codePointAt(0))>>>0;return (image.match(/og-(\d{4})/)?.[1]||'0')+'-'+h.toString(36)})();
 try{const u=new URL(location.href);if(u.searchParams.get('d')!==cardCode){u.searchParams.set('d',cardCode);history.replaceState(history.state,'',u)}}catch{}
-function updateShare(){if(location.protocol==='https:'&&location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'){const u=new URL(location.href);['today','now','z','line'].forEach(k=>u.searchParams.delete(k));u.searchParams.set('d',cardCode);shareLink.href='https://social-plugins.line.me/lineit/share?url='+encodeURIComponent(u.href);shareLink.hidden=false}}
+function updateShare(){if(location.protocol==='https:'&&location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'){const u=new URL(location.href);['today','now','z','line'].forEach(k=>u.searchParams.delete(k));u.searchParams.set('d',cardCode);u.hash='';shareLink.href='https://social-plugins.line.me/lineit/share?url='+encodeURIComponent(u.href);shareLink.hidden=false}}
 updateShare();window.addEventListener('hashchange',updateShare);
 </script><script>
 (()=>{
@@ -702,7 +705,7 @@ fetch(url).then(r=>{if(!r.ok)throw Error('fetch');return r.json()}).then(data=>{
  const tabs=document.createElement('div');tabs.className='timeline-tabs';tabs.setAttribute('role','tablist');const content=document.createElement('div');box.replaceChildren(tabs,content);
  const key='8366-route-'+data.date;let selected='A';try{const saved=localStorage.getItem(key);if(data.routes.some(r=>r.id===saved))selected=saved}catch{}
  function draw(route){selected=route.id;try{localStorage.setItem(key,selected)}catch{};tabs.replaceChildren();for(const item of data.routes){const b=document.createElement('button');b.type='button';b.textContent=item.name;b.setAttribute('role','tab');b.setAttribute('aria-selected',String(item.id===selected));b.setAttribute('aria-pressed',String(item.id===selected));b.addEventListener('click',()=>draw(item));tabs.append(b)}
- const rows=route.steps.map(step=>{let distance=step.mode==='ferry'?'渡輪':step.mode==='rail'?'輕軌':step.mode==='bus'?esc(step.service||'幸福巴士'):step.km==null?'—':`${esc(step.km)} 公里`;return `<tr data-route="${esc(route.id)}" data-start="${esc(step.start)}" data-end="${esc(step.end)}"><td class="timeline-time"><span>${esc(step.start)}</span><br><span>–${esc(step.end)}</span></td><td class="timeline-route">${esc(step.label)}</td><td>${distance}</td></tr>`}).join('');
+ const rows=route.steps.map(step=>{let distance=step.mode==='ferry'?'渡輪':step.mode==='rail'?'輕軌':step.mode==='bus'?(/^\d+$/.test(step.service||'')?'—':esc(step.service||'幸福巴士')):step.km==null?'—':`${esc(step.km)} 公里`;return `<tr data-route="${esc(route.id)}" data-start="${esc(step.start)}" data-end="${esc(step.end)}"><td class="timeline-time"><span>${esc(step.start)}</span><br><span>–${esc(step.end)}</span></td><td class="timeline-route">${esc(step.label)}</td><td>${distance}</td></tr>`}).join('');
  content.innerHTML=`<table class="timeline-table"><thead><tr><th>時間</th><th>路段</th><th>距離</th></tr></thead><tbody>${rows}</tbody></table>`;
  }
  draw(data.routes.find(r=>r.id===selected)||data.routes[0]);if(data.notes?.length){const h=document.createElement('h3');h.className='plan-notes-title';h.textContent='出發前請留意';const ul=document.createElement('ul');ul.className='timeline-notes';ul.id='timeline-notes-'+data.date;data.notes.forEach((note,i)=>{const li=document.createElement('li');li.id=`timeline-note-${data.date}-${i+1}`;li.textContent=note;ul.append(li)});box.append(h,ul);const chips=document.getElementById('quick-glance');const addChip=(label,target)=>{if(chips&&target&&![...chips.querySelectorAll('a')].some(a=>a.textContent===label)){const a=document.createElement('a');a.href='#'+target.id;a.textContent=label;chips.append(a)}};if(/渡輪停航|封閉|封橋/.test(data.notes.join(' ')))addChip('☔ 雨天／封橋備案',ul);const ferryNote=[...ul.children].find(li=>/NT\$40/.test(li.textContent));if(ferryNote)addChip('⛴ 渡輪 NT$40',ferryNote);}
