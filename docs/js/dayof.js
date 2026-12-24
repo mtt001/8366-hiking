@@ -149,7 +149,7 @@
     var today = /^\d{4}-\d{2}-\d{2}$/.test(todayOverride || '') ? todayOverride : dateInTaipei(new Date());
     var nowOverride = params.get('now');
     var style = document.createElement('style');
-    style.textContent = '.dayof{margin:10px 0;padding:8px 10px;border:1px solid var(--line,#c6cbbb);border-left:5px solid #51775d;border-radius:8px;background:var(--paper,#faf8ef);color:var(--ink,#203d33);font:16px/1.55 system-ui,sans-serif}.dayof[hidden]{display:none!important}.dayof .dayof-title{font-size:17px;font-weight:750;margin:6px 0 2px}.dayof p{margin:3px 0;white-space:pre-line}.dayof .dayof-wx{line-height:1.4}.dayof .dayof-wx-line{font-weight:700}.dayof .dayof-fine,.dayof .dayof-privacy{font-size:13px!important;opacity:.85;margin:2px 0}.dayof small{color:#c9d6c8!important;opacity:1;font-size:15px}.dayof .dayof-live-text{white-space:pre-line}.dayof button{font:inherit;min-height:40px;padding:4px 12px;border-radius:7px;border:1px solid currentColor;background:var(--paper,#faf8ef);color:inherit;font-weight:700}.dayof a{color:inherit;text-decoration:underline}.dayof .dayof-result{padding:8px 0}.dayof .dayof-map{width:100%;height:210px;margin:6px 0 2px;border-radius:10px;overflow:hidden;background:#e6eadf}.dayof .dayof-map[hidden]{display:none}.dayof .dayof-privacy{font-size:14px}.dayof-locate a{width:44px;height:44px;line-height:44px;display:flex;align-items:center;justify-content:center;background:#fff}.dayof .dayof-maprow{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin:4px 0}.dayof .dayof-maprow button{padding:4px 9px!important;font-size:15px!important;min-height:40px!important}.dayof .dayof-result{font-size:15px;padding:2px 0!important}.dayof .dayof-live-text{line-height:1.4}.dayof .dayof-elev{font-size:18px;font-weight:750;font-variant-numeric:tabular-nums}.dayof .dayof-elev[hidden]{display:none}.dayof-map.is-full{background:#e6eadf;position:fixed!important;left:0;top:0;right:0;bottom:0;width:100vw;height:100vh;height:100dvh;margin:0;border-radius:0;z-index:9999}.dayof-full a{width:auto!important;min-width:44px;height:44px!important;line-height:44px!important;padding:0 10px;font-size:16px;font-weight:700;background:#fff;color:#1d4937;white-space:nowrap}.dayof .dayof-profile{margin:4px 0 2px;padding:4px 7px;border-radius:8px;background:#142f27;color:#f4f3e8}.dayof .dayof-profile[hidden],.dayof-profile-status:empty{display:none}.dayof .dayof-profile-summary,.dayof .dayof-profile-status{font-size:13px;line-height:1.25;margin:2px 0}.dayof .dayof-profile svg{display:block;width:100%;height:auto;max-height:110px}.dayof .dayof-profile svg text{font:13px system-ui,sans-serif;fill:#f4f3e8}.dayof .dayof-profile .grid{stroke:#668075;stroke-width:1}.dayof .dayof-profile .area{fill:#337458;opacity:.55}.dayof .dayof-profile .line{fill:none;stroke:#9ce0b5;stroke-width:3}.dayof .dayof-profile .you{fill:#ffca58;stroke:#fff;stroke-width:2}.dayof .leaflet-container{font:14px/1.5 system-ui,sans-serif}.dayof table tr.is-now{outline:3px solid #b38351;outline-offset:-3px;background:rgba(179,131,81,.18)}.dayof-poi span{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#e8590c;border:2px solid #fff;font-size:14px;line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.4)}.dayof-poi-label{display:none;padding:1px 5px!important;font:700 12px/1.3 system-ui,sans-serif!important;color:#7a2e00!important;background:rgba(255,255,255,.92)!important;border:1px solid #e8590c!important;border-radius:4px!important;box-shadow:none!important}.dayof-poi-label::before{display:none!important}.poi-labels .dayof-poi-label{display:block}.dayof .dayof-offline{font-weight:700}.dayof .dayof-offline[data-tap="1"]{text-decoration:underline;cursor:pointer}html.text-large .dayof .dayof-live-text{font-size:20px;font-weight:700}html.text-large .dayof .dayof-result{font-size:18px}html.text-large .dayof .dayof-maprow button{font-size:18px!important}html.text-large .dayof .dayof-profile-summary,html.text-large .dayof .dayof-profile-status{font-size:15px}';
+    style.textContent = '.dayof{margin:10px 0;padding:8px 10px;border:1px solid var(--line,#c6cbbb);border-left:5px solid #51775d;border-radius:8px;background:var(--paper,#faf8ef);color:var(--ink,#203d33);font:16px/1.55 system-ui,sans-serif}.dayof[hidden]{display:none!important}.dayof .dayof-title{font-size:17px;font-weight:750;margin:6px 0 2px}.dayof p{margin:3px 0;white-space:pre-line}.dayof .dayof-wx{line-height:1.4}.dayof .dayof-wx-line{font-weight:700}.dayof .dayof-fine,.dayof .dayof-privacy{font-size:13px!important;opacity:.85;margin:2px 0}.dayof small{color:#c9d6c8!important;opacity:1;font-size:15px}.dayof .dayof-live-text{white-space:pre-line}.dayof button{font:inherit;min-height:40px;padding:4px 12px;border-radius:7px;border:1px solid currentColor;background:var(--paper,#faf8ef);color:inherit;font-weight:700}.dayof a{color:inherit;text-decoration:underline}.dayof .dayof-result{padding:8px 0}.dayof .dayof-map{width:100%;height:210px;margin:6px 0 2px;border-radius:10px;overflow:hidden;background:#e6eadf}.dayof .dayof-map[hidden]{display:none}.dayof .dayof-privacy{font-size:14px}.dayof-locate a{width:44px;height:44px;line-height:44px;display:flex;align-items:center;justify-content:center;background:#fff}.dayof .dayof-maprow{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin:4px 0}.dayof .dayof-maprow button{padding:4px 9px!important;font-size:15px!important;min-height:40px!important}.dayof .dayof-result{font-size:15px;padding:2px 0!important}.dayof .dayof-live-text{line-height:1.4}.dayof .dayof-elev{font-size:18px;font-weight:750;font-variant-numeric:tabular-nums}.dayof .dayof-elev[hidden]{display:none}.dayof-map.is-full{background:#e6eadf;position:fixed!important;left:0;top:0;right:0;bottom:0;width:100vw;height:100vh;height:100dvh;margin:0;border-radius:0;z-index:9999}.dayof-full a{width:auto!important;min-width:44px;height:44px!important;line-height:44px!important;padding:0 10px;font-size:16px;font-weight:700;background:#fff;color:#1d4937;white-space:nowrap}.dayof .dayof-profile{margin:4px 0 2px;padding:4px 7px;border-radius:8px;background:#142f27;color:#f4f3e8}.dayof .dayof-profile[hidden],.dayof-profile-status:empty{display:none}.dayof .dayof-profile-summary,.dayof .dayof-profile-status{font-size:13px;line-height:1.25;margin:2px 0}.dayof .dayof-profile svg{display:block;width:100%;height:auto;max-height:110px}.dayof .dayof-profile svg text{font:13px system-ui,sans-serif;fill:#f4f3e8}.dayof .dayof-profile .grid{stroke:#668075;stroke-width:1}.dayof .dayof-profile .area{fill:#337458;opacity:.55}.dayof .dayof-profile .line{fill:none;stroke:#9ce0b5;stroke-width:3}.dayof .dayof-profile .you{fill:#ffca58;stroke:#fff;stroke-width:2}.dayof .leaflet-container{font:14px/1.5 system-ui,sans-serif}.dayof table tr.is-now{outline:3px solid #b38351;outline-offset:-3px;background:rgba(179,131,81,.18)}.dayof-poi span{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#e8590c;border:2px solid #fff;font-size:14px;line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.4)}.dayof-poi-label{display:none;padding:1px 5px!important;font:700 12px/1.3 system-ui,sans-serif!important;color:#7a2e00!important;background:rgba(255,255,255,.92)!important;border:1px solid #e8590c!important;border-radius:4px!important;box-shadow:none!important}.dayof-poi-label::before{display:none!important}.poi-labels .dayof-poi-label{display:block}.dayof .dayof-offline{font-weight:700}.dayof .dayof-offline[data-tap="1"]{text-decoration:underline;cursor:pointer}.dayof .dayof-leader{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;font-weight:700;margin:6px 0}.dayof .dayof-leader[hidden]{display:none}.dayof .dayof-leader.is-old span{opacity:.8}.dayof .dayof-leader a{padding:8px 0}.dayof-mt span{display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:38px;height:38px;border-radius:50%;background:#c4280f;border:3px solid #fff;color:#fff;font:800 14px/1 system-ui,sans-serif;box-shadow:0 1px 5px rgba(0,0,0,.5)}#club8366 .dayof .dayof-mt-share{display:block;width:100%;min-height:48px;margin:6px 0;background:#c4280f;color:#fff;border-color:#c4280f}#club8366 .dayof .dayof-mt-share.is-on{background:transparent;color:inherit;border-color:currentColor}html.text-large .dayof .dayof-live-text{font-size:20px;font-weight:700}html.text-large .dayof .dayof-result{font-size:18px}html.text-large .dayof .dayof-maprow button{font-size:18px!important}html.text-large .dayof .dayof-profile-summary,html.text-large .dayof .dayof-profile-status{font-size:15px}';
     document.head.appendChild(style);
 
     Array.prototype.forEach.call(document.querySelectorAll('section.plan[data-date]'), function (section) {
@@ -229,9 +229,9 @@
         mapBox.className = 'dayof-map';
         var mapCaption = document.createElement('p');
         mapCaption.className = 'dayof-privacy';
-        mapCaption.textContent = '路線為示意 · 位置不會傳出去 · ';
+        mapCaption.textContent = '路線為示意 · 只有 MT 會分享位置，你的位置不會傳出去 · ';
         if (plan.mapReference) {
-          mapCaption.textContent = plan.mapReference.note + '位置不會傳出去 · ';
+          mapCaption.textContent = plan.mapReference.note + '只有 MT 會分享位置，你的位置不會傳出去 · ';
           [['official', '桃園官方導覽'], ['track', '實走軌跡']].forEach(function (source) {
             var link = document.createElement('a');
             link.href = plan.mapReference[source[0]];
@@ -762,6 +762,126 @@
             gpsResult.textContent = locationHint();
           }
         }
+        // Leader position (owner 2026-12-25): the phone opened once with ?mt=1 gets the share button;
+        // everyone else sees the MT marker and when it was last updated.
+        (function leaderPosition() {
+          var album = document.getElementById('pic8366');
+          var api = album && album.dataset.backend;
+          if (!api || date < today) return;
+          api += '?leader=' + date;
+          var store = function (key, value) {
+            try {
+              if (value === undefined) return localStorage.getItem(key) || '';
+              if (value === null) localStorage.removeItem(key); else localStorage.setItem(key, value);
+            } catch (_) {}
+            return '';
+          };
+          if (new URLSearchParams(location.search).get('mt') === '1') store('8366-mt', '1');
+          var isLeader = store('8366-mt') === '1' || new URLSearchParams(location.search).get('mt') === '1';
+          var line = document.createElement('p');
+          line.className = 'dayof-leader';
+          line.hidden = true;
+          var text = document.createElement('span');
+          var show = document.createElement('button');
+          show.type = 'button'; show.textContent = '看 MT';
+          var nav = document.createElement('a');
+          nav.target = '_blank'; nav.rel = 'noopener'; nav.textContent = 'Google 地圖';
+          line.append(text, show, nav);
+          mapRow.before(line);
+          var point = null, offset = 0, marker = null;
+          function draw() {
+            line.hidden = !point;
+            if (!point) { if (marker) { marker.remove(); marker = null; } return; }
+            var age = Math.max(0, Math.round((Date.now() + offset - point.at) / 60000));
+            var clock = new Intl.DateTimeFormat('zh-TW', {timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).format(point.at);
+            var ago = age < 1 ? '剛剛' : age < 60 ? age + ' 分鐘前' : Math.floor(age / 60) + ' 小時 ' + age % 60 + ' 分鐘前';
+            var closest = Infinity, name = '';
+            Object.keys(plan.places || {}).forEach(function (key) {
+              var d = distanceKm(point, plan.places[key]);
+              if (d < closest) { closest = d; name = key; }
+            });
+            text.textContent = 'MT ' + clock + '（' + ago + '）' + (closest <= 0.05 ? '在' + name.replace(/（.*）$/, '') : closest <= 5 ? '離' + name.replace(/（.*）$/, '') + '約 ' + formatDistance(closest) : '還不在路線附近') + (point.acc > 200 ? '，定位誤差約 ' + point.acc + ' 公尺' : '');
+            line.classList.toggle('is-old', age >= 10);
+            nav.href = 'https://www.google.com/maps/search/?api=1&query=' + point.lat + ',' + point.lon;
+            if (!map || !window.L) return;
+            if (!marker) marker = window.L.marker([point.lat, point.lon], {title: 'MT 的位置', zIndexOffset: 1000, icon: window.L.divIcon({className: 'dayof-mt', html: '<span>MT</span>', iconSize: [38, 38], iconAnchor: [19, 19]})}).addTo(map);
+            marker.setLatLng([point.lat, point.lon]);
+            marker.setOpacity(age >= 10 ? 0.65 : 1);
+          }
+          show.addEventListener('click', function () {
+            if (!point || !map) return;
+            if (tileArea && !tileArea.contains([point.lat, point.lon])) { window.open(nav.href, '_blank', 'noopener'); return; }
+            following = false;
+            map.setView([point.lat, point.lon], Math.max(map.getZoom(), 15));
+          });
+          function load() {
+            if (document.hidden || sharing) return;
+            fetch(api).then(function (r) { return r.json(); }).then(function (data) {
+              if (sharing || !('leader' in data)) return;
+              offset = data.now - Date.now(); point = data.leader; draw();
+              if (point && !map) ensureMap(selectedRoute(), 0).then(draw);
+            }).catch(function () { draw(); });
+          }
+          var sharing = false, password = store('8366-mt-key'), timer = null, lock = null, busy = false;
+          load();
+          window.setInterval(function () { draw(); if (isOutingDate || point) load(); }, 60000);
+          document.addEventListener('visibilitychange', function () { if (!document.hidden) { if (sharing) { keepAwake(); send(); } else load(); } });
+          if (!isLeader) return;
+
+          var share = document.createElement('button');
+          share.type = 'button'; share.className = 'dayof-mt-share'; share.textContent = '分享 MT 位置';
+          var state = document.createElement('p');
+          state.className = 'dayof-result'; state.setAttribute('role', 'status');
+          mapRow.before(share, state);
+          function keepAwake() {
+            if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (l) { if (sharing) lock = l; else l.release(); }).catch(function () {});
+          }
+          function post(body) {
+            body.password = password;
+            return fetch(api, {method: 'POST', headers: {'Content-Type': 'text/plain'}, body: JSON.stringify(body)}).then(function (r) { return r.json(); });
+          }
+          function end(message) {
+            sharing = false; window.clearInterval(timer);
+            if (lock) { lock.release().catch(function () {}); lock = null; }
+            share.textContent = '分享 MT 位置'; share.classList.remove('is-on'); state.textContent = message;
+          }
+          function send() {
+            if (!sharing || busy || document.hidden) return;
+            busy = true;
+            navigator.geolocation.getCurrentPosition(function (position) {
+              if (!sharing) { busy = false; return; }
+              var c = position.coords;
+              var next = {lat: c.latitude, lon: c.longitude, acc: Math.round(c.accuracy), at: Math.min(position.timestamp, Date.now())};
+              post(Object.assign({}, next)).then(function (data) {
+                busy = false;
+                if (data.error === '密碼不正確') { password = ''; store('8366-mt-key', null); end('密碼不正確，請再按一次。'); return; }
+                if (data.error) throw Error(data.error);
+                if (!sharing) { post({stop: true}).catch(function () {}); return; }
+                store('8366-mt-key', password);
+                offset = 0; point = next; draw();
+                state.textContent = '分享中，每分鐘更新一次。請讓這個網頁開著、螢幕亮著；鎖定手機就會停在最後的位置。';
+              }).catch(function () { busy = false; if (sharing) state.textContent = '目前送不出去（可能沒訊號），會自動再試。'; });
+            }, function (error) {
+              busy = false;
+              if (error.code === 1) end('手機沒有允許定位。請到「設定」允許瀏覽器使用位置，再按一次。');
+              else if (sharing) state.textContent = '正在找位置，會自動再試。';
+            }, {enableHighAccuracy: true, maximumAge: 15000, timeout: 25000});
+          }
+          share.addEventListener('click', function () {
+            if (sharing) {
+              end('正在停止…'); point = null; draw();
+              post({stop: true}).then(function (data) { state.textContent = data.stopped ? '已停止分享，位置已刪除。' : '停止失敗，請再試一次。'; })
+                .catch(function () { state.textContent = '已停止更新，但沒訊號，成員還會看到最後位置（最多 12 小時）。'; });
+              return;
+            }
+            if (!navigator.geolocation) { state.textContent = locationHint(); return; }
+            if (!password) password = (window.prompt('請輸入 Admin 密碼') || '').trim();
+            if (!password) return;
+            sharing = true; share.textContent = '停止分享 MT 位置'; share.classList.add('is-on');
+            state.textContent = '正在取得位置…';
+            keepAwake(); send(); timer = window.setInterval(send, 60000);
+          });
+        }());
         gpsButton.addEventListener('click', function () { if (tracking) stopLocate(); else startLocate(true); });
         window.addEventListener('pagehide', stopWatching);
         document.addEventListener('visibilitychange', function () {

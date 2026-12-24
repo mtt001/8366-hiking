@@ -169,7 +169,32 @@ function showAlbumFolders() {
     if (id) Logger.log(date + ' 活動資料夾：https://drive.google.com/drive/folders/' + id);
   }
 }
+// The leader's (MT) latest position for one outing (owner 2026-12-25). Only the newest point is kept,
+// it disappears 12 hours after its fix, and stopping the share deletes it. Writing needs the Admin password.
+const leaderDate = /^\d{4}-\d{2}-\d{2}$/;
+function leaderGet_(event) {
+  let point = null;
+  try { point = JSON.parse(PropertiesService.getScriptProperties().getProperty('leader')); } catch {}
+  if (!point || point.event !== event || Date.now() - point.at > 12 * 3600000) return json_({leader:null, now:Date.now()});
+  return json_({leader:{lat:point.lat, lon:point.lon, acc:point.acc, at:point.at}, now:Date.now()});
+}
+function leaderPost_(e) {
+  const event = e.parameter.leader;
+  const text = e.postData && e.postData.contents || '';
+  if (!leaderDate.test(event) || text.length > 500) return json_({error:'資料不正確'});
+  let data;
+  try { data = JSON.parse(text) || {}; } catch { return json_({error:'資料不正確'}); }
+  if (!sameHash_(sha256_(String(data.password || '')), groupPasswordHash)) return json_({error:'密碼不正確'});
+  const properties = PropertiesService.getScriptProperties();
+  if (data.stop) { properties.deleteProperty('leader'); return json_({stopped:true}); }
+  const ok = (value, limit) => typeof value === 'number' && isFinite(value) && Math.abs(value) <= limit;
+  if (!ok(data.lat, 90) || !ok(data.lon, 180) || !ok(data.at, 1e14)) return json_({error:'資料不正確'});
+  const point = {event, lat:data.lat, lon:data.lon, acc:ok(data.acc, 1e6) ? Math.round(data.acc) : null, at:Math.min(data.at, Date.now())};
+  properties.setProperty('leader', JSON.stringify(point));
+  return json_({saved:point.at});
+}
 function doGet(e) {
+  if (e.parameter.leader) return leaderGet_(e.parameter.leader);
   if (e.parameter.albums) {
     // Menu labels follow the Drive folder names, so renaming a folder renames the album.
     const albums = {}, folders = {}, browseOnly = [];
@@ -199,6 +224,7 @@ function previewFile_(folder, name) {
   return (Drive.Files.list({q:query,fields:'files(id)',pageSize:1}).files || [])[0];
 }
 function doPost(e) {
+  if (e.parameter.leader) return leaderPost_(e);
   // Uploads and deletes change the album list's photo counts.
   CacheService.getScriptCache().remove('albumCounts');
   let folder;
