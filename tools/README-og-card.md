@@ -36,3 +36,5 @@ LINE 等 App 的預覽卡讀的是 `docs/index.html` 的 `og:*` meta，爬蟲不
 ## 讓 LINE 重新抓預覽
 
 LINE 依網址快取預覽。分享 `https://mtt001.github.io/8366-hiking/preview/<MMDD>.html?v=N`，換卡片後把 `N` 加 1 即可強制重抓。
+
+首頁會自動在網址加上 `?d=<MMDD>-<代碼>`（由 og 圖片、標題、說明算出），分享按鈕也用同一個網址，所以卡片一換，從網頁分享出去的網址就跟著換，LINE 會重新抓取。只有手動貼上不帶 `?d=` 的舊網址，才可能看到舊卡片。

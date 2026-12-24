@@ -681,7 +681,10 @@ for(const plan of later.filter(p=>p.classList.contains('plan-draft'))){
 })();
 </script><script src="album.js?v=plain-1223"></script><script>
 const shareLink=document.getElementById('line-share');
-function updateShare(){if(location.protocol==='https:'&&location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'){const u=new URL(location.href);['today','now','z','line'].forEach(k=>u.searchParams.delete(k));shareLink.href='https://social-plugins.line.me/lineit/share?url='+encodeURIComponent(u.href);shareLink.hidden=false}}
+// LINE caches a preview card per URL, so the address carries a code that changes whenever the card does.
+const cardCode=(()=>{const tag=n=>document.querySelector('meta[property="og:'+n+'"]')?.content||'';const image=tag('image');let h=5381;for(const c of image+tag('title')+tag('description'))h=(h*33^c.codePointAt(0))>>>0;return (image.match(/og-(\d{4})/)?.[1]||'0')+'-'+h.toString(36)})();
+try{const u=new URL(location.href);if(u.searchParams.get('d')!==cardCode){u.searchParams.set('d',cardCode);history.replaceState(history.state,'',u)}}catch{}
+function updateShare(){if(location.protocol==='https:'&&location.hostname!=='localhost'&&location.hostname!=='127.0.0.1'){const u=new URL(location.href);['today','now','z','line'].forEach(k=>u.searchParams.delete(k));u.searchParams.set('d',cardCode);shareLink.href='https://social-plugins.line.me/lineit/share?url='+encodeURIComponent(u.href);shareLink.hidden=false}}
 updateShare();window.addEventListener('hashchange',updateShare);
 </script><script>
 (()=>{
