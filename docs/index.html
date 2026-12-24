@@ -302,7 +302,7 @@
 #club8366 .timeline-table.slim td{padding:6px 4px;line-height:1.4;vertical-align:top}#club8366 .timeline-table.slim td:last-child{white-space:normal}#club8366 .timeline-table.slim td.timeline-time{padding-right:10px;font-weight:700}
 #club8366 .plan-facts{list-style:none;margin:4px 0 8px;padding:0;font-size:16px;line-height:1.45}#club8366 .plan-facts li{display:flex;gap:10px;margin:0;padding:5px 0;border-bottom:1px solid light-dark(#d0dacb,rgba(255,255,255,.12))}#club8366 .plan-facts li:last-child{border-bottom:0}#club8366 .plan-facts b{flex:none;color:light-dark(#50664e,#9ccfb5)}#club8366 .plan-facts a{display:inline-block;padding:3px 0}
 #club8366 .lead-plan>.meet-row,#club8366 .lead-plan>.poster,#club8366 .lead-plan>.plan-links,#club8366 .outing.compact .actions a[hidden]{display:none}
-#club8366 .lead-plan .timeline{margin:0 0 8px;padding:2px 8px}#club8366 .lead-plan .dayof{margin:0 0 8px}#club8366 .lead-plan .dayof .dayof-maprow:not(:has(button~button)){display:none}
+#club8366 .lead-plan .timeline{margin:0 0 8px;padding:2px 8px}#club8366 .lead-plan .dayof{margin:0 0 8px}#club8366 .lead-plan .dayof .dayof-maprow:not(:has(button:not([hidden])~button)){display:none}
 #club8366 .lead-plan .dayof ol{margin:4px 0;padding-left:20px;font-size:15px;line-height:1.4}
 #club8366 .outing.compact .quick-glance{margin-top:8px}
 @media (max-width:660px){#club8366 .outing.compact .quick-glance,#club8366 .outing.compact .actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}#club8366 .outing.compact .quick-glance{grid-template-columns:repeat(2,minmax(0,1fr))}#club8366 .outing.compact .quick-glance a,#club8366 .outing.compact .actions a{justify-content:center;text-align:center;padding:4px 2px;font-size:15px}}
@@ -737,7 +737,7 @@ fetch(url).then(r=>{if(!r.ok)throw Error('fetch');return r.json()}).then(data=>{
  }).catch(()=>{});
 });
 })();
-</script><script src="js/dayof.js?v=mt-1" defer></script><script>
+</script><script src="js/dayof.js?v=team-1" defer></script><script>
 // Keep the 小油坑 steam on the painted vents: map it onto the part of the painting the header shows.
 (()=>{const h=document.querySelector('#club8366 header.summit'),img=h&&h.querySelector('img.landscape'),map=h&&h.querySelector('.steam-map');if(!map)return;
 const place=()=>{const W=img.clientWidth,H=img.clientHeight;if(!W||!H)return;const cs=getComputedStyle(img),c=cs.objectFit==='cover',sc=c?Math.max(W/1440,H/600):Math.min(W/1440,H/600),w=1440*sc,ht=600*sc,pos=cs.objectPosition.split(' ').map(v=>parseFloat(v)/100);

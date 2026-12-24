@@ -169,32 +169,61 @@ function showAlbumFolders() {
     if (id) Logger.log(date + ' 活動資料夾：https://drive.google.com/drive/folders/' + id);
   }
 }
-// The leader's (MT) latest position for one outing (owner 2026-12-25). Only the newest point is kept,
-// it disappears 12 hours after its fix, and stopping the share deletes it. Writing needs the Admin password.
-const leaderDate = /^\d{4}-\d{2}-\d{2}$/;
-function leaderGet_(event) {
-  let point = null;
-  try { point = JSON.parse(PropertiesService.getScriptProperties().getProperty('leader')); } catch {}
-  if (!point || point.event !== event || Date.now() - point.at > 12 * 3600000) return json_({leader:null, now:Date.now()});
-  return json_({leader:{lat:point.lat, lon:point.lon, acc:point.acc, at:point.at}, now:Date.now()});
+// Positions the hikers choose to share for one outing (owner 2026-12-25). Only each phone's newest point is
+// kept; it disappears 12 hours after its fix, and stopping the share deletes it. MT needs the Admin password;
+// other members share without one and get the next free number. Phone ids are never sent back to viewers.
+function teamKey_(event) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(event)) return '';
+  const day = 86400000, today = Date.parse(Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd')), at = Date.parse(event);
+  return at >= today && at <= today + 21 * day ? 'team:' + event : '';
 }
-function leaderPost_(e) {
-  const event = e.parameter.leader;
+function teamRead_(key) {
+  try { return JSON.parse(PropertiesService.getScriptProperties().getProperty(key)) || {}; } catch { return {}; }
+}
+function teamView_(members) {
+  return Object.keys(members).map(id => members[id]).filter(m => m.at && Date.now() - m.at <= 12 * 3600000)
+    .sort((a, b) => a.n - b.n).map(m => ({n:m.n, lat:m.lat, lon:m.lon, acc:m.acc, at:m.at}));
+}
+function teamGet_(event) {
+  const key = teamKey_(event);
+  return json_({team:key ? teamView_(teamRead_(key)) : [], now:Date.now()});
+}
+function teamPost_(e) {
+  const key = teamKey_(e.parameter.leader);
   const text = e.postData && e.postData.contents || '';
-  if (!leaderDate.test(event) || text.length > 500) return json_({error:'資料不正確'});
+  if (!key) return json_({error:'這次活動還不能分享位置'});
+  if (text.length > 500) return json_({error:'資料不正確'});
   let data;
   try { data = JSON.parse(text) || {}; } catch { return json_({error:'資料不正確'}); }
-  if (!sameHash_(sha256_(String(data.password || '')), groupPasswordHash)) return json_({error:'密碼不正確'});
-  const properties = PropertiesService.getScriptProperties();
-  if (data.stop) { properties.deleteProperty('leader'); return json_({stopped:true}); }
+  const id = data.id || 'mt';
+  if (id === 'mt') {
+    if (!sameHash_(sha256_(String(data.password || '')), groupPasswordHash)) return json_({error:'密碼不正確'});
+  } else if (!/^[a-f0-9]{16}$/.test(id)) return json_({error:'資料不正確'});
   const ok = (value, limit) => typeof value === 'number' && isFinite(value) && Math.abs(value) <= limit;
-  if (!ok(data.lat, 90) || !ok(data.lon, 180) || !ok(data.at, 1e14)) return json_({error:'資料不正確'});
-  const point = {event, lat:data.lat, lon:data.lon, acc:ok(data.acc, 1e6) ? Math.round(data.acc) : null, at:Math.min(data.at, Date.now())};
-  properties.setProperty('leader', JSON.stringify(point));
-  return json_({saved:point.at});
+  if (!data.stop && (!ok(data.lat, 90) || !ok(data.lon, 180) || !ok(data.at, 1e14))) return json_({error:'資料不正確'});
+  const properties = PropertiesService.getScriptProperties();
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const members = teamRead_(key);
+    if (data.stop) {
+      // The number stays with the phone while others still share; once nobody does, numbering starts over.
+      if (members[id]) members[id] = {n:members[id].n};
+      if (!teamView_(members).length) { properties.deleteProperty(key); return json_({stopped:true, n:null, team:[], now:Date.now()}); }
+    } else {
+      if (!members[id] && Object.keys(members).length >= 40) return json_({error:'分享人數已滿'});
+      const n = members[id] ? members[id].n : id === 'mt' ? 0 : 1 + Object.keys(members).reduce((max, k) => Math.max(max, members[k].n), 0);
+      const round = value => Math.round(value * 1e5) / 1e5;
+      members[id] = {n, lat:round(data.lat), lon:round(data.lon), acc:ok(data.acc, 1e6) ? Math.round(data.acc) : null, at:Math.min(data.at, Date.now())};
+      for (const old of properties.getKeys()) if (old === 'leader' || (old.startsWith('team:') && !teamKey_(old.slice(5)))) properties.deleteProperty(old);
+    }
+    // Once nobody is sharing, numbering starts over.
+    if (Object.keys(members).some(k => members[k].at)) properties.setProperty(key, JSON.stringify(members)); else properties.deleteProperty(key);
+    return json_({saved:!data.stop, stopped:!!data.stop, n:members[id] ? members[id].n : null, team:teamView_(members), now:Date.now()});
+  } finally { lock.releaseLock(); }
 }
 function doGet(e) {
-  if (e.parameter.leader) return leaderGet_(e.parameter.leader);
+  if (e.parameter.leader) return teamGet_(e.parameter.leader);
   if (e.parameter.albums) {
     // Menu labels follow the Drive folder names, so renaming a folder renames the album.
     const albums = {}, folders = {}, browseOnly = [];
@@ -224,7 +253,7 @@ function previewFile_(folder, name) {
   return (Drive.Files.list({q:query,fields:'files(id)',pageSize:1}).files || [])[0];
 }
 function doPost(e) {
-  if (e.parameter.leader) return leaderPost_(e);
+  if (e.parameter.leader) return teamPost_(e);
   // Uploads and deletes change the album list's photo counts.
   CacheService.getScriptCache().remove('albumCounts');
   let folder;
