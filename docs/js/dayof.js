@@ -231,7 +231,7 @@
         mapCaption.className = 'dayof-privacy';
         mapCaption.textContent = '路線為示意 · 位置不會傳出去 · ';
         if (plan.mapReference) {
-          mapCaption.textContent = plan.mapReference.note + ' ';
+          mapCaption.textContent = plan.mapReference.note + '位置不會傳出去 · ';
           [['official', '桃園官方導覽'], ['track', '實走軌跡']].forEach(function (source) {
             var link = document.createElement('a');
             link.href = plan.mapReference[source[0]];
