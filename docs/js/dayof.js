@@ -230,6 +230,17 @@
         var mapCaption = document.createElement('p');
         mapCaption.className = 'dayof-privacy';
         mapCaption.textContent = '路線為示意 · 位置不會傳出去 · ';
+        if (plan.mapReference) {
+          mapCaption.textContent = plan.mapReference.note + '位置不會傳出去 · ';
+          [['official', '桃園官方導覽'], ['track', '實走軌跡']].forEach(function (source) {
+            var link = document.createElement('a');
+            link.href = plan.mapReference[source[0]];
+            link.textContent = source[1];
+            link.target = '_blank';
+            link.rel = 'noopener';
+            mapCaption.append(link, ' · ');
+          });
+        }
         var offlineBox = document.createElement('span');
         offlineBox.className = 'dayof-offline';
         offlineBox.textContent = '點此下載離線地圖';
@@ -260,6 +271,19 @@
         dayPanel.appendChild(mapBox);
         if (!profileBox.hidden) { profileBox.appendChild(profileStatus); dayPanel.appendChild(profileBox); }
         dayPanel.appendChild(mapCaption);
+        if (plan.mapReference) {
+          var legend = document.createElement('ol');
+          legend.setAttribute('aria-label', '導覽地圖標註');
+          legend.style.margin = '4px 0';
+          Object.keys(plan.places).filter(function (name) {
+            return plan.places[name].number;
+          }).forEach(function (name) {
+            var stop = document.createElement('li');
+            stop.textContent = name;
+            legend.appendChild(stop);
+          });
+          mapCaption.after(legend);
+        }
         dayPanel.appendChild(mapError);
         mount.innerHTML = '';
         mount.appendChild(weatherBox);
@@ -463,6 +487,11 @@
                 var times = allTimes[name] || [];
                 var popup = '<strong>' + name + '</strong>' + (times.length ? '<br>預計 ' + times.join('、') : '');
                 var marker = L.circleMarker([place.lat,place.lon], {radius:6,color:'#1d4937',weight:2,fillColor:'#fff',fillOpacity:1}).bindPopup(popup).addTo(map);
+                if (place.number) {
+                  marker.bindTooltip(String(place.number), {
+                    permanent:true, direction:'top', offset:[0,-3], opacity:1
+                  });
+                }
               });
               (plan.pois || []).forEach(function (poi) {
                 var icon = L.divIcon({className: 'dayof-poi', html: '<span>🍴</span>', iconSize: [26, 26], iconAnchor: [13, 13]});
