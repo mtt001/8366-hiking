@@ -44,13 +44,16 @@
     return -1;
   }
 
+  // Some plans describe a step without naming its destination; then say what comes next instead.
+  function upNext(step) { return step ? '\n接著 ' + step.start + '：' + step.label : ''; }
+
   function dayState(route, now, meet) {
     var idx = stepAt(route.steps, now);
     if (idx >= 0) {
       var following = route.steps[idx + 1];
       return {kind: 'active', index: idx, step: route.steps[idx], next: following || null,
         text: '現在大約在：' + route.steps[idx].label + '（' + route.steps[idx].start + '–' + route.steps[idx].end + '）' +
-          '\n下一站：' + route.steps[idx].to + '，預計 ' + route.steps[idx].end};
+          (route.steps[idx].to ? '\n下一站：' + route.steps[idx].to + '，預計 ' + route.steps[idx].end : upNext(following))};
     }
     for (var i = 0; i < route.steps.length; i += 1) {
       if (minutes(route.steps[i].start) > now) {
@@ -69,7 +72,7 @@
             text: '在' + route.steps[i].wait_at + '候車，' + route.steps[i].start + ' 發車'};
         }
         return {kind: 'between', index: -1, step: null, next: route.steps[i],
-          text: '目前是行程空檔。下一站：' + route.steps[i].to + '，預計 ' + route.steps[i].start};
+          text: '目前是行程空檔。' + (route.steps[i].to ? '下一站：' + route.steps[i].to + '，預計 ' + route.steps[i].start : upNext(route.steps[i]))};
       }
     }
     return {kind: 'finished', index: -1, step: null, next: null, text: '今天行程已結束，平安到家！'};
