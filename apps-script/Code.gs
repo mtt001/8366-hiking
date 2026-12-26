@@ -175,15 +175,17 @@ function showAlbumFolders() {
 function teamKey_(event) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(event)) return '';
   const day = 86400000, today = Date.parse(Utilities.formatDate(new Date(), 'Asia/Taipei', 'yyyy-MM-dd')), at = Date.parse(event);
-  // The day after still counts, so a position can last its full 24 hours past midnight.
+  // The day after still counts, so a position can last its full 12 hours past midnight.
   return at >= today - day && at <= today + 21 * day ? 'team:' + event : '';
 }
 function teamRead_(key) {
   try { return JSON.parse(PropertiesService.getScriptProperties().getProperty(key)) || {}; } catch { return {}; }
 }
+// Sharing lasts 12 hours from the first press, however often the phone updates.
+function teamUntil_(m) { return m && m.at ? (m.from || m.at) + 12 * 3600000 : 0; }
 function teamView_(members) {
-  return Object.keys(members).map(id => members[id]).filter(m => m.at && Date.now() - m.at <= 24 * 3600000)
-    .sort((a, b) => a.n - b.n).map(m => ({n:m.n, lat:m.lat, lon:m.lon, acc:m.acc, at:m.at}));
+  return Object.keys(members).map(id => members[id]).filter(m => Date.now() < teamUntil_(m))
+    .sort((a, b) => a.n - b.n).map(m => ({n:m.n, lat:m.lat, lon:m.lon, acc:m.acc, at:m.at, until:teamUntil_(m)}));
 }
 function teamGet_(event) {
   const key = teamKey_(event);
@@ -215,12 +217,13 @@ function teamPost_(e) {
       if (!members[id] && Object.keys(members).length >= 40) return json_({error:'分享人數已滿'});
       const n = members[id] ? members[id].n : id === 'mt' ? 0 : 1 + Object.keys(members).reduce((max, k) => Math.max(max, members[k].n), 0);
       const round = value => Math.round(value * 1e5) / 1e5;
-      members[id] = {n, lat:round(data.lat), lon:round(data.lon), acc:ok(data.acc, 1e6) ? Math.round(data.acc) : null, at:Math.min(data.at, Date.now())};
+      const from = teamUntil_(members[id]) > Date.now() ? members[id].from || members[id].at : Date.now();
+      members[id] = {n, from, lat:round(data.lat), lon:round(data.lon), acc:ok(data.acc, 1e6) ? Math.round(data.acc) : null, at:Math.min(data.at, Date.now())};
       for (const old of properties.getKeys()) if (old === 'leader' || (old.startsWith('team:') && !teamKey_(old.slice(5)))) properties.deleteProperty(old);
     }
     // Once nobody is sharing, numbering starts over.
     if (Object.keys(members).some(k => members[k].at)) properties.setProperty(key, JSON.stringify(members)); else properties.deleteProperty(key);
-    return json_({saved:!data.stop, stopped:!!data.stop, n:members[id] ? members[id].n : null, team:teamView_(members), now:Date.now()});
+    return json_({saved:!data.stop, stopped:!!data.stop, n:members[id] ? members[id].n : null, until:teamUntil_(members[id]) || null, team:teamView_(members), now:Date.now()});
   } finally { lock.releaseLock(); }
 }
 function doGet(e) {
