@@ -192,7 +192,7 @@
           var summary = weatherSummary(weather.data);
           var md = Number(date.slice(5, 7)) + '/' + Number(date.slice(8, 10));
           var fetched = new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(weather.fetchedAt));
-          weatherBox.innerHTML = '<p class="dayof-wx"><b>' + md + ' 天氣 9–14 時</b> ' + (summary.low === summary.high ? summary.high : summary.low + '–' + summary.high) + '°C · 雨 ' + summary.probability + '% ' + summary.rain.toFixed(1) + 'mm · 陣風 ' + summary.gust + 'km/h<br><span class="dayof-wx-line">' + summary.line + '</span></p><p class="dayof-fine">Open-Meteo ' + fetched + ' 取得 · <a href="' + CWA_URL + '" target="_blank" rel="noopener">氣象署預報 ↗</a></p>';
+          weatherBox.innerHTML = '<p class="dayof-wx"><b>' + md + ' 天氣</b> ' + (summary.low === summary.high ? summary.high : summary.low + '–' + summary.high) + '°C · 雨 ' + summary.probability + '%' + (summary.rain >= 1 ? ' ' + summary.rain.toFixed(1) + 'mm' : '') + ' · 陣風 ' + summary.gust + 'km/h<br><span class="dayof-wx-line">' + summary.line + '</span></p><p class="dayof-fine">9–14 時預報 · Open-Meteo ' + fetched + ' 取得 · <a href="' + CWA_URL + '" target="_blank" rel="noopener">氣象署預報 ↗</a></p>';
         }).catch(function () { weatherBox.innerHTML = '<p>天氣資料不足 · ' + cwa + '</p>'; });
 
         // A plan without a mapped route (only meeting point and lunch) shows the weather alone.
