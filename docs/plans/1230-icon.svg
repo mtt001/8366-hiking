@@ -1,5 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 180" role="img" aria-label="後慈湖的湖面、山林和小徑">
+<svg xmlns="http://www.w3.org/2000/svg" id="still" viewBox="0 0 200 180" role="img" aria-label="後慈湖的湖面有兩隻天鵝游水，飛鳥掠過山林和小徑">
+<style>
+.swan-a{animation:swim-a 30s linear -4s infinite}
+.swan-b{animation:swim-b 38s linear -9s infinite}
+.bob{animation:bob 2.6s ease-in-out infinite alternate}
+.flock{animation:cross 20s linear -7s infinite}
+.drift{animation:drift 5s ease-in-out infinite alternate}
+.wing{animation:flap .9s ease-in-out infinite alternate}
+.late{animation-delay:-.4s}
+@keyframes swim-a{0%,100%{transform:translateX(0) scaleX(1)}47%{transform:translateX(36px) scaleX(1)}50%{transform:translateX(36px) scaleX(-1)}97%{transform:translateX(0) scaleX(-1)}}
+@keyframes swim-b{0%,100%{transform:translateX(0) scaleX(-1)}47%{transform:translateX(-30px) scaleX(-1)}50%{transform:translateX(-30px) scaleX(1)}97%{transform:translateX(0) scaleX(1)}}
+@keyframes bob{from{transform:translateY(-.5px)}to{transform:translateY(.7px)}}
+@keyframes cross{from{transform:translate(-75px,8px)}to{transform:translate(145px,-6px)}}
+@keyframes drift{from{transform:translateY(-3px)}to{transform:translateY(3px)}}
+@keyframes flap{from{transform:scaleY(1.15)}to{transform:scaleY(-.55)}}
+:root:target *{animation:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
 <defs>
+<g id="swan"><path d="M-9 2.6h19M-6 4.6h12" stroke="#d9efe9" stroke-width=".9" stroke-linecap="round" opacity=".8"/><path fill="#fff" d="M-11-4.5q4 1 7-.5 5-2.500 9 1.500 3 .5 4-1 1.500 6.500-5 7h-8q-6-.5-7-7Z"/><path fill="#d5e3df" d="M-8-2.500q6 2.500 11-.5-2 4-7 3.600-3-.4-4-3.100Z"/><path fill="none" stroke="#fff" stroke-width="2.500" stroke-linecap="round" d="M7-1.500q3-3.500.5-7.500-2-4 1.500-5"/><circle cx="9.400" cy="-13.900" r="1.900" fill="#fff"/><path fill="#ee8a2c" d="M10.900-14.900l3.700 1.500-3.800.9Z"/><circle cx="9.900" cy="-14.300" r=".45" fill="#24372f"/></g>
 <path id="tree" d="M0 0l-10 23h4l-9 16h6l-11 18h40L9 39h6L6 23h4Z"/></defs>
 <g>
 <path fill="#eaf0d9" d="M0 0h200v180H0z"/><circle fill="#f4bf67" cx="127" cy="42" r="20"/>
@@ -9,6 +27,12 @@
 <path stroke="#fff4be" stroke-width="2" stroke-linecap="round" d="M96 99h38m-31 6h43m-52 8h24m-40 10h48m-23 9h24"/>
 <path fill="#34735d" d="M0 83q135 18 44 31t108 38l48-20v48H0Z"/>
 <path fill="#f5d798" d="M21 112q-39 41 92 43l-43 25h50q68-27-2-33T21 112"/>
+<g transform="translate(118 107) scale(.8)"><g class="swan-b"><g class="bob late"><use href="#swan"/></g></g></g>
+<g transform="translate(90 121)"><g class="swan-a"><g class="bob"><use href="#swan"/></g></g></g>
 <g fill="#164c40"><use href="#tree" x="30" y="45"/><use href="#tree" x="49" y="54"/><use href="#tree" transform="translate(170 44) scale(1.6)"/><use href="#tree" x="150" y="83"/></g>
-<path d="M68 41q7 0 10 5 4-6 11-7m-35-9q5 0 8 4 3-5 9-5" fill="none" stroke="#35594b" stroke-width="2"/>
+<g class="flock" fill="none" stroke="#35594b" stroke-width="2" stroke-linecap="round">
+<g transform="translate(78 44)"><g class="drift"><path class="wing" d="M-10-4q7 0 10 4 4-5 11-6"/></g></g>
+<g transform="translate(60 36) scale(.8)"><g class="drift late"><path class="wing late" d="M-10-4q7 0 10 4 4-5 11-6"/></g></g>
+<g transform="translate(-22 40) scale(.7)"><g class="drift"><path class="wing late" d="M-10-4q7 0 10 4 4-5 11-6"/></g></g>
+</g>
 </g></svg>
