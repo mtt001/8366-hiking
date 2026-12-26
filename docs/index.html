@@ -720,7 +720,7 @@ for(const plan of later.filter(p=>p.classList.contains('plan-draft'))){
   head.after(btn);btn.after(body);
 }
 })();
-</script><script src="album.js?v=plain-1223"></script><script>
+</script><script src="album.js?v=count-1226"></script><script>
 const shareLink=document.getElementById('line-share');
 // LINE caches a preview card per URL, so the address carries a code that changes whenever the card does.
 const cardCode=(()=>{const tag=n=>document.querySelector('meta[property="og:'+n+'"]')?.content||'';const image=tag('image');let h=5381;for(const c of image+tag('title')+tag('description'))h=(h*33^c.codePointAt(0))>>>0;return (image.match(/og-(\d{4})/)?.[1]||'0')+'-'+h.toString(36)})();

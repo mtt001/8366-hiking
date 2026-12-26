@@ -113,8 +113,6 @@ function photoCounts_(folders) {
       pageToken = page.nextPageToken;
     } while (pageToken);
   }
-  // Drive now and then leaves a whole folder out of a combined query, so ask again before calling an album empty.
-  for (const id of ids) if (!perFolder[id]) perFolder[id] = files_(id).length;
   const counts = {};
   for (const [date, id] of Object.entries(folders)) counts[date] = id ? perFolder[id] || 0 : 0;
   try { cache.put('albumCounts', JSON.stringify(counts), 300); } catch {}

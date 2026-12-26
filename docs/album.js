@@ -364,7 +364,8 @@
   }
 
   function render(names) {
-    setCount(event.value, names.length);
+    // Before the first answer the list is only a blank placeholder, not an empty album.
+    if (cache.has(albumUrl())) setCount(event.value, names.length);
     observer?.disconnect();
     queue = [];
     const signal = request.signal;
