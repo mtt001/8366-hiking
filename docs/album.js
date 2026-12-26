@@ -96,6 +96,12 @@
         if (date === '2026-12-16' && raw.trim() === '261216 草嶺古道(福隆-望遠坑-啞口-大里)' && option.textContent) continue;
         option.textContent = raw.trim().slice(0,80);
       }
+      // 活動照片 pressed before this list arrived points at an older album: move on to the latest one.
+      if (wantLatest && location.hash === '#photos-' + event.value) {
+        userPicked = false;
+        history.replaceState(history.state, '', '#photos-' + latestDone());
+      }
+      wantLatest = false;
       if (!userPicked) event.value = latestDone();
       showOuting();
       if (activeAlbum) { activeAlbum = ''; refresh(); }
@@ -125,6 +131,7 @@
   stats.className = 'album-stats';
   panel.querySelector('h2')?.append(stats);
   let countsReady = false;
+  let wantLatest = false;
   function updateStats() {
     if (!countsReady) { stats.textContent = ''; return; }
     const keys = [...event.options].map(option => option.value);
@@ -688,6 +695,7 @@
   };
   const track = document.querySelector('#album-track');
   const uploadLink = document.querySelector('.hero-links a[href^="#photos-"]');
+  uploadLink?.addEventListener('click', () => { wantLatest = !countsReady; });
   function showOuting() {
     buildBrowser();
     panel.querySelector('.album-upload').hidden = browseOnly.has(event.value);
