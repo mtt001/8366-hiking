@@ -309,6 +309,20 @@
 @media (max-width:660px){#club8366 .outing.compact .quick-glance,#club8366 .outing.compact .actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px}#club8366 .outing.compact .quick-glance{grid-template-columns:repeat(2,minmax(0,1fr))}#club8366 .outing.compact .quick-glance a,#club8366 .outing.compact .actions a{justify-content:center;text-align:center;padding:4px 2px;font-size:15px}}
 @media (min-width:900px){#club8366 .lead-plan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto 1fr;column-gap:24px;align-items:start}#club8366 .lead-plan>*{grid-column:1}#club8366 .lead-plan>.dayof{grid-column:2;grid-row:1/5;margin-top:10px}#club8366 .lead-plan .dayof .dayof-map:not(.is-full){height:320px}#club8366 .outing.compact .outing-summary.has-hutou-art{min-height:200px;gap:8px}#club8366 .outing.compact{padding-bottom:12px!important}}
 #club8366 .chip-lines{display:block;line-height:1.2;text-align:center}#club8366 .chip-lines small{display:block;margin:1px 0 0;padding:0;line-height:1.2;font-size:13px;font-weight:600;color:#ffe08a}.text-large #club8366 .chip-lines small{font-size:16px}
+/* Phones: crop the sky to the height of the corner buttons and close the gaps, so more of the plan shows on opening. */
+@media (max-width:600px) and (orientation:portrait){
+  #club8366{--crop:min(0px,calc(148px - 41.667vw))}
+  #club8366 .summit img.landscape{margin-top:var(--crop)}
+  #club8366 .summit .steam-map{top:var(--crop)}
+  #club8366 .outing.compact{padding-block:2px 7px}
+  #club8366 .outing.compact .outing-summary.has-hutou-art{min-height:0;gap:3px;justify-content:flex-start}
+  #club8366 .outing.compact .outing-summary h1{margin-block:0 2px}
+  #club8366 .lead-plan .timeline{margin-bottom:4px;padding:0 6px}
+  #club8366 .timeline-table.slim td{padding-block:4px;line-height:1.35}
+  #club8366 .timeline-table.slim td.timeline-time{padding-right:8px}
+  #club8366 .plan-facts{margin-block:2px 6px}
+  #club8366 .plan-facts li{padding-block:3px}
+}
 /* 大: these parts use fixed sizes, so each needs its own larger one. */
 .text-large #club8366 .timeline-table.slim td,.text-large #club8366 .plan-facts,.text-large #club8366 .dayof{font-size:20px}.text-large #club8366 .lead-plan .dayof ol,.text-large #club8366 .album-list button,.text-large #club8366 .album-list button.latest,.text-large #club8366 .dayof .dayof-share-row p{font-size:18px}.text-large #club8366 .outing.compact .quick-glance a,.text-large #club8366 .outing.compact .actions a{font-size:18px}.text-large #club8366 .meet-key{font-size:1.1em}.text-large #club8366 #large-text{background:#fff;color:#173e37}
 </style><header class="summit"><img class="landscape" src="plans/qixing-lake.jpg" alt="七星山版畫，山腰的小油坑冒著白色蒸氣，前景是小湖與金色芒草"><div class="steam" aria-hidden="true"><div class="steam-map"><span class="vent" style="left:29.2%;top:64%"><i style="animation-delay:-0.0s"></i><i style="animation-delay:-1.9s"></i><i style="animation-delay:-3.8s"></i></span><span class="vent" style="left:33.6%;top:61%"><i style="animation-delay:-1.8s"></i><i style="animation-delay:-3.7s"></i><i style="animation-delay:-5.6s"></i></span><span class="vent" style="left:35.6%;top:61.5%"><i style="animation-delay:-3.4s"></i><i style="animation-delay:-5.3s"></i><i style="animation-delay:-7.2s"></i></span></div></div><div class="flight lake-flight" aria-hidden="true"><svg viewBox="0 0 48 25" focusable="false">
