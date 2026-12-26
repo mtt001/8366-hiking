@@ -109,7 +109,7 @@
 #club8366 .hero-links a:active{transform:translateY(1px);box-shadow:inset 0 1px 2px rgba(0,0,0,.25),0 1px 2px rgba(8,36,29,.2)}
 #club8366 .hero-links a:focus-visible{outline:2px solid white;outline-offset:2px}
 #club8366 .actions #line-share{margin:0;justify-content:center;border-radius:7px}
-@media(max-width:600px){#club8366 .hero-links{flex-direction:column;top:6px;right:8px;gap:3px}#club8366 .hero-links a{font-size:14px;padding:0 9px}}
+@media(max-width:600px){#club8366 .hero-links{flex-direction:column;top:6px;right:8px;gap:8px;align-items:flex-end}#club8366 .hero-links a{position:relative;min-height:30px;font-size:14px;line-height:1.2;padding:0 8px;border-radius:7px}#club8366 .hero-links a::after{content:'';position:absolute;inset:-5px -10px}}
 #club8366 .outing-art img{width:100%;height:auto;display:block;margin:0;border:0;border-radius:0}
 /* The artwork belongs to this outing; reserve its own column. */
 .outing-summary{display:grid;grid-template-columns:fit-content(70%) minmax(0,1fr);align-items:center;column-gap:4px}
@@ -226,7 +226,7 @@
   63%{transform:rotate(2deg) scaleY(.24)}
 }
 /* Stacked controls fill the top-right corner on phones: both egret lanes drop just below them so it can reach the edge. */
-@media(max-width:600px){.summit .lake-flight,.summit .lake-return{top:112px}}
+@media(max-width:600px){.summit .lake-flight,.summit .lake-return{top:102px}}
 .summit .sky-flight{top:15%;left:0;width:100%;z-index:2;animation:eagle-cross 23s linear -5s infinite}
 .summit .sky-flight svg{animation:eagle-bank 9s ease-in-out infinite}
 .summit .far-wing,.summit .near-wing{transform-origin:24px 17px;animation:eagle-beat 6s ease-in-out infinite}
@@ -275,9 +275,8 @@
   100%{transform:translate(102%,-3px)}
 }
 @media (prefers-reduced-motion:no-preference){
-  .summit .sky-flight.routed{top:0;width:max-content;offset-path:var(--flight-path);offset-rotate:0deg;animation:eagle-laps 40s linear -3s infinite}
+  .summit .sky-flight.routed{top:0;width:max-content;animation:none}
 }
-@keyframes eagle-laps{from{offset-distance:0%}to{offset-distance:100%}}
 @keyframes eagle-bank{
   0%,100%{transform:rotate(-5deg)}
   45%{transform:rotate(9deg) scaleY(.78)}
@@ -312,7 +311,7 @@
 #club8366 .chip-lines{display:block;line-height:1.2;text-align:center}#club8366 .chip-lines small{display:block;margin:1px 0 0;padding:0;line-height:1.2;font-size:13px;font-weight:600;color:#ffe08a}.text-large #club8366 .chip-lines small{font-size:16px}
 /* Phones: crop the sky to the height of the corner buttons and close the gaps, so more of the plan shows on opening. */
 @media (max-width:600px) and (orientation:portrait){
-  #club8366{--crop:min(0px,calc(148px - 41.667vw))}
+  #club8366{--crop:min(0px,calc(134px - 41.667vw))}
   #club8366 .summit img.landscape{margin-top:var(--crop)}
   #club8366 .summit .steam-map{top:var(--crop)}
   #club8366 .outing.compact{padding-block:2px 7px}
@@ -471,11 +470,12 @@
   }
   syncShorePose();
   motion.addEventListener('change', syncShorePose);
-  if (!window.ResizeObserver || !CSS.supports('offset-path', 'path("M0 0 L1 1")')) return;
+  if (!window.ResizeObserver || !Element.prototype.animate) return;
   const header = document.querySelector('.summit');
   const eagle = header.querySelector('.sky-flight');
   const silhouette = eagle.querySelector('svg');
   const links = [...header.querySelectorAll('.hero-links a')];
+  let flight = null;
   function updateRoute() {
     const box = header.getBoundingClientRect();
     const [history, upload] = links.map(link => {
@@ -505,12 +505,27 @@
       C ${point(w*.68, h*.25)}, ${point(history.x-w*.04, approach)}, ${point(stacked ? w*.74 : history.x, approach)}
       C ${point(upload.x-w*.04, approach)}, ${point(upload.x-w*.035, upload.y)}, ${point(upload.x, upload.y)}
       C ${point(upload.x+w*.035, upload.y)}, ${point(w*.99, high)}, ${point(end, high)}`;
-    eagle.style.setProperty('--flight-path', 'path("' + (first + second).replace(/\s+/g, ' ') + '")');
     eagle.classList.add('routed');
+    // Safari freezes an animated offset-path, so the same two laps are played as plain moves.
+    const dx = silhouette.clientWidth / 2, dy = silhouette.clientHeight / 2, steps = 48;
+    const frames = [first, second].flatMap((lap, n) => {
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      line.setAttribute('d', lap);
+      const length = line.getTotalLength();
+      return Array.from({length:steps + 1}, (_, i) => {
+        const at = line.getPointAtLength(length * i / steps);
+        return {offset:(n + i / steps) / 2, transform:`translate(${(at.x - dx).toFixed(1)}px,${(at.y - dy).toFixed(1)}px)`};
+      });
+    });
+    const time = flight ? flight.currentTime : 3000;
+    flight?.cancel();
+    flight = motion.matches ? null : eagle.animate(frames, {duration:40000, iterations:Infinity});
+    if (flight) flight.currentTime = time;
   }
   const observer = new ResizeObserver(updateRoute);
   [header, silhouette, ...links].forEach(node => observer.observe(node));
   updateRoute();
+  motion.addEventListener('change', updateRoute);
 })();
 </script>
 <section class="outing"><div class="outing-summary"><picture class="outing-art"><source media="(prefers-reduced-motion: reduce)" srcset="plans/1209-icon.svg?v=sun-flight#still"><img src="plans/1209-icon.svg?v=sun-flight" width="180" height="164" alt="渡輪滑過淡江大橋下的河面，白鷺鷥飛越橋畔"></picture><p class="date"><span>下次健行</span> <time datetime="2026-12-09">12/9（三）</time></p><h1>淡江大橋, 八里水岸,輕舟淡水</h1><p class="meet"><strong>09:00</strong> 紅樹林站 2 號出口集合</p></div><nav class="actions"><a href="#choices">比較 A／B 路線 ↓</a><a class="cal" href="plans/2026-12-09.ics">加入行事曆</a><a class="go" href="https://www.google.com/maps/dir/?api=1&amp;destination=%E6%8D%B7%E9%81%8B%E7%B4%85%E6%A8%B9%E6%9E%97%E7%AB%992%E8%99%9F%E5%87%BA%E5%8F%A3&amp;travelmode=transit">導航到集合點</a><a id="line-share" href="https://social-plugins.line.me/lineit/share?url=https%3A%2F%2Fmtt001.github.io%2F8366-hiking%2F">分享到 LINE</a></nav><p class="line-hint" id="line-hint" hidden>在 LINE 裡開啟：加入行事曆會改用手機瀏覽器開啟</p><nav class="quick-glance" aria-label="快速前往" id="quick-glance"></nav></section>
