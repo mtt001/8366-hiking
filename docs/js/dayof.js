@@ -848,7 +848,11 @@
           }
           function draw() {
             // Members can join once the outing day comes, or as soon as anyone is sharing (for a trial run).
-            shareRow.hidden = !(isMT || isOutingDate || sharing || team.length);
+            // Before that, say when it opens: the home button promises 位置分享.
+            var open = isMT || isOutingDate || sharing || team.length > 0;
+            share.hidden = !open;
+            if (!open) state.textContent = '📍 位置分享：活動當天（' + Number(date.slice(5, 7)) + '/' + Number(date.slice(8)) + '）打開這裡，就能看到領隊和隊友的位置，也能分享自己的位置。';
+            else if (state.textContent.indexOf('📍 位置分享：') === 0) state.textContent = '讓隊友在地圖上看到你';
             list.hidden = !team.length;
             var chips = document.getElementById('quick-glance');
             if (chips && section.classList.contains('lead-plan') && !jump.isConnected) chips.before(jump);
