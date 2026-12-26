@@ -793,6 +793,7 @@
           var password = isMT ? store('8366-mt-key') : '';
           var colours = ['#c4280f', '#1558c0', '#7a2fa8', '#00706b', '#a34700', '#b0186b', '#4a5a00', '#3a3f9e', '#6b3e26'];
           function colour(n) { return n ? colours[1 + (n - 1) % (colours.length - 1)] : colours[0]; }
+          var until = Number(store('8366-until-' + date)) || 0;
           var team = [], offset = 0, markers = {}, sharing = false, timer = null, lock = null, busy = false;
           var list = document.createElement('div');
           list.className = 'dayof-team'; list.hidden = true;
@@ -831,7 +832,7 @@
             return {
               old: age >= 10,
               name: label(p.n),
-              me: sharing && p.n === mine,
+              me: (sharing || until > Date.now() + offset) && p.n === mine,
               time: new Intl.DateTimeFormat('zh-TW', {timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).format(p.at),
               ago: age < 1 ? '剛剛' : age < 60 ? age + ' 分鐘前' : Math.floor(age / 60) + ' 小時 ' + age % 60 + ' 分鐘前',
               place: (closest <= 0.05 ? '在' + name : closest <= 5 ? '離' + name + '約 ' + formatDistance(closest) : '還不在路線附近') + (p.acc > 200 ? '，定位誤差約 ' + p.acc + ' 公尺' : ''),
@@ -894,6 +895,8 @@
           function keepAwake() {
             if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (l) { if (sharing) lock = l; else l.release(); }).catch(function () {});
           }
+          function clock(at) { return new Intl.DateTimeFormat('zh-TW', {timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).format(at); }
+          function active() { return '分享中，有效到 ' + clock(until) + '。請保持螢幕亮著，再按一次取消。'; }
           function post(body) {
             body.id = id;
             if (isMT) body.password = password;
@@ -901,11 +904,14 @@
           }
           function end(message) {
             sharing = false; window.clearInterval(timer);
+            store('8366-until-' + date, null);
             if (lock) { lock.release().catch(function () {}); lock = null; }
             share.textContent = idle; share.classList.remove('is-on'); state.textContent = message; draw();
           }
           function send() {
-            if (!sharing || busy || document.hidden) return;
+            if (!sharing) return;
+            if (until && Date.now() + offset >= until) { until = 0; end('已滿 12 小時，自動停止分享。'); post({stop: true}).then(take).catch(function () {}); return; }
+            if (busy || document.hidden) return;
             busy = true;
             navigator.geolocation.getCurrentPosition(function (position) {
               if (!sharing) { busy = false; return; }
@@ -917,30 +923,46 @@
                 if (!sharing) { post({stop: true}).then(take).catch(function () {}); return; }
                 if (isMT) store('8366-mt-key', password);
                 else { mine = data.n; store('8366-number-' + date, String(mine)); }
-                state.textContent = '你是 ' + label(mine) + '。' + '分享中，請保持螢幕亮著，鎖定就停止更新。';
+                until = data.until; store('8366-until-' + date, String(until));
+                state.textContent = '你是 ' + label(mine) + '。' + active();
                 take(data);
               }).catch(function () { busy = false; if (sharing) state.textContent = '目前送不出去（可能沒訊號），會自動再試。'; draw(); });
             }, function (error) {
               busy = false;
-              if (error.code === 1) end('手機沒有允許定位。請到「設定」允許瀏覽器使用位置，再按一次。');
+              if (error.code === 1) end('手機沒有允許定位。請到「設定」允許瀏覽器使用位置，再按一次。'), until = 0, post({stop: true}).then(take).catch(function () {});
               else if (sharing) { state.textContent = '正在找位置，會自動再試。'; load(); }
             }, {enableHighAccuracy: true, maximumAge: 15000, timeout: 25000});
           }
           share.addEventListener('click', function () {
             if (sharing) {
               team = team.filter(function (p) { return p.n !== mine; });
-              end('正在停止…');
-              post({stop: true}).then(function (data) { state.textContent = data.stopped ? '已停止分享，你的位置已刪除。' : '停止失敗，請再試一次。'; take(data); })
-                .catch(function () { state.textContent = '已停止更新，但沒訊號，大家還會看到你最後的位置（最多 24 小時）。'; });
+              var last = until || Date.now() + 432e5;
+              until = 0;
+              end('正在取消…');
+              post({stop: true}).then(function (data) { state.textContent = data.stopped ? '已取消分享，你的位置已刪除。' : '取消失敗，請再試一次。'; take(data); })
+                .catch(function () { state.textContent = '已停止更新，但沒訊號，大家還會看到你最後的位置（到 ' + clock(last) + '）。'; });
               return;
             }
             if (!navigator.geolocation) { state.textContent = locationHint(); return; }
             if (isMT && !password) { password = (window.prompt('請輸入 Admin 密碼') || '').trim(); if (!password) return; }
-            sharing = true; share.textContent = '停止分享'; share.classList.add('is-on');
-            state.textContent = '正在取得位置…';
-            keepAwake(); send(); timer = window.setInterval(send, 60000);
+            if (until <= Date.now() + offset) until = 0;
+            begin((until ? '有效到 ' + clock(until) : '有效 12 小時，到 ' + clock(Date.now() + 432e5)) + '。正在取得位置…');
           });
+          function begin(message) {
+            sharing = true; share.textContent = '取消分享'; share.classList.add('is-on');
+            state.textContent = message;
+            keepAwake(); send(); timer = window.setInterval(send, 60000);
+          }
           draw(); load();
+          // Reopened within the 12 hours: carry on by itself if the phone allows it. Safari would ask again on
+          // every visit, so there wait for a press instead of showing its question unasked.
+          if (until > Date.now()) {
+            share.textContent = '繼續分享';
+            state.textContent = '有效到 ' + clock(until) + '。按一下就繼續更新位置。';
+            if (navigator.permissions && (!isMT || password)) navigator.permissions.query({name: 'geolocation'}).then(function (p) {
+              if (p.state === 'granted' && !sharing && until > Date.now()) begin(active());
+            }).catch(function () {});
+          } else { until = 0; store('8366-until-' + date, null); }
           window.setInterval(function () { draw(); if (!sharing && (isOutingDate || team.length)) load(); }, 60000);
           document.addEventListener('visibilitychange', function () { if (!document.hidden) { if (sharing) { keepAwake(); send(); } else load(); } });
         }());

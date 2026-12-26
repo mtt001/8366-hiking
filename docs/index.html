@@ -579,7 +579,7 @@ for(const plan of plans) if(plan.dataset.date<today){
   past.append(summary,...plan.childNodes);
   history.querySelector('p').after(past);
 }
-// The day after an outing, positions that have not expired (24 hours) stay visible above the next hike.
+// The day after an outing, positions that have not expired (12 hours) stay visible above the next hike.
 const yesterday=new Date(Date.parse(today)-864e5).toISOString().slice(0,10),backend=document.getElementById('pic8366')?.dataset.backend;
 if(backend&&plans.some(plan=>plan.dataset.date===yesterday)) fetch(backend+'?leader='+yesterday).then(r=>r.json()).then(({team})=>{
   if(!team?.length) return;
@@ -753,7 +753,7 @@ fetch(url).then(r=>{if(!r.ok)throw Error('fetch');return r.json()}).then(data=>{
  }).catch(()=>{});
 });
 })();
-</script><script src="js/dayof.js?v=team-8" defer></script><script>
+</script><script src="js/dayof.js?v=team-11" defer></script><script>
 // Keep the 小油坑 steam on the painted vents: map it onto the part of the painting the header shows.
 (()=>{const h=document.querySelector('#club8366 header.summit'),img=h&&h.querySelector('img.landscape'),map=h&&h.querySelector('.steam-map');if(!map)return;
 const place=()=>{const W=img.clientWidth,H=img.clientHeight;if(!W||!H)return;const cs=getComputedStyle(img),c=cs.objectFit==='cover',sc=c?Math.max(W/1440,H/600):Math.min(W/1440,H/600),w=1440*sc,ht=600*sc,pos=cs.objectPosition.split(' ').map(v=>parseFloat(v)/100);
