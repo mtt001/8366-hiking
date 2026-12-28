@@ -61,6 +61,7 @@
 #club8366 .map-sheet img{cursor:zoom-in}
 #club8366 .map-sheet img.zoomed{width:240%;max-width:none;cursor:zoom-out}
 #club8366 a.tap{display:inline-flex;align-items:center;min-height:44px}
+#club8366 #reload-note{position:fixed;z-index:60;left:50%;top:calc(env(safe-area-inset-top,0px) + 12px);transform:translateX(-50%);margin:0;padding:10px 18px;border-radius:22px;background:#173e37;color:#fff;border:1px solid rgba(255,255,255,.5);font-size:17px;font-weight:700;white-space:nowrap;box-shadow:0 3px 14px rgba(0,0,0,.35)}#club8366 #reload-note[hidden]{display:none}
 #club8366 .plan-day{font-size:1.2em;font-weight:800;color:light-dark(#a3260f,#ffd479)}
 #club8366 .ideas{margin:8px 0;border:1px solid var(--line);border-radius:10px;padding:0 12px}
 #club8366 .ideas summary{list-style:none;display:flex;align-items:center;gap:8px;min-height:48px;padding:5px 0;font-weight:700;line-height:1.35;cursor:pointer}
@@ -775,7 +776,25 @@ async function fill(){
   catch{rows[4][1]='暫時查不到'}draw();
 }
 info.onclick=()=>{const open=panel.hidden;panel.hidden=!open;info.setAttribute('aria-expanded',String(open));if(open)fill();};
-document.getElementById('reload-page').onclick=()=>{const u=new URL(location.href);u.searchParams.set('r',Date.now().toString(36));location.replace(u)};
+// ↻ downloads the newest page first, stores it as the offline copy, then opens it and says so.
+const reload=document.getElementById('reload-page'),toast=Object.assign(document.createElement('p'),{id:'reload-note',hidden:true});
+toast.setAttribute('role','status');document.getElementById('club8366').append(toast);
+let hide;const say=(text,ms)=>{clearTimeout(hide);toast.textContent=text;toast.hidden=false;if(ms)hide=setTimeout(()=>{toast.hidden=true},ms)};
+reload.onclick=async()=>{
+  if(reload.disabled) return;
+  reload.disabled=true;say('更新中…');
+  const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),20000);
+  try{
+    const r=await fetch(location.pathname,{cache:'no-store',signal:stop.signal});
+    if(!r.ok) throw new Error(r.status);
+    const copy=r.clone();await r.text();
+    try{await (await caches.open('shell-v1')).put(location.origin+location.pathname,copy)}catch{}
+    try{sessionStorage.setItem('8366-reloaded','1')}catch{}
+    const u=new URL(location.href);u.searchParams.set('r',Date.now().toString(36));location.replace(u);
+  }catch{say('網路不穩，還沒更新，請再按一次 ↻',6000);reload.disabled=false}
+  finally{clearTimeout(timer)}
+};
+try{if(sessionStorage.getItem('8366-reloaded')){sessionStorage.removeItem('8366-reloaded');say('✓ 已更新到最新版'+(isNaN(loaded)?'':'（'+fmt(loaded).slice(5,-3)+' 發布）'),4000)}}catch{}
 })();
 </script><script>
 // Plans after the next one sit in their own tinted block, numbered, so they never blend into the next hike while scrolling.
