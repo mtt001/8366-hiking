@@ -154,7 +154,7 @@
     var today = /^\d{4}-\d{2}-\d{2}$/.test(todayOverride || '') ? todayOverride : dateInTaipei(new Date());
     var nowOverride = params.get('now');
     var style = document.createElement('style');
-    style.textContent = '#club8366 .team-jump{display:block;width:100%;min-height:44px;margin:8px 0 0;padding:4px 8px;border:1px solid #c4280f;border-radius:7px;background:#c4280f;color:#fff;font-size:17px;font-weight:750}#club8366 .team-jump[hidden]{display:none}html.text-large #club8366 .team-jump{font-size:20px}.leaflet-container .leaflet-control a,.leaflet-container .leaflet-popup a{color:#1d4937!important}.dayof{margin:10px 0;padding:8px 10px;border:1px solid var(--line,#c6cbbb);border-left:5px solid #51775d;border-radius:8px;background:var(--paper,#faf8ef);color:var(--ink,#203d33);font:16px/1.55 system-ui,sans-serif}.dayof[hidden]{display:none!important}.dayof .dayof-title{font-size:17px;font-weight:750;margin:6px 0 2px}.dayof p{margin:3px 0;white-space:pre-line}.dayof .dayof-wx{line-height:1.4}.dayof .dayof-wx-line{font-weight:700}.dayof .dayof-fine,.dayof .dayof-privacy{font-size:13px!important;opacity:.85;margin:2px 0}.dayof small{color:#c9d6c8!important;opacity:1;font-size:15px}.dayof .dayof-live-text{white-space:pre-line}.dayof button{font:inherit;min-height:40px;padding:4px 12px;border-radius:7px;border:1px solid currentColor;background:var(--paper,#faf8ef);color:inherit;font-weight:700}.dayof a{color:inherit;text-decoration:underline}.dayof .dayof-result{padding:8px 0}.dayof .dayof-map{width:100%;height:210px;margin:6px 0 2px;border-radius:10px;overflow:hidden;background:#e6eadf}.dayof .dayof-map[hidden]{display:none}.dayof .dayof-privacy{font-size:14px}.dayof-locate a{width:44px;height:44px;line-height:44px;display:flex;align-items:center;justify-content:center;background:#fff}.dayof .dayof-maprow{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin:4px 0}.dayof .dayof-maprow button{padding:4px 9px!important;font-size:15px!important;min-height:40px!important}.dayof .dayof-result{font-size:15px;padding:2px 0!important}.dayof .dayof-live-text{line-height:1.4}.dayof .dayof-elev{font-size:18px;font-weight:750;font-variant-numeric:tabular-nums}.dayof .dayof-elev[hidden]{display:none}.dayof-map.is-full{background:#e6eadf;position:fixed!important;left:0;top:0;right:0;bottom:0;width:100vw;height:100vh;height:100dvh;margin:0;border-radius:0;z-index:9999}.dayof-full a{width:auto!important;min-width:44px;height:44px!important;line-height:44px!important;padding:0 10px;font-size:16px;font-weight:700;background:#fff;color:#1d4937;white-space:nowrap}.dayof .dayof-profile{margin:4px 0 2px;padding:4px 7px;border-radius:8px;background:#142f27;color:#f4f3e8}.dayof .dayof-profile[hidden],.dayof-profile-status:empty{display:none}.dayof .dayof-profile-summary,.dayof .dayof-profile-status{font-size:13px;line-height:1.25;margin:2px 0}.dayof .dayof-profile svg{display:block;width:100%;height:auto;max-height:110px}.dayof .dayof-profile svg text{font:13px system-ui,sans-serif;fill:#f4f3e8}.dayof .dayof-profile .grid{stroke:#668075;stroke-width:1}.dayof .dayof-profile .area{fill:#337458;opacity:.55}.dayof .dayof-profile .line{fill:none;stroke:#9ce0b5;stroke-width:3}.dayof .dayof-profile .you{fill:#ffca58;stroke:#fff;stroke-width:2}.dayof .leaflet-container{font:14px/1.5 system-ui,sans-serif}.dayof table tr.is-now{outline:3px solid #b38351;outline-offset:-3px;background:rgba(179,131,81,.18)}.dayof-poi span{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#e8590c;border:2px solid #fff;font-size:14px;line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.4)}.dayof-poi-label{display:none;padding:1px 5px!important;font:700 12px/1.3 system-ui,sans-serif!important;color:#7a2e00!important;background:rgba(255,255,255,.92)!important;border:1px solid #e8590c!important;border-radius:4px!important;box-shadow:none!important}.dayof-poi-label::before{display:none!important}.poi-labels .dayof-poi-label{display:block}.dayof .dayof-offline{font-weight:700}.dayof .dayof-offline[data-tap="1"]{text-decoration:underline;cursor:pointer}.dayof .dayof-team{margin:6px 0}.dayof .dayof-team[hidden],.dayof .dayof-share-row[hidden]{display:none}.dayof .dayof-share-row{display:flex;align-items:center;gap:10px;margin:6px 0}.dayof .dayof-share-row p{flex:1;min-width:0;margin:0;font-size:14px;line-height:1.35}#club8366 .dayof .dayof-share{flex:none;width:50%;max-width:200px;min-height:44px;margin:0;background:#c4280f;color:#fff;border-color:#c4280f}#club8366 .dayof .dayof-team button{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:0;padding:4px 0;border:0;border-bottom:1px solid rgba(127,127,127,.35);border-radius:0;background:transparent;color:inherit;font-size:15px;line-height:1.35;text-align:left}.dayof .dayof-team .is-old span{opacity:.75}.dayof .dayof-team b,.dayof-mt span{display:flex;align-items:center;justify-content:center;box-sizing:border-box;flex:none;border-radius:50%;color:#fff;font:800 14px/1 system-ui,sans-serif}.dayof .dayof-team b{width:32px;height:32px}.dayof-mt span{width:38px;height:38px;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.5)}.dayof-mt.is-me span{outline:3px solid #ffca58}#club8366 .dayof .dayof-share.is-on{background:transparent;color:inherit;border-color:#ffca58}html.text-large .dayof .dayof-live-text{font-size:20px;font-weight:700}html.text-large .dayof .dayof-result{font-size:18px}html.text-large .dayof .dayof-maprow button{font-size:18px!important}html.text-large .dayof .dayof-profile-summary,html.text-large .dayof .dayof-profile-status{font-size:15px}';
+    style.textContent = '#club8366 .team-jump{display:block;width:100%;min-height:44px;margin:8px 0 0;padding:4px 8px;border:1px solid #c4280f;border-radius:7px;background:#c4280f;color:#fff;font-size:17px;font-weight:750}#club8366 .team-jump[hidden]{display:none}html.text-large #club8366 .team-jump{font-size:20px}.leaflet-container .leaflet-control a,.leaflet-container .leaflet-popup a{color:#1d4937!important}.dayof{margin:10px 0;padding:8px 10px;border:1px solid var(--line,#c6cbbb);border-left:5px solid #51775d;border-radius:8px;background:var(--paper,#faf8ef);color:var(--ink,#203d33);font:16px/1.55 system-ui,sans-serif}.dayof[hidden]{display:none!important}.dayof .dayof-title{font-size:17px;font-weight:750;margin:6px 0 2px}.dayof p{margin:3px 0;white-space:pre-line}.dayof .dayof-wx{line-height:1.4}.dayof .dayof-wx-line{font-weight:700}.dayof .dayof-fine,.dayof .dayof-privacy{font-size:13px!important;opacity:.85;margin:2px 0}.dayof small{color:#c9d6c8!important;opacity:1;font-size:15px}.dayof .dayof-live-text{white-space:pre-line}.dayof button{font:inherit;min-height:40px;padding:4px 12px;border-radius:7px;border:1px solid currentColor;background:var(--paper,#faf8ef);color:inherit;font-weight:700}.dayof a{color:inherit;text-decoration:underline}.dayof .dayof-result{padding:8px 0}.dayof .dayof-map{width:100%;height:210px;margin:6px 0 2px;border-radius:10px;overflow:hidden;background:#e6eadf}.dayof .dayof-map[hidden]{display:none}.dayof .dayof-privacy{font-size:14px}.dayof-locate a{width:44px;height:44px;line-height:44px;display:flex;align-items:center;justify-content:center;background:#fff}.dayof .dayof-maprow{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;margin:4px 0}.dayof .dayof-maprow button{padding:4px 9px!important;font-size:15px!important;min-height:40px!important}.dayof .dayof-result{font-size:15px;padding:2px 0!important}.dayof .dayof-live-text{line-height:1.4}.dayof .dayof-elev{font-size:18px;font-weight:750;font-variant-numeric:tabular-nums}.dayof .dayof-elev[hidden]{display:none}.dayof-map.is-full{background:#e6eadf;position:fixed!important;left:0;top:0;right:0;bottom:0;width:100vw;height:100vh;height:100dvh;margin:0;border-radius:0;z-index:9999}.dayof-toast{display:none}.is-full .dayof-toast:not([hidden]){display:block;position:absolute;left:12px;right:12px;bottom:calc(34px + env(safe-area-inset-bottom));z-index:1100;padding:9px 12px;border-radius:9px;background:rgba(20,47,39,.94);color:#fff;font:700 16px/1.4 system-ui,sans-serif;pointer-events:none}.dayof-full a{width:auto!important;min-width:44px;height:44px!important;line-height:44px!important;padding:0 10px;font-size:16px;font-weight:700;background:#fff;color:#1d4937;white-space:nowrap}.dayof .dayof-profile{margin:4px 0 2px;padding:4px 7px;border-radius:8px;background:#142f27;color:#f4f3e8}.dayof .dayof-profile[hidden],.dayof-profile-status:empty{display:none}.dayof .dayof-profile-summary,.dayof .dayof-profile-status{font-size:13px;line-height:1.25;margin:2px 0}.dayof .dayof-profile svg{display:block;width:100%;height:auto;max-height:110px}.dayof .dayof-profile svg text{font:13px system-ui,sans-serif;fill:#f4f3e8}.dayof .dayof-profile .grid{stroke:#668075;stroke-width:1}.dayof .dayof-profile .area{fill:#337458;opacity:.55}.dayof .dayof-profile .line{fill:none;stroke:#9ce0b5;stroke-width:3}.dayof .dayof-profile .you{fill:#ffca58;stroke:#fff;stroke-width:2}.dayof .leaflet-container{font:14px/1.5 system-ui,sans-serif}.dayof table tr.is-now{outline:3px solid #b38351;outline-offset:-3px;background:rgba(179,131,81,.18)}.dayof-poi span{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#e8590c;border:2px solid #fff;font-size:14px;line-height:1;box-shadow:0 1px 3px rgba(0,0,0,.4)}.dayof-poi-label{display:none;padding:1px 5px!important;font:700 12px/1.3 system-ui,sans-serif!important;color:#7a2e00!important;background:rgba(255,255,255,.92)!important;border:1px solid #e8590c!important;border-radius:4px!important;box-shadow:none!important}.dayof-poi-label::before{display:none!important}.poi-labels .dayof-poi-label{display:block}.dayof .dayof-offline{font-weight:700}.dayof .dayof-offline[data-tap="1"]{text-decoration:underline;cursor:pointer}.dayof .dayof-team{margin:6px 0}.dayof .dayof-team[hidden],.dayof .dayof-share-row[hidden]{display:none}.dayof .dayof-share-row{display:flex;align-items:center;gap:10px;margin:6px 0}.dayof .dayof-share-row p{flex:1;min-width:0;margin:0;font-size:14px;line-height:1.35}#club8366 .dayof .dayof-share{flex:none;width:50%;max-width:200px;min-height:44px;margin:0;background:#c4280f;color:#fff;border-color:#c4280f}#club8366 .dayof .dayof-team button{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;margin:0;padding:4px 0;border:0;border-bottom:1px solid rgba(127,127,127,.35);border-radius:0;background:transparent;color:inherit;font-size:15px;line-height:1.35;text-align:left}.dayof .dayof-team .is-old span{opacity:.75}.dayof .dayof-team b,.dayof-mt span{display:flex;align-items:center;justify-content:center;box-sizing:border-box;flex:none;border-radius:50%;color:#fff;font:800 14px/1 system-ui,sans-serif}.dayof .dayof-team b{width:32px;height:32px}.dayof-mt span{width:38px;height:38px;border:3px solid #fff;box-shadow:0 1px 5px rgba(0,0,0,.5)}.dayof-mt.is-me span{outline:3px solid #ffca58}#club8366 .dayof .dayof-share.is-on{background:transparent;color:inherit;border-color:#ffca58}html.text-large .dayof .dayof-live-text{font-size:20px;font-weight:700}html.text-large .dayof .dayof-result{font-size:18px}html.text-large .dayof .dayof-maprow button{font-size:18px!important}html.text-large .dayof .dayof-profile-summary,html.text-large .dayof .dayof-profile-status{font-size:15px}';
     document.head.appendChild(style);
 
     Array.prototype.forEach.call(document.querySelectorAll('section.plan[data-date]'), function (section) {
@@ -394,7 +394,7 @@
               var tiles = L.latLngBounds(area);
               tileArea = tiles;
               L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                bounds: tiles, minZoom: 11, maxNativeZoom: 15, maxZoom: 18,
+                minZoom: 5, maxNativeZoom: 15, maxZoom: 18,
                 attribution: '© OpenStreetMap contributors'
               }).addTo(map);
               function tileY(lat, z) { var rad = lat * Math.PI / 180; return Math.floor((1 - Math.asinh(Math.tan(rad)) / Math.PI) / 2 * Math.pow(2,z)); }
@@ -515,7 +515,7 @@
                 a.href = '#'; a.setAttribute('role', 'button');
                 a.title = '回到我的位置'; a.setAttribute('aria-label', '回到我的位置');
                 a.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="#1687ff"/><circle cx="12" cy="12" r="8" fill="none" stroke="#1d4937" stroke-width="2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="#1d4937" stroke-width="2"/></svg>';
-                L.DomEvent.on(a, 'click', function (e) { L.DomEvent.stop(e); startLocate(true); });
+                L.DomEvent.on(a, 'click', function (e) { L.DomEvent.stop(e); startLocate(true); if (map.sayOnMap) map.sayOnMap(); });
                 L.DomEvent.disableClickPropagation(box);
                 return box;
               }});
@@ -548,6 +548,23 @@
                 return box;
               }});
               new Full().addTo(map);
+              // The text under the map is covered in full screen, so repeat it on the map for a while.
+              var toast = document.createElement('div'), toastTimer = null;
+              toast.className = 'dayof-toast'; toast.hidden = true; toast.setAttribute('aria-hidden', 'true');
+              mapBox.appendChild(toast);
+              var sayOnMap = function () {
+                var text = gpsResult.firstChild ? gpsResult.firstChild.textContent : '';
+                toast.hidden = !text; toast.textContent = text;
+                window.clearTimeout(toastTimer);
+                toastTimer = window.setTimeout(function () { toast.hidden = true; }, 8000);
+              };
+              var lastSaid = '';
+              new MutationObserver(function () {
+                var text = gpsResult.firstChild ? gpsResult.firstChild.textContent : '';
+                if (text !== lastSaid) { lastSaid = text; sayOnMap(); }
+              }).observe(gpsResult, {childList: true, characterData: true, subtree: true});
+              map.sayOnMap = sayOnMap;
+              if (gpsResult.firstChild) sayOnMap();
             }
             map.invalidateSize();
             updateStyles(route, activeStep);
@@ -623,8 +640,8 @@
           userMarker.bringToFront();
           var onMap = !tileArea || tileArea.contains(latlng);
           if (!onMap) {
-            // Outside the preloaded route area there are no map tiles: keep showing the route.
-            if (wantCenter || following) fitRoute();
+            // Still on the way (owner 2026-12-30): show the blue dot and the route together.
+            if (wantCenter) map.fitBounds(tileArea.pad(-0.3).extend(latlng), {padding: [40, 60], maxZoom: 15});
             wantCenter = false; following = false;
           } else if (wantCenter) { wantCenter = false; following = true; map.setView(latlng, Math.max(map.getZoom(), 15)); }
           else if (following) map.panTo(latlng, {animate:true});
@@ -652,7 +669,7 @@
           }
           if (!onMap || closest > 5) {
             var meetPlace = plan.meet && places[plan.meet.place] ? plan.meet.place : (places[route.steps[0].from] ? route.steps[0].from : Object.keys(places)[0]);
-            gpsResult.textContent = '你離路線還遠（最近的 ' + closestName + ' 約 ' + formatDistance(closest) + '），地圖先顯示路線；走到路線附近，藍點就會出現在地圖上。';
+            gpsResult.textContent = '你離路線還遠（最近的 ' + closestName + ' 約 ' + formatDistance(closest) + '）。藍點是你現在的位置。';
             if (meetPlace && places[meetPlace]) {
               var go = document.createElement('a');
               go.href = 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(places[meetPlace].lat + ',' + places[meetPlace].lon) + '&travelmode=transit';
@@ -754,7 +771,9 @@
               lastPosition = position;
               if (map) setUserMarker(window.L, position);
               else ensureMap(selectedRoute(), 0).then(function () { if (map) setUserMarker(window.L, position); });
-            }, function () {
+            }, function (error) {
+              // Slow fix (bus, indoors): the watch goes on by itself. Only a refusal ends it.
+              if (error.code !== 1) { if (!lastPosition) gpsResult.textContent = '還在找位置，會自動再試…'; return; }
               gpsResult.textContent = locationHint();
               stopWatching();
               tracking = false;
@@ -815,7 +834,7 @@
             ensureMap(selectedRoute(), 0).then(function () {
               if (!map) { list.scrollIntoView({block: 'center'}); return; }
               following = false;
-              var points = team.filter(function (p) { return !tileArea || tileArea.contains([p.lat, p.lon]); }).map(function (p) { return [p.lat, p.lon]; });
+              var points = team.map(function (p) { return [p.lat, p.lon]; });
               mapBox.scrollIntoView({block: 'center'});
               if (points.length) map.fitBounds(points, {padding: [45, 45], maxZoom: 15}); else fitRoute();
             });
@@ -885,7 +904,6 @@
           }
           function focus(p) {
             if (!map) return;
-            if (tileArea && !tileArea.contains([p.lat, p.lon])) { window.open(describe(p).maps, '_blank', 'noopener'); return; }
             following = false;
             map.setView([p.lat, p.lon], Math.max(map.getZoom(), 15));
             if (markers[p.n]) markers[p.n].openPopup();
