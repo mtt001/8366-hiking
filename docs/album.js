@@ -820,7 +820,7 @@
       full.onerror = () => { if(id === generation) { dialog.classList.remove('plain'); note.textContent = '完整圖暫時無法載入，請關閉後再開一次。'; } };
       full.src = link.href;
   }
-  for (const link of document.querySelectorAll('a.map, a.poster, .falls-gallery a, .plan-links a[href*=".png"]')) {
+  for (const link of document.querySelectorAll('a.map, a.poster, .ideas a[href^="plans/"], .falls-gallery a, .plan-links a[href*=".png"]')) {
     link.addEventListener('click', e => {
       if(e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
