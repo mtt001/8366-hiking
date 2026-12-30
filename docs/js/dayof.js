@@ -238,6 +238,7 @@
         if (plan.mapReference) {
           mapCaption.textContent = plan.mapReference.note + '按「分享」才會讓大家看到你的位置 · ';
           [['official', '桃園官方導覽'], ['track', '實走軌跡']].forEach(function (source) {
+            if (!plan.mapReference[source[0]]) return;
             var link = document.createElement('a');
             link.href = plan.mapReference[source[0]];
             link.textContent = source[1];
