@@ -44,7 +44,7 @@
 <g class="walk" transform="translate(50 -2)"><g transform="translate(62 173)"><circle cy="-15" r="2.600" fill="#f0c39c"/><path d="M-2.800-16.500q2.800-3 5.600 0z" fill="#d8432b"/><path d="M-2.500-12h5l.8 7h-6.600z" fill="#d8432b"/><path d="M-4.600-11.500h2.300v5h-2.300z" fill="#ffda87"/><path d="M-1.500-5l-1.500 5M1.500-5l1.800 5M4 -9l2 9" stroke="#24372f" stroke-width="1.300" stroke-linecap="round"/></g>
 <g transform="translate(45 174)"><circle cy="-15" r="2.600" fill="#f0c39c"/><path d="M-2.800-16.500q2.800-3 5.600 0z" fill="#1558c0"/><path d="M-2.500-12h5l.8 7h-6.600z" fill="#1558c0"/><path d="M-4.600-11.500h2.300v5h-2.300z" fill="#ffda87"/><path d="M-1.500-5l-1.500 5M1.500-5l1.800 5M4 -9l2 9" stroke="#24372f" stroke-width="1.300" stroke-linecap="round"/></g></g>
 </g>
-<g class="flock" fill="none" stroke="#35594b" stroke-width="2" stroke-linecap="round">
-<g transform="translate(78 34)"><g class="drift"><path class="wing" d="M-10-4q7 0 10 4 4-5 11-6"/></g></g>
-<g transform="translate(56 24) scale(.8)"><g class="drift late"><path class="wing late" d="M-10-4q7 0 10 4 4-5 11-6"/></g></g>
+<g class="flock" fill="none" stroke="#fff8e6" stroke-width="2.600" stroke-linecap="round">
+<g transform="translate(78 62)"><g class="drift"><path class="wing" d="M-10-4q7 0 10 4 4-5 11-6"/></g></g>
+<g transform="translate(52 50) scale(.85)"><g class="drift late"><path class="wing late" d="M-10-4q7 0 10 4 4-5 11-6"/></g></g>
 </g></svg>
