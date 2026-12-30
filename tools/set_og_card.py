@@ -249,7 +249,8 @@ def auto(today: str) -> int:
 
 
 def today_taipei() -> str:
-    return datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d")
+    # From 17:00 the day's outing is over, so the card already shows the next one (7 h ahead).
+    return (datetime.now(timezone(timedelta(hours=8))) + timedelta(hours=7)).strftime("%Y-%m-%d")
 
 
 def main() -> int:
