@@ -174,10 +174,11 @@
         var weatherRequest = function () {
           var cached;
           try { cached = sessionStorage.getItem('dayof-weather-' + date + '@' + plan.weather.lat); } catch (_) {}
-          if (cached) {
-            var saved = JSON.parse(cached);
-            return Promise.resolve(saved.data ? saved : {data:saved, fetchedAt:Date.now()});
-          }
+          try {
+            var saved = cached && JSON.parse(cached);
+            // A forecast older than 30 minutes is fetched again, so a page left open never shows an old one.
+            if (saved && saved.data && Date.now() - saved.fetchedAt < 1800000) return Promise.resolve(saved);
+          } catch (_) {}
           var url = 'https://api.open-meteo.com/v1/forecast?latitude=' + encodeURIComponent(plan.weather.lat) +
             '&longitude=' + encodeURIComponent(plan.weather.lon) +
             '&hourly=temperature_2m,precipitation_probability,precipitation,wind_speed_10m,wind_gusts_10m&timezone=Asia%2FTaipei&start_date=' + date + '&end_date=' + date;
@@ -188,12 +189,26 @@
           });
         };
         var cwa = '<a href="' + CWA_URL + '" target="_blank" rel="noopener">中央氣象署縣市預報 ↗</a>';
-        weatherRequest().then(function (weather) {
+        var weatherShown = false, weatherBusy = false;
+        var showWeather = function () {
+          if (weatherBusy) return;
+          weatherBusy = true;
+          weatherRequest().then(function (weather) {
           var summary = weatherSummary(weather.data);
           var md = Number(date.slice(5, 7)) + '/' + Number(date.slice(8, 10));
           var fetched = new Intl.DateTimeFormat('en-GB', {timeZone:'Asia/Taipei',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(weather.fetchedAt));
-          weatherBox.innerHTML = '<p class="dayof-wx"><b>' + md + ' 天氣</b> ' + (summary.low === summary.high ? summary.high : summary.low + '–' + summary.high) + '°C · 雨 ' + summary.probability + '%' + (summary.rain >= 1 ? ' ' + summary.rain.toFixed(1) + 'mm' : '') + ' · 陣風 ' + summary.gust + 'km/h<br><span class="dayof-wx-line">' + summary.line + '</span></p><p class="dayof-fine">9–14 時預報 · Open-Meteo ' + fetched + ' 取得 · <a href="' + CWA_URL + '" target="_blank" rel="noopener">氣象署預報 ↗</a></p>';
-        }).catch(function () { weatherBox.innerHTML = '<p>天氣資料不足 · ' + cwa + '</p>'; });
+          var fetchedDay = dateInTaipei(new Date(weather.fetchedAt));
+          fetched = Number(fetchedDay.slice(5, 7)) + '/' + Number(fetchedDay.slice(8, 10)) + ' ' + fetched;
+          weatherBox.innerHTML = '<p class="dayof-wx"><b>' + md + ' 天氣</b> ' + (summary.low === summary.high ? summary.high : summary.low + '–' + summary.high) + '°C · 雨 ' + summary.probability + '%' + (summary.rain >= 1 ? ' ' + summary.rain.toFixed(1) + 'mm' : '') + ' · 陣風 ' + summary.gust + 'km/h<br><span class="dayof-wx-line">' + summary.line + '</span></p><p class="dayof-fine">9–14 時預報 · Open-Meteo ' + fetched + ' 更新 · <a href="' + CWA_URL + '" target="_blank" rel="noopener">氣象署預報 ↗</a></p>';
+          weatherShown = true;
+          }).catch(function () {
+            // Keep the last good forecast (with its time) when a refresh fails.
+            if (!weatherShown) weatherBox.innerHTML = '<p>天氣資料不足 · ' + cwa + '</p>';
+          }).then(function () { weatherBusy = false; });
+        };
+        showWeather();
+        window.setInterval(function () { if (!document.hidden) showWeather(); }, 300000);
+        document.addEventListener('visibilitychange', function () { if (!document.hidden) showWeather(); });
 
         // A plan without a mapped route (only meeting point and lunch) shows the weather alone.
         if (!(plan.routes || []).length) {
